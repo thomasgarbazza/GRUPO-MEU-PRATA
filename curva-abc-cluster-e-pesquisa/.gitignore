@@ -1,0 +1,6 @@
+node_modules/
+.clasp.json
+.clasprc.json
+test/fixtures/*
+!test/fixtures/LEIA-ME.md
+test/saida/

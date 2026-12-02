@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Lora:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap">
+<?!= include('Estilo') ?>
+</head>
+<body>
+<!-- TELA DE ENTRADA (igual à do Dashboard de Vendas): primeiro "Verificando seu acesso…"; depois OU o formulário OU o sistema -->
+<div class="login-bg" id="telaLogin">
+  <img class="login-mascote" src="https://lh3.googleusercontent.com/d/1HWB28t0fo-9uF91zHACVNs20h51x_h-T" alt="Mascote Meu Prata" onerror="this.style.display='none'">
+  <div class="login-box">
+    <img class="login-logo" src="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=768,fit=crop/A3QEzL24VrhovZWw/logo-colorida-dOqlRrGy4rUyV32P.png" alt="Grupo Meu Prata">
+    <h1 class="login-titulo">Curva ABC Cluster e Lista</h1>
+    <div class="slogan-login">É diferente, é todo seu!</div>
+    <div class="login-verificando" id="loginVerificando" role="status" aria-live="polite">Verificando seu acesso…</div>
+    <div class="login-sem-acesso" id="loginSemAcesso" role="alert" hidden>
+      <b id="semAcessoNome"></b>
+      <p id="semAcessoMsg"></p>
+      <button type="button" class="btn" id="btnOutroUsuario">Entrar com outro usuário</button>
+    </div>
+  <form id="formLogin" autocomplete="on" hidden>
+    <div class="campo"><label for="loginUsuario">Usuário</label><input type="text" id="loginUsuario" autocomplete="username"></div>
+    <div class="campo"><label for="loginSenha">Senha</label><input type="password" id="loginSenha" autocomplete="current-password"></div>
+    <label class="manter-conectado" title="Com esta opção marcada, o portal pede usuário e senha só uma vez por dia neste aparelho">
+      <input type="checkbox" id="manterConectado"> Manter conectado neste aparelho <small>(pede a senha 1 vez por dia)</small>
+    </label>
+    <button type="submit" class="btn btn-primario" id="btnEntrar">Entrar</button>
+    <div id="msgLogin" class="mensagem"></div>
+  </form>
+  </div>
+</div>
+
+<div class="shell" id="shell" hidden>
+  <!-- MENU LATERAL -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <!-- foto circular + "Olá, Nome" fixos no alto do menu (padrão) -->
+      <div class="usuario-chip" id="usuarioChip" hidden><div class="avatar" id="avatar">?</div><div class="nome" id="nomeUsuario"></div></div>
+      <img class="brand-logo" src="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=768,fit=crop/A3QEzL24VrhovZWw/logo-colorida-dOqlRrGy4rUyV32P.png" alt="Grupo Meu Prata" onerror="this.style.visibility='hidden'">
+      <small>Portal Grupo Meu Prata</small>
+      <span class="slogan">É diferente, é todo seu!</span>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="so-consulta" title="Você pode consultar e exportar. Alterações são feitas por um administrador (ADM).">👁 Somente consulta</div>
+    <div class="versao-app">Versão 26/11 · layout padrão + logos</div>
+  </aside>
+  <div class="menu-fundo" id="menuFundo"></div>
+
+  <div class="main">
+    <!-- BARRA DE CIMA -->
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+      <nav class="breadcrumb" id="breadcrumb"></nav>
+      <!-- busca da tela aberta (escreve na busca da própria tela) -->
+      <input class="txt busca-topo" id="buscaTopo" type="search" placeholder="🔍 Buscar nesta tela" aria-label="Buscar nesta tela" autocomplete="off">
+      <div class="espaco"></div>
+      <span class="ao-vivo" id="aoVivo" hidden><span class="pulso-dot"></span><span id="aoVivoTxt"></span></span>
+      <button class="btn btn-refresh" id="btnRecalc" disabled title="Calcular de novo com os arquivos carregados"><span class="icon">↻</span><span class="lbl">Recalcular</span></button>
+      <button class="btn" id="btnTrocarSenha" hidden title="Trocar senha">🔑<span class="lbl">Trocar senha</span></button>
+      <button class="btn btn-sair" id="btnSair" hidden title="Sair">Sair</button>
+    </header>
+
+    <main class="content">
+      <!-- CABEÇALHO FIXO -->
+      <div class="page-head" id="pageHead">
+        <div class="head-row">
+          <button class="btn btn-primario btn-voltar" id="btnVoltar"><span class="seta">←</span><span class="lbl">Voltar aos arquivos</span></button>
+          <div class="head-titles">
+            <div class="header-title" id="pageTitle">Curva ABC Cluster e Lista</div>
+            <div class="subtitle" id="pageSub"></div>
+          </div>
+          <div class="head-acoes">
+            <button id="btnDrive" disabled hidden title="Salvar o Excel no seu Google Drive">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.5 2.5h5l4 7-2.5 4h-8L1.5 9.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              <span class="lbl">Salvar no Drive</span>
+            </button>
+            <button class="primary" id="btnDownload" disabled title="Baixar o Excel com todas as abas">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M2.5 13.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="lbl">Baixar Excel</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TELA 1: ARQUIVOS -->
+      <section class="tela ativa" id="tela-arquivos">
+        <div class="panel">
+          <div class="panel-head">
+            <h2><span class="step">01</span>Arquivos da pasta</h2>
+            <div class="need" id="need"><span id="needVenda">Planilha(s) de venda (.xlsx com Table1)</span><span id="needCadeia">482- cadeia de preço.txt</span></div>
+          </div>
+          <div class="apoio" id="apoioBox" hidden>
+            <button class="primary" id="btnApoio" type="button">📁 Buscar da pasta APOIO</button>
+            <span class="status" id="apoioInfo">Pega as exportações de venda e a cadeia de preço direto do Google Drive e já gera as curvas.</span>
+          </div>
+          <div class="ou" id="apoioOu" hidden><span>ou suba do computador</span></div>
+          <label class="drop" id="drop" for="fileInput">
+            <span class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span><p><b>Arraste os arquivos aqui</b> ou clique para escolher</p><small>Selecione de uma vez tudo o que fica na pasta <code>abc</code>: as exportações de venda e o arquivo de cadeia de preço (e o <code>EAN.txt</code>, para o código de barras da pesquisa de preços).</small></span>
+            <span class="btn btn-primario" aria-hidden="true">Escolher arquivos</span>
+          </label>
+          <input type="file" id="fileInput" multiple accept=".xlsx,.txt,.csv" hidden>
+          <ul class="files" id="fileList"></ul>
+          <div class="actions">
+            <button class="primary" id="btnRun" disabled>Gerar curvas</button>
+            <div class="bar" id="bar" hidden><i></i></div>
+            <span class="status" id="status" role="status"></span>
+          </div>
+        </div>
+        <div class="empty" id="emptyState">
+          <p class="vazio-res" style="margin:0">Depois de carregar os arquivos, clique em <b>Gerar curvas</b>. O portal repete as etapas das planilhas:</p>
+          <ol class="flow">
+            <li><b>Base geral</b><span>Junta as vendas, tira os códigos de Divisão a Subgrupo, aplica a cadeia de preço (Cód Ajustado) e liga cada loja ao cluster.</span></li>
+            <li><b>Lista de pesquisa</b><span>Soma venda e quantidade por Cód Ajustado e calcula a curva A1…C3 sobre o total.</span></li>
+            <li><b>Produtos por cluster</b><span>A mesma curva separada para cada cluster (CL 01 a CL 04), só com a venda das lojas dele.</span></li>
+            <li><b>ABC categoria</b><span>Curva dentro de cada Divisão + Seção + Grupo e o critério FICA / SAI.</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- TELA 2: PARÂMETROS -->
+      <section class="tela" id="tela-parametros">
+        <div id="params">
+          <div class="pgrid">
+            <div class="pbox">
+              <div class="label">Lojas e clusters (aba LOJA)</div>
+              <div class="scrollbox"><table class="mini" id="tLojas"><thead><tr><th class="num">Empresa</th><th>Cluster</th><th>Nome</th><th></th></tr></thead><tbody></tbody></table></div>
+              <div><button class="ghost" id="addLoja">+ Adicionar loja</button></div>
+            </div>
+            <div class="pbox">
+              <div class="label">Faixas da curva (fator do total acumulado)</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <table class="mini" id="tDet"><thead><tr><th>Curva det.</th><th class="num">Até %</th></tr></thead><tbody></tbody></table>
+                <table class="mini" id="tCur"><thead><tr><th>Curva</th><th class="num">Até %</th></tr></thead><tbody></tbody></table>
+              </div>
+              <p>Ex.: A1 até 25% significa que o item é A1 se a venda acumulada até ele for ≤ 25% da venda total.</p>
+            </div>
+            <div class="pbox">
+              <div class="label">Fica fora da base (lista, clusters e categoria)</div>
+              <p>Um nome por linha, sem o código (ex.: <code>TABACARIA</code> para "12 - TABACARIA").</p>
+              <div class="row2 ex4">
+                <div class="field"><span class="status">Divisões</span><textarea id="exDiv"></textarea></div>
+                <div class="field"><span class="status">Seções</span><textarea id="exSec"></textarea></div>
+              </div>
+            </div>
+            <div class="pbox">
+              <div class="label">Fora da lista de pesquisa</div>
+              <p>Sai só da lista de pesquisa (e, por consequência, da ABC categoria). Os clusters não mudam.</p>
+              <div class="row2 ex4">
+                <div class="field"><span class="status">Divisões</span><textarea id="lsDiv"></textarea></div>
+                <div class="field"><span class="status">Seções</span><textarea id="lsSec"></textarea></div>
+                <div class="field"><span class="status">Grupos</span><textarea id="lsGru"></textarea></div>
+                <div class="field"><span class="status">Subgrupos</span><textarea id="lsSub"></textarea></div>
+              </div>
+            </div>
+            <div class="pbox">
+              <div class="label">ABC categoria (FICA / SAI)</div>
+              <div class="row2">
+                <label class="field"><span class="status">Mín. venda/mês B</span><input class="txt" type="number" step="any" id="minB"></label>
+                <label class="field"><span class="status">Mín. venda/mês C</span><input class="txt" type="number" step="any" id="minC"></label>
+                <label class="field"><span class="status">Meses</span><input class="txt" type="number" step="1" id="meses"></label>
+              </div>
+              <div class="label" style="margin-top:4px">Fora da aba de categoria</div>
+              <div class="row2 ex4">
+                <div class="field"><span class="status">Divisões</span><textarea id="catEx"></textarea></div>
+                <div class="field"><span class="status">Seções</span><textarea id="catSec"></textarea></div>
+                <div class="field"><span class="status">Grupos</span><textarea id="catGru"></textarea></div>
+                <div class="field"><span class="status">Subgrupos</span><textarea id="catSub"></textarea></div>
+              </div>
+              <div class="scrollbox"><table class="mini" id="tLim"><thead><tr><th>Departamento</th><th class="num">Máx. B</th><th class="num">Máx. C</th><th></th></tr></thead><tbody></tbody></table></div>
+              <div><button class="ghost" id="addLim">+ Adicionar departamento</button></div>
+            </div>
+          </div>
+          <div class="actions" style="margin-top:16px"><button id="btnReset">Restaurar padrão das planilhas</button><span class="status" id="paramsSummary"></span></div>
+        </div>
+        <!-- logos dos concorrentes (PRICING): o link fica guardado no projeto, não na planilha -->
+        <div class="panel" id="lgPanel">
+          <div class="panel-head"><h2>Logos dos concorrentes</h2><span class="status" id="lgInfo"></span></div>
+          <p class="status" style="margin:0">Cole o link da imagem de cada concorrente: link de compartilhamento do Google Drive (a imagem precisa estar compartilhada
+            com "Qualquer pessoa com o link") ou link direto de imagem (https://…png). Aparece no PRICING ao lado do nome. Sem link, ficam as iniciais.</p>
+          <div class="tablebox"><table class="data lg-tab" id="lgTab"><thead><tr><th>Logo</th><th>Concorrente</th><th>Link da imagem</th></tr></thead><tbody></tbody></table></div>
+          <div class="actions so-adm">
+            <button class="ghost" id="lgNovo" type="button">+ Outro concorrente</button>
+            <button class="primary" id="lgSalvar" type="button">💾 Salvar logos</button>
+            <span class="status" id="lgStatus"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TELA 3: RESULTADO (lista de pesquisa, clusters, categoria) -->
+      <section class="tela" id="tela-resultado">
+        <div id="resBody" hidden>
+          <div class="kpis" id="kpis"></div>
+          <div id="notes"></div>
+          <div class="panel">
+            <div class="tabs" role="tablist" id="tabs"></div>
+            <div id="tabSummary"></div>
+            <div class="tools">
+              <input class="txt grow" id="q" type="search" placeholder="🔍 Buscar descrição ou código">
+              <select id="fCurva" aria-label="Filtrar curva"></select>
+              <select id="fDiv" aria-label="Filtrar divisão"></select>
+            </div>
+            <div class="tablebox"><table class="data" id="tData"><thead></thead><tbody></tbody></table></div>
+            <div class="pager"><span id="resMeta" style="margin-right:auto"></span><span id="pgInfo"></span><button class="ghost" id="pgPrev">‹ Anterior</button><button class="ghost" id="pgNext">Próxima ›</button></div>
+          </div>
+        </div>
+      </section>
+      <!-- TELA 4: PESQUISA DE PREÇOS · LISTA FICA SALVA -->
+      <section class="tela" id="tela-p-lista">
+        <div class="panel so-adm">
+          <div class="panel-head"><h2><span class="step">01</span>Salvar a lista da pesquisa</h2><span class="status" id="pOrigem"></span></div>
+          <p class="status" style="margin:0">A lista sai da <b>ABC categoria</b>, só com os itens <b>FICA</b>. Fica salva até você salvar outra. As curvas fixas entram em toda segunda; o restante é dividido em rodízio pelas segundas seguintes.</p>
+          <div class="p-params">
+            <label class="field"><span class="status">Itens por segunda-feira</span><input class="txt" type="number" id="pAlvo" min="1" step="1"></label>
+            <label class="field"><span class="status">Curvas pesquisadas toda segunda</span><input class="txt" id="pFixas" placeholder="A1, A2, A3, B1"></label>
+          </div>
+          <div class="kpis" id="pPrevia"></div>
+          <div class="actions"><button class="primary" id="pSalvar" disabled>💾 Salvar lista para pesquisa</button><span class="status" id="pSalvarStatus"></span></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2><span class="step">02</span>Lista salva</h2><span class="status" id="pMeta"></span></div>
+          <div class="kpis" id="pMetaKpis"></div>
+          <div class="tools">
+            <input class="txt grow" id="pListaQ" type="search" placeholder="🔍 Buscar descrição, código ou EAN">
+            <select id="pListaTipo" aria-label="Filtrar tipo"><option value="">Todos</option><option value="TODA SEGUNDA">Toda segunda</option><option value="RODÍZIO">Rodízio</option></select>
+          </div>
+          <div class="tablebox"><table class="data" id="pListaTab"><thead></thead><tbody></tbody></table></div>
+          <div class="pager"><span id="pListaInfo"></span><button class="ghost" id="pListaPrev">‹ Anterior</button><button class="ghost" id="pListaNext">Próxima ›</button></div>
+          <p class="status" style="margin:0">Código de barras: cole os EANs na aba <b>PESQUISA EAN</b> da planilha (coluna A = código, coluna B = EAN) e salve a lista de novo.</p>
+        </div>
+      </section>
+
+      <!-- TELA 5: PESQUISA DE PREÇOS · SEGUNDAS-FEIRAS -->
+      <section class="tela" id="tela-p-segundas">
+        <div class="panel">
+          <div class="panel-head"><h2>Segundas-feiras</h2><span class="status" id="pSegInfo"></span></div>
+          <div class="p-segs" id="pSegs"></div>
+          <div class="actions">
+            <label class="field"><span class="status">Outra segunda-feira</span><input class="txt" type="date" id="pOutra"></label>
+            <button id="pAbrirOutra" style="align-self:end">Abrir</button>
+          </div>
+        </div>
+        <div class="panel" id="pDet" hidden>
+          <div class="panel-head"><h2 id="pDetTitulo"></h2><span class="status" id="pDetInfo"></span></div>
+          <div class="p-acoes">
+            <label class="field"><span class="status">Concorrente</span><input class="txt" id="pConc" list="pConcs" placeholder="Ex.: BH" autocomplete="off"></label><datalist id="pConcs"></datalist>
+            <button class="primary so-adm" id="pLink">🔗 Gerar link do pesquisador</button>
+            <button class="btn-refresh" id="pAtualizar" title="Carregar agora o que o pesquisador já preencheu"><span class="icon">↻</span> Atualizar agora</button>
+            <button class="so-adm" id="pLancar">⌨ Lançar preços</button>
+            <button id="pImprimir">🖨 Imprimir</button>
+            <button id="pExcel">⬇ Excel</button>
+          </div>
+          <div class="p-link" id="pLinkBox" hidden>
+            <input class="txt grow" id="pLinkTxt" readonly aria-label="Link do pesquisador">
+            <button id="pCopiar">Copiar</button><a class="btn" id="pAbrirLink" target="_blank" rel="noopener">Abrir ↗</a>
+          </div>
+          <details class="p-add so-adm" id="pAdd">
+            <summary>+ Adicionar produtos nesta segunda</summary>
+            <div class="p-add-corpo">
+              <label class="field"><span class="status">Busque por código, EAN (pode bipar) ou parte da descrição. <b>Enter</b> põe o 1º da lista.</span>
+                <input class="txt" id="pAddBusca" type="search" autocomplete="off" placeholder="🔍 Ex.: 7891000100103 · 102714 · NESCAU 400"></label>
+              <div class="p-add-res" id="pAddRes"></div>
+              <div class="p-add-lote">
+                <label class="field"><span class="status"><b>Vários de uma vez:</b> cole códigos internos ou EANs (um por linha; pode copiar a coluna da planilha) ou suba uma planilha.</span>
+                  <textarea class="txt" id="pAddColar" rows="3" placeholder="102714&#10;7891000100103&#10;15880"></textarea></label>
+                <div class="p-add-lote-acoes">
+                  <button type="button" id="pAddColarBtn">＋ Pôr os colados na lista</button>
+                  <label class="btn p-add-arq">📄 Subir planilha (.xlsx, .csv, .txt)<input type="file" id="pAddArq" accept=".xlsx,.csv,.txt,.XLSX,.CSV,.TXT" hidden></label>
+                </div>
+                <span class="status" id="pAddLoteStatus"></span>
+              </div>
+              <form class="p-add-form" id="pAddNovo" autocomplete="off" hidden>
+                <span class="status">Não achei nas curvas nem nos produtos da rede. Colocar mesmo assim:</span>
+                <label class="field"><span class="status">Descrição</span><input class="txt" id="pAddDesc" required></label>
+                <label class="field"><span class="status">Grupo</span><input class="txt" id="pAddGrupo"></label>
+                <button type="submit">＋ Pôr na lista</button>
+              </form>
+              <div class="p-add-cesta" id="pAddCesta" hidden>
+                <div class="p-add-cesta-topo"><b id="pAddCestaTit"></b><button class="ghost" id="pAddLimpar" type="button">Limpar</button></div>
+                <div class="tablebox"><table class="data"><thead><tr><th>Descrição</th><th class="n">Cód</th><th>EAN</th><th>Grupo</th><th></th></tr></thead><tbody id="pAddCestaTab"></tbody></table></div>
+                <div class="actions"><button class="primary" id="pAddBtn" type="button"></button></div>
+              </div>
+              <span class="status" id="pAddStatus"></span>
+            </div>
+          </details>
+          <div class="kpis" id="pDetKpis"></div>
+          <div class="p-lanc" id="pLanc" hidden>
+            <div class="p-lanc-topo">
+              <b id="pLancTitulo">Lançar preços</b>
+              <span class="status">Digite só os números: a vírgula entra sozinha (1198 = 11,98). <b>Enter</b> vai para o próximo; ↑ ↓ andam entre as linhas.</span>
+              <span class="status" id="pLancStatus"></span>
+              <button class="ghost" id="pLancFechar">Fechar lançamento</button>
+            </div>
+            <div class="tablebox"><table class="data p-lanc-tab" id="pLancTab"><thead></thead><tbody></tbody></table></div>
+          </div>
+          <div class="tools p-normal">
+            <input class="txt grow" id="pDetQ" type="search" placeholder="🔍 Buscar descrição, grupo, código ou EAN">
+            <select id="pDetF" aria-label="Filtrar"><option value="">Todos</option><option value="faltam">Faltando</option><option value="feitos">Com preço</option><option value="nt">Não trabalha</option><option value="maz">Completados pelo Mazargão</option></select>
+          </div>
+          <div class="tablebox p-normal"><table class="data" id="pDetTab"><thead></thead><tbody></tbody></table></div>
+          <div class="pager p-normal"><span id="pDetPg"></span><button class="ghost" id="pDetPrev">‹ Anterior</button><button class="ghost" id="pDetNext">Próxima ›</button></div>
+        </div>
+      </section>
+
+      <!-- TELA 6: PESQUISA DE PREÇOS · PESQUISA DO PARCEIRO (MAZARGÃO) -->
+      <section class="tela" id="tela-p-parceiro">
+        <div class="panel so-adm">
+          <div class="panel-head"><h2><span class="step">01</span>Arquivo do parceiro</h2></div>
+          <p class="status" style="margin:0">A pesquisa do Mazargão é <b>independente</b>: ao escolher o arquivo ela é salva na aba <b>PESQUISA MAZARGAO</b> (pela data do arquivo)
+            e <b>não</b> preenche a pesquisa programada das segundas. Lá ela só <b>completa</b> os produtos sem preço com o preço mais atual dela.
+            O arquivo não tem o nosso código nem o EAN: o sistema compara a <b>descrição e o tamanho</b> com os nossos produtos.
+            Concorrentes: Econo = ECONOMART · VFor SB = VILLEFORT · MartSJ = MARTMINAS · ApoioBA = APOIO · V.MarSI = VERDEMAR · BH PE = BH.</p>
+          <div class="p-params">
+            <label class="field"><span class="status">TXT de preços do parceiro (pode escolher vários: semanas passadas)</span><input class="txt" type="file" id="ppArquivo" accept=".txt,.TXT" multiple></label>
+          </div>
+          <span class="status" id="ppStatus"></span>
+        </div>
+        <div class="panel so-adm" id="ppConf" hidden>
+          <div class="panel-head"><h2><span class="step">02</span>Conferir os códigos</h2><span class="status" id="ppInfo"></span></div>
+          <div class="kpis" id="ppKpis"></div>
+          <div class="pp-prog pp-corpo" id="ppProg"></div>
+          <p class="status pp-corpo" style="margin:0">O que você confirmar fica salvo na aba <b>DE-PARA MAZARGAO</b>: na próxima importação esses produtos já entram sozinhos.
+            "+Barato" com marca é cruzado pela marca; sem marca fica no fim da lista, sem código.</p>
+          <div class="pp-chips pp-corpo" id="ppChips"></div>
+          <span class="status pp-corpo pp-salvo" id="ppSalvoStatus">Cada confirmação é salva na hora no painel 03 (aba DE-PARA MAZARGAO).</span>
+          <div class="tools pp-corpo">
+            <input class="txt grow" id="ppQ" type="search" placeholder="🔍 Buscar na descrição do parceiro, na marca ou na nossa">
+            <button class="ghost" id="ppConfirmarTodos">✓ Confirmar todas as sugestões deste filtro</button>
+          </div>
+          <div class="tablebox pp-corpo"><table class="data pp-tab" id="ppTab"><thead></thead><tbody></tbody></table></div>
+          <div class="pager pp-corpo"><span id="ppPg"></span><button class="ghost" id="ppPrev">‹ Anterior</button><button class="ghost" id="ppNext">Próxima ›</button></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2><span class="step">03</span>Códigos confirmados · Mazargão × Meu Prata</h2><span class="status" id="dpInfo"></span></div>
+          <div class="actions pp-importar so-adm">
+            <button id="dpImportar">⇪ Importar da planilha antiga (MARZAGAO - GRAVAR PREÇO CONCORRENTE)</button>
+            <span class="status" id="dpImportStatus">Usa as abas BASE CODIGOS/PREÇOS e BASE PREÇOS. Só entra o par com código no cadastro e tamanho igual; o que você já confirmou aqui não muda.</span>
+          </div>
+          <div class="actions pp-importar so-adm">
+            <button id="ppTirarSegundas">🧹 Tirar das segundas os preços que o Mazargão lançou antes</button>
+            <span class="status" id="ppTirarStatus">A versão anterior lançava o Mazargão dentro das segundas. Isto tira só esses preços; o do pesquisador e o do portal ficam.</span>
+          </div>
+          <div class="pp-chips" id="dpChips"></div>
+          <div class="tools"><input class="txt grow" id="dpQ" type="search" placeholder="🔍 Buscar código ou descrição"></div>
+          <div class="tablebox"><table class="data pp-tab" id="dpTab"><thead></thead><tbody></tbody></table></div>
+          <div class="pager"><span id="dpPg"></span><button class="ghost" id="dpPrev">‹ Anterior</button><button class="ghost" id="dpNext">Próxima ›</button></div>
+        </div>
+      </section>
+
+      <!-- TELA 9: PRICING · todos os produtos pesquisados (nossa pesquisa + Mazargão) -->
+      <section class="tela" id="tela-p-pricing">
+        <div class="panel">
+          <div class="panel-head"><h2>PRICING</h2><span class="status" id="prInfo"></span></div>
+          <div class="kpis" id="prKpis"></div>
+          <div class="tools">
+            <input class="txt grow" id="prQ" type="search" placeholder="🔍 Buscar código, EAN, descrição ou preço (ex.: 24,99)">
+            <select id="prSetor" aria-label="Setor"><option value="">Todos os setores</option></select>
+            <select id="prCurva" aria-label="Curva"><option value="">Todas as curvas</option></select>
+            <select id="prFonte" aria-label="Fonte"><option value="">Todas as fontes</option><option value="P">Com nossa pesquisa</option><option value="M">Com o parceiro (Mazargão)</option><option value="PM">Nas duas</option><option value="SM">Só no parceiro</option></select>
+            <button id="prAtualizar" class="btn-refresh"><span class="icon">↻</span> Atualizar</button>
+            <button id="prExcel">⬇ Excel</button>
+          </div>
+          <p class="status" style="margin:0">Clique no produto para ver todas as pesquisas dele. <b>Nossa pesquisa</b> = preço mais atual das segundas (o menor do dia, com o concorrente);
+            <b>Parceiro</b> = preço mais atual do Mazargão (só produtos com código confirmado no de-para).</p>
+          <div class="tablebox"><table class="data pr-tab" id="prTab"><thead></thead><tbody></tbody></table></div>
+          <div class="pager"><span id="prPg"></span><button class="ghost" id="prPrev">‹ Anterior</button><button class="ghost" id="prNext">Próxima ›</button></div>
+        </div>
+      </section>
+
+      <!-- TELA 8: PESQUISA DE PREÇOS · VARIAÇÃO SEMANA x SEMANA (pesquisa do Mazargão) -->
+      <section class="tela" id="tela-p-variacao">
+        <div class="panel">
+          <div class="panel-head"><h2>Variação semana x semana</h2><span class="status" id="vrInfo"></span></div>
+          <p class="status" style="margin:0">Compara cada arquivo do Mazargão com o anterior, pelo mesmo produto e concorrente. <b>Variação média</b> = média da mudança de preço
+            dos produtos em comum. Suba arquivos de semanas passadas em <b>Pesquisa do parceiro</b> para completar o histórico (aba <b>MAZARGAO VARIAÇÃO SEMANAL</b>).</p>
+          <div class="pp-chips" id="vrChips"></div>
+          <div class="kpis" id="vrKpis"></div>
+          <div class="vr-grafico" id="vrGrafico"></div>
+          <div class="actions"><button id="vrExcel">⬇ Excel</button></div>
+          <div class="tablebox"><table class="data" id="vrTab"><thead></thead><tbody></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- TELA 7: PESQUISA DE PREÇOS · PRODUTOS DA REDE -->
+      <section class="tela" id="tela-p-rede">
+        <div class="panel so-adm">
+          <div class="panel-head"><h2><span class="step">01</span>Atualizar o cadastro</h2></div>
+          <p class="status" style="margin:0">Suba o arquivo de produtos do sistema (ex.: <b>201118 loja 15.xlsx</b> ou o <b>EAN.txt</b>), com as colunas
+            IDSUBPRODUTO, DESCRICAO, IDCODBARPROD e DESCRDIVISAO. Ele substitui a aba <b>PRODUTOS DA REDE</b> inteira.</p>
+          <div class="p-params">
+            <label class="field"><span class="status">Arquivo de produtos (.xlsx ou .txt)</span><input class="txt" type="file" id="rdArquivo" accept=".xlsx,.txt,.TXT,.XLSX"></label>
+          </div>
+          <div class="actions"><button class="primary" id="rdSalvar" disabled>💾 Salvar produtos da rede</button><span class="status" id="rdStatus"></span></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2><span class="step">02</span>Produtos salvos</h2><span class="status" id="rdInfo"></span></div>
+          <div class="kpis" id="rdKpis"></div>
+          <div class="tools"><input class="txt grow" id="rdQ" type="search" placeholder="🔍 Buscar código, descrição, EAN ou divisão"></div>
+          <div class="tablebox"><table class="data" id="rdTab"><thead></thead><tbody></tbody></table></div>
+          <div class="pager"><span id="rdPg"></span><button class="ghost" id="rdPrev">‹ Anterior</button><button class="ghost" id="rdNext">Próxima ›</button></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- RODAPÉ FIXO -->
+    <footer class="rodape">
+      <span>Portal Grupo Meu Prata</span>
+      <span class="rodape-frase">É diferente, é todo seu!</span>
+    </footer>
+  </div>
+</div>
+
+<!-- JANELA DE TROCA DE SENHA (pedido vai para aprovação, como no Portal) -->
+<div class="modal-bg" id="modalSenha" hidden>
+  <form class="modal" id="formSenha">
+    <h2>Solicitar troca de senha</h2>
+    <div class="modal-sub">O pedido vai para aprovação. A nova senha só passa a valer depois de aprovada; até lá, continue usando a senha atual.</div>
+    <div class="campo"><label for="inputUsuario">Usuário</label><input type="text" id="inputUsuario" readonly></div>
+    <div class="campo"><label for="inputSenhaAtual">Senha atual</label><input type="password" id="inputSenhaAtual" autocomplete="current-password"></div>
+    <div class="campo"><label for="inputNovaSenha">Nova senha desejada</label><input type="password" id="inputNovaSenha" autocomplete="new-password"></div>
+    <div class="modal-rodape">
+      <button type="button" class="btn" id="btnCancelarSenha">Cancelar</button>
+      <button type="submit" class="btn btn-primario" id="btnSalvarSenha">Enviar solicitação</button>
+    </div>
+    <div id="msgSenha" class="mensagem"></div>
+  </form>
+</div>
+
+<!-- Sessão recebida do Portal (?token=...) -->
+<script type="application/json" id="sessao-inicial"><?!= sessaoJson ?></script>
+<!-- Motor de cálculo: o mesmo código de Motor.gs, enviado ao navegador -->
+<script><?!= codigoMotor() ?></script>
+<?!= include('Xlsx') ?>
+<?!= include('Barras') ?>
+<?!= include('Relatorio') ?>
+<?!= include('App') ?>
+</body>
+</html>
