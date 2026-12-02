@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pontuação BEES — Grupo Meu Prata</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Lora:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Biblioteca para exportar o painel como imagem -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        /* =====================================================================
+           TEMA — padrão Grupo Meu Prata (azul-marinho, Inter + Lora).
+           O resto do CSS usa só estas variáveis.
+           ===================================================================== */
+        :root {
+            --navy: #0B2545;
+            --navy-deep: #071A33;
+            --steel: #5B6B82;
+            --steel-light: #8B96A5;
+            --ouro: #B8934A;     --ouro-bg: #FBF4E4;
+            --sucesso: #1E7145;  --sucesso-bg: #E8F4EC;
+            --perigo: #A3241C;   --perigo-bg: #FBEAE8;
+            --info-bg: #E9EEF5;
+            --fundo: #F5F6F8;
+            --superficie: #FFFFFF;
+            --texto: #1C2733;
+            --texto-suave: #5B6B82;
+            --borda: #E3E6EB;
+            --raio: 10px;
+            --fonte: 'Inter', -apple-system, 'Segoe UI', sans-serif;
+            --fonte-titulo: 'Lora', Georgia, serif;
+            --sombra: 0 1px 2px rgba(11,37,69,.04), 0 8px 24px -12px rgba(11,37,69,.12);
+            --topbar-h: 56px;
+        }
+
+        * { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; height: 100%; color: var(--texto); font-family: var(--fonte); font-size: 14px; line-height: 1.4; }
+        body {
+            display: flex; flex-direction: column; overflow: hidden;   /* o painel cabe na tela; só a tabela rola se faltar espaço */
+            background: var(--fundo);
+            background-image: radial-gradient(circle at 100% 0%, rgba(11,37,69,.04), transparent 40%), radial-gradient(circle at 0% 100%, rgba(139,150,165,.08), transparent 40%);
+        }
+        button { font: inherit; }
+        .hidden { display: none !important; }
+        :focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+
+        /* ---------- Barras de rolagem finas e arredondadas, sem setinhas ---------- */
+        ::-webkit-scrollbar { width: 12px; height: 12px; }
+        ::-webkit-scrollbar-button { display: none; }
+        ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+        ::-webkit-scrollbar-thumb {
+            background-color: rgba(11, 37, 69, .28); border-radius: 99px;
+            border: 4px solid transparent; background-clip: content-box;
+        }
+        ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background-color: rgba(11, 37, 69, .55); border-width: 2px; }
+        @supports not selector(::-webkit-scrollbar) {
+            * { scrollbar-width: thin; scrollbar-color: rgba(11, 37, 69, .35) transparent; }
+        }
+
+        /* ---------- Botões ---------- */
+        .btn {
+            border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; font-weight: 700; font-size: 13px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px;
+            white-space: nowrap; flex-shrink: 0; transition: background .2s, border-color .2s, transform .1s;
+        }
+        .btn:active { transform: translateY(1px); }
+        .btn-primario { background: var(--navy); color: #fff; box-shadow: 0 4px 14px -4px rgba(11,37,69,.4); }
+        .btn-primario:hover { background: var(--navy-deep); }
+        .btn-secundario { background: var(--superficie); color: var(--navy); border: 1.5px solid var(--borda); }
+        .btn-secundario:hover { border-color: var(--navy); }
+        .btn:disabled { background: #B3BAC5; color: #fff; box-shadow: none; cursor: not-allowed; border-color: transparent; }
+        .btn-refresh .icon { display: inline-block; }
+        .btn-refresh.girando .icon { animation: girar .9s linear infinite; }
+        @keyframes girar { to { transform: rotate(360deg); } }
+
+        /* ---------- Barra de cima ---------- */
+        .topbar {
+            height: var(--topbar-h); flex-shrink: 0; z-index: 30;
+            display: flex; align-items: center; gap: 10px; padding: 0 20px;
+            background: rgba(255,255,255,.92); border-bottom: 1px solid var(--borda);
+        }
+        .topbar .espaco { flex: 1; }
+        .topbar-logo { height: 34px; width: auto; object-fit: contain; flex-shrink: 0; }
+        .breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--steel); white-space: nowrap; min-width: 0; overflow: hidden; }
+        .breadcrumb .sep { color: var(--steel-light); }
+        .breadcrumb .crumb-current { color: var(--navy); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+
+        .ao-vivo { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--steel); white-space: nowrap; }
+        .pulso-dot { width: 8px; height: 8px; border-radius: 50%; background: #2E7D32; animation: pulso 2s infinite; flex-shrink: 0; }
+        @keyframes pulso { 0% { box-shadow: 0 0 0 0 rgba(46,125,50,.5); } 70% { box-shadow: 0 0 0 10px rgba(46,125,50,0); } 100% { box-shadow: 0 0 0 0 rgba(46,125,50,0); } }
+        .ao-vivo.erro { color: var(--perigo); }
+        .ao-vivo.erro .pulso-dot { background: var(--perigo); animation: none; }
+
+        /* ---------- Conteúdo (é esta área que vira imagem no Exportar) ---------- */
+        .content {
+            flex: 1 1 0; min-height: 0; width: 100%; padding: 12px 24px 14px;
+            display: flex; flex-direction: column; align-items: center; background: var(--fundo);
+        }
+        .head-row {
+            width: 100%; max-width: 960px; flex-shrink: 0;
+            display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; align-items: center; gap: 12px;
+            margin-bottom: 10px;
+        }
+        .head-titles { grid-column: 2; text-align: center; min-width: 0; }
+        .header-title { font-family: var(--fonte-titulo); color: var(--navy); font-weight: 600; letter-spacing: -.01em; font-size: 24px; line-height: 1.2; margin: 0; }
+        .subtitle { font-size: 12.5px; color: var(--texto-suave); margin: 2px 0 0; }
+
+        /* Total disponível */
+        .total-card {
+            grid-column: 3; justify-self: end;
+            background: var(--superficie); border: 1px solid var(--borda); border-top: 3px solid var(--ouro);
+            border-radius: var(--raio); box-shadow: var(--sombra); padding: 6px 14px; text-align: right; white-space: nowrap;
+        }
+        .total-label { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--steel); }
+        .total-valor { display: block; font-size: 19px; font-weight: 800; color: var(--perigo); line-height: 1.2; font-variant-numeric: tabular-nums; }
+
+        /* ---------- Cartão da tabela ---------- */
+        .cartao-tabela {
+            width: 100%; max-width: 960px; flex: 1 1 0; min-height: 0; overflow: auto;
+            background: var(--superficie); border: 1px solid var(--borda); border-top: 3px solid var(--navy);
+            border-radius: var(--raio); box-shadow: var(--sombra);
+        }
+        .tabela-bees { width: 100%; height: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+        .tabela-bees th, .tabela-bees td { padding: 3px 10px; border-bottom: 1px solid var(--borda); white-space: nowrap; vertical-align: middle; }
+        .tabela-bees tbody tr:last-child td { border-bottom: 0; }
+
+        .tabela-bees thead th {
+            position: sticky; z-index: 2; height: 26px;
+            background: var(--fundo); color: var(--steel);
+            font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-align: center;
+        }
+        .tabela-bees thead tr:nth-child(1) th { top: 0; border-bottom: 0; }
+        .tabela-bees thead tr:nth-child(2) th { top: 26px; }
+        .tabela-bees thead tr:only-child th { border-bottom: 1px solid var(--borda); }
+        .tabela-bees thead th.th-lojas { text-align: left; color: var(--navy); font-weight: 800; }
+        /* coluna da data mais recente em destaque */
+        .tabela-bees thead th.th-atual { background: var(--navy); color: #fff; }
+
+        .col-loja { text-align: left; font-weight: 700; color: var(--navy); border-right: 1px solid var(--borda); }
+        .col-num { text-align: right; font-variant-numeric: tabular-nums; }
+        .col-num.d4 { color: var(--steel-light); font-weight: 500; }
+        .col-num.d3 { color: var(--steel); font-weight: 600; }
+        .col-num.d2 { color: var(--texto); font-weight: 600; }
+        .col-num.atual { background: var(--info-bg); color: var(--navy); font-weight: 800; }
+        .col-nota { text-align: center; color: var(--steel); font-weight: 600; font-size: 12px; }
+        .col-status { text-align: center; }
+        .tabela-bees tbody tr:hover td { background: #FAFBFC; }
+        .tabela-bees tbody tr:hover td.atual { background: #DFE6F0; }
+
+        /* Etiquetas de situação */
+        .status-pill {
+            display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 99px;
+            font-size: 10.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; border: 1px solid transparent;
+        }
+        .pill-aumento { background: var(--perigo-bg); color: var(--perigo); border-color: #F1C9C5; }
+        .pill-sem-movimento { background: var(--ouro-bg); color: #8A6A26; border-color: #EBDDB9; }
+        .pill-utilizados { background: var(--sucesso-bg); color: var(--sucesso); border-color: #C5E0CE; }
+
+        .vazio { padding: 40px 20px; text-align: center; color: var(--texto-suave); font-weight: 600; }
+        .vazio.erro { color: var(--perigo); }
+        .carregando-roda { width: 26px; height: 26px; margin: 0 auto 10px; border-radius: 50%; border: 3px solid var(--borda); border-top-color: var(--navy); animation: girar .8s linear infinite; }
+
+        /* Na hora de exportar: a área solta a altura para a imagem sair com TODAS as lojas */
+        body.exportando { overflow: visible; height: auto; }
+        body.exportando .content { flex: none; width: 1000px; padding: 16px 20px 18px; }
+        body.exportando .cartao-tabela { flex: none; overflow: visible; }
+        body.exportando .tabela-bees { height: auto; }
+        body.exportando .tabela-bees thead th { position: static; }
+        .marca-exportar { display: none; margin-top: 10px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--steel); }
+        body.exportando .marca-exportar { display: block; }
+
+        /* ---------- Rodapé fixo ---------- */
+        .rodape {
+            flex-shrink: 0; height: 38px; padding: 0 24px; overflow: hidden; white-space: nowrap;
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            background: var(--navy-deep); color: #C7D0DE; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+        }
+        .rodape-frase { font-family: 'Caveat', cursive; font-size: 19px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #D4AC5E; }
+        .rodape-versao { font-size: 10.5px; color: var(--steel-light); letter-spacing: .04em; text-transform: none; font-weight: 500; }
+
+        .demo { flex-shrink: 0; text-align: center; font-size: 11.5px; padding: 3px; background: var(--ouro); color: #fff; font-weight: 700; }
+
+        /* ---------- Celular ---------- */
+        @media (max-width: 720px) {
+            .topbar { padding: 0 10px; gap: 6px; }
+            .breadcrumb, .btn .lbl { display: none; }
+            .btn { padding: 8px 12px; }
+            .content { padding: 10px 10px 10px; }
+            .head-row { grid-template-columns: 1fr; gap: 8px; }
+            .head-titles, .total-card { grid-column: 1; }
+            .total-card { justify-self: center; text-align: center; }
+            .header-title { font-size: 21px; }
+            .rodape { padding: 0 12px; font-size: 10px; letter-spacing: .04em; }
+            .rodape-frase { font-size: 16px; }
+            .rodape-versao { display: none; }
+        }
+        /* Tela pequena (celular ou janela baixa): a página rola inteira e o rodapé fica preso embaixo */
+        @media (max-width: 720px), (max-height: 560px) {
+            html, body { height: auto; min-height: 100%; }
+            body { overflow: visible; min-height: 100vh; }
+            .topbar { position: sticky; top: 0; }
+            .content { flex: 1 0 auto; }
+            .cartao-tabela { flex: none; overflow-x: auto; overflow-y: visible; }
+            .tabela-bees { height: auto; }
+            .tabela-bees th, .tabela-bees td { padding: 7px 10px; }
+            .tabela-bees thead th { position: static; }
+            .rodape { position: sticky; bottom: 0; z-index: 25; }
+        }
+    </style>
+</head>
+<body>
+    <div id="faixa-demo" class="demo hidden">MODO DEMONSTRAÇÃO — dados de exemplo</div>
+
+    <header class="topbar">
+        <img class="topbar-logo" alt="Grupo Meu Prata" onerror="this.classList.add('hidden')"
+             src="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=768,fit=crop/A3QEzL24VrhovZWw/logo-colorida-dOqlRrGy4rUyV32P.png">
+        <nav class="breadcrumb"><span>Início</span><span class="sep">›</span><span class="crumb-current">Pontuação BEES</span></nav>
+        <div class="espaco"></div>
+        <span class="ao-vivo" id="ao-vivo" title="O painel se atualiza sozinho a cada 10 minutos"><span class="pulso-dot"></span><span id="sync-status">Carregando...</span></span>
+        <button class="btn btn-secundario btn-refresh" id="btn-atualizar" onclick="atualizarDados(false)" title="Buscar alterações da planilha">
+            <span class="icon">↻</span><span class="lbl">Atualizar</span>
+        </button>
+        <button class="btn btn-primario" id="btn-exportar" onclick="exportarImagem()" title="Baixar o painel como imagem">
+            <span>📷</span><span class="lbl">Exportar</span>
+        </button>
+    </header>
+
+    <main class="content" id="area-exportar">
+        <div class="head-row">
+            <div class="head-titles">
+                <h1 class="header-title">Pontuação BEES</h1>
+                <p class="subtitle">Pontos disponíveis por loja e última nota de entrada</p>
+            </div>
+            <div class="total-card">
+                <span class="total-label">Total disponível</span>
+                <span class="total-valor" id="total-app">R$ --</span>
+            </div>
+        </div>
+
+        <div class="cartao-tabela" id="tabela-container">
+            <div class="vazio"><div class="carregando-roda"></div>Carregando dados...</div>
+        </div>
+
+        <div class="marca-exportar" id="marca-exportar"></div>
+    </main>
+
+    <footer class="rodape">
+        <span>Portal Grupo Meu Prata</span>
+        <span class="rodape-frase">É diferente, é todo seu!</span>
+        <span class="rodape-versao">Versão 13/10 · padrão Meu Prata</span>
+    </footer>
+
+    <script>
+        // ============ PONTE COM O APPS SCRIPT ============
+        var EM_APPS_SCRIPT = typeof google !== 'undefined' && google.script && google.script.run;
+        var ATUALIZAR_A_CADA = 10 * 60 * 1000;   // atualização automática: 10 minutos
+        var ultimaBusca = 0, buscando = false;
+
+        // Fora do Apps Script (teste no computador) mostra dados de exemplo
+        var DEMO = [
+            ['', '', '', '', 'R$ 48.730,00', '', '', ''],
+            ['LOJAS', 'PONTOS', 'PONTOS', 'PONTOS', 'PONTOS', '', '', ''],
+            ['', '22/09', '29/09', '06/10', '13/10', '', '', ''],
+            ['LOJA 01', '3.200', '3.200', '4.150', '5.020', '10/10/2026', '🔴', 'Aumento de Pontos'],
+            ['LOJA 02', '1.900', '1.900', '1.900', '1.900', '18/09/2026', '🟡', 'Sem Movimento'],
+            ['LOJA 03', '6.480', '7.010', '7.010', '2.300', '11/10/2026', '🟢', 'Pontos utilizados'],
+            ['LOJA 04', '820', '1.240', '1.660', '2.090', '09/10/2026', '🔴', 'Aumento de Pontos'],
+            ['', '', '', '', '', '', '', ''],
+            ['LOJA 05', '4.300', '4.300', '900', '900', '02/10/2026', '🟡', 'Sem Movimento'],
+            ['LOJA 06', '2.750', '3.100', '3.480', '1.120', '12/10/2026', '🟢', 'Pontos utilizados'],
+            ['LOJA 07', '5.600', '5.600', '6.230', '6.900', '07/10/2026', '🔴', 'Aumento de Pontos'],
+            ['LOJA 08', '1.050', '1.050', '1.050', '1.050', '25/09/2026', '🟡', 'Sem Movimento']
+        ];
+
+        function buscarDados(aoReceber, aoFalhar) {
+            if (!EM_APPS_SCRIPT) { setTimeout(function () { aoReceber(DEMO); }, 300); return; }
+            google.script.run.withSuccessHandler(aoReceber).withFailureHandler(aoFalhar).obterDadosPainel();
+        }
+
+        // Todo texto da planilha passa por aqui antes de ir para a tela
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        }
+        function cel(linha, i) { return linha && linha[i] != null ? String(linha[i]).trim() : ''; }
+
+        // ============ TABELA ============
+        function exibirTabela(dados) {
+            var caixa = document.getElementById('tabela-container');
+            if (!dados || dados.length === 0) {
+                caixa.innerHTML = '<div class="vazio erro">Nenhum dado encontrado na planilha.</div>';
+                return;
+            }
+
+            var rolagem = caixa.scrollTop;
+            if (cel(dados[0], 4)) document.getElementById('total-app').textContent = cel(dados[0], 4);
+
+            var html = '<table class="tabela-bees"><thead>';
+
+            // Cabeçalho, linha 1 (títulos)
+            if (dados.length > 1) {
+                html += '<tr>'
+                    + '<th class="th-lojas">' + esc(cel(dados[1], 0) || 'LOJAS') + '</th>'
+                    + '<th>' + esc(cel(dados[1], 1)) + '</th>'
+                    + '<th>' + esc(cel(dados[1], 2)) + '</th>'
+                    + '<th>' + esc(cel(dados[1], 3)) + '</th>'
+                    + '<th class="th-atual">' + esc(cel(dados[1], 4)) + '</th>'
+                    + '<th colspan="2">Última nota de entrada</th>'
+                    + '</tr>';
+            }
+            // Cabeçalho, linha 2 (datas)
+            if (dados.length > 2) {
+                html += '<tr>'
+                    + '<th class="th-lojas"></th>'
+                    + '<th>' + esc(cel(dados[2], 1)) + '</th>'
+                    + '<th>' + esc(cel(dados[2], 2)) + '</th>'
+                    + '<th>' + esc(cel(dados[2], 3)) + '</th>'
+                    + '<th class="th-atual">' + esc(cel(dados[2], 4)) + '</th>'
+                    + '<th colspan="2"></th>'
+                    + '</tr>';
+            }
+            html += '</thead><tbody>';
+
+            // Lojas
+            for (var i = 3; i < dados.length; i++) {
+                var l = dados[i] || [];
+                var vazia = true;
+                for (var c = 0; c < l.length; c++) { if (cel(l, c) !== '') { vazia = false; break; } }
+                if (vazia) continue;
+
+                html += '<tr>'
+                    + '<td class="col-loja">' + esc(cel(l, 0)) + '</td>'
+                    + '<td class="col-num d4">' + esc(cel(l, 1)) + '</td>'
+                    + '<td class="col-num d3">' + esc(cel(l, 2)) + '</td>'
+                    + '<td class="col-num d2">' + esc(cel(l, 3)) + '</td>'
+                    + '<td class="col-num atual">' + esc(cel(l, 4)) + '</td>'
+                    + '<td class="col-nota">' + esc(cel(l, 5)) + '</td>'
+                    + '<td class="col-status">' + etiquetaStatus(cel(l, 6), cel(l, 7)) + '</td>'
+                    + '</tr>';
+            }
+
+            html += '</tbody></table>';
+            caixa.innerHTML = html;
+            caixa.scrollTop = rolagem;
+        }
+
+        function etiquetaStatus(statusVal, statusExtra) {
+            var completo = statusVal || statusExtra;
+            if (completo.indexOf('Aumento de Pontos') >= 0 || statusVal === '🔴') {
+                return '<span class="status-pill pill-aumento">▲ Aumento de Pontos</span>';
+            }
+            if (completo.indexOf('Sem Movimento') >= 0 || statusVal === '🟡') {
+                return '<span class="status-pill pill-sem-movimento">● Sem Movimento</span>';
+            }
+            if (completo.indexOf('Pontos utilizados') >= 0 || statusVal === '🟢') {
+                return '<span class="status-pill pill-utilizados">✓ Pontos Utilizados</span>';
+            }
+            return '';
+        }
+
+        // ============ ATUALIZAÇÃO (manual e automática a cada 10 min) ============
+        function marcarHorario(erro) {
+            var agora = new Date();
+            var hhmm = ('0' + agora.getHours()).slice(-2) + ':' + ('0' + agora.getMinutes()).slice(-2);
+            document.getElementById('ao-vivo').className = 'ao-vivo' + (erro ? ' erro' : '');
+            document.getElementById('sync-status').textContent = erro ? 'Falha ao atualizar às ' + hhmm : 'Atualizado às ' + hhmm;
+        }
+
+        function atualizarDados(silencioso) {
+            if (buscando) return;
+            buscando = true;
+            var btn = document.getElementById('btn-atualizar');
+            btn.disabled = true; btn.classList.add('girando');
+
+            function fim() { buscando = false; btn.disabled = false; btn.classList.remove('girando'); }
+
+            buscarDados(function (dados) {
+                exibirTabela(dados);
+                ultimaBusca = Date.now();
+                marcarHorario(false);
+                fim();
+            }, function (erro) {
+                // na atualização automática, mantém a tabela que já estava na tela
+                if (!silencioso || !ultimaBusca) {
+                    document.getElementById('tabela-container').innerHTML =
+                        '<div class="vazio erro">Erro ao carregar dados: ' + esc(erro && erro.message ? erro.message : erro) + '</div>';
+                }
+                marcarHorario(true);
+                fim();
+            });
+        }
+
+        // só atualiza sozinho com a aba visível; ao voltar para a aba, busca se já passaram 10 min
+        setInterval(function () { if (!document.hidden) atualizarDados(true); }, ATUALIZAR_A_CADA);
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden && Date.now() - ultimaBusca >= ATUALIZAR_A_CADA) atualizarDados(true);
+        });
+
+        // ============ EXPORTAR COMO IMAGEM ============
+        function exportarImagem() {
+            var btn = document.getElementById('btn-exportar');
+            var agora = new Date();
+            var dia = ('0' + agora.getDate()).slice(-2) + '/' + ('0' + (agora.getMonth() + 1)).slice(-2) + '/' + agora.getFullYear();
+            var hora = ('0' + agora.getHours()).slice(-2) + ':' + ('0' + agora.getMinutes()).slice(-2);
+            document.getElementById('marca-exportar').textContent = 'Grupo Meu Prata · gerado em ' + dia + ' às ' + hora;
+
+            btn.disabled = true;
+            document.body.classList.add('exportando');
+            function fim() { document.body.classList.remove('exportando'); btn.disabled = false; }
+
+            html2canvas(document.getElementById('area-exportar'), { backgroundColor: '#F5F6F8', scale: 2, useCORS: true })
+                .then(function (canvas) {
+                    var link = document.createElement('a');
+                    link.download = 'Pontuacao_BEES_' + agora.getFullYear() + '-' + ('0' + (agora.getMonth() + 1)).slice(-2) + '-' + ('0' + agora.getDate()).slice(-2) + '.png';
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                    fim();
+                })
+                .catch(function (erro) {
+                    console.error('Erro ao exportar imagem:', erro);
+                    alert('Não foi possível gerar a imagem. Tente de novo.');
+                    fim();
+                });
+        }
+
+        // ============ INÍCIO ============
+        if (!EM_APPS_SCRIPT) document.getElementById('faixa-demo').classList.remove('hidden');
+        atualizarDados(false);
+    </script>
+</body>
+</html>
