@@ -786,7 +786,7 @@
                 <span class="slogan">É diferente, é todo seu!</span>
             </div>
             <nav class="nav" id="nav-menu"></nav>
-            <div class="versao-app"><span class="versao-curta">01/12</span><span class="versao-longa">Versão 01/12 · rascunho na planilha</span></div>
+            <div class="versao-app"><span class="versao-curta">01/12</span><span class="versao-longa">Versão 02/12 · Excel na diarização</span></div>
         </aside>
         <div class="menu-fundo" onclick="fecharMenu()"></div>
 
@@ -2280,8 +2280,8 @@
                 '</div>' +
                 '<div class="linha-exportar"><select id="sel-loja-exportar" aria-label="Loja para exportar"><option value="">Todas as lojas enviadas</option>' +
                     dados.lojas.filter(l => situacao(l.id) === 'ENVIADA').map(l => '<option value="' + esc(l.id) + '">' + esc(l.nome) + '</option>').join('') + '</select>' +
-                    '<button class="btn btn-secundario btn-peq" id="btn-exportar-dias" title="Baixa um Excel com DATA, UNIDADE, LOJA, SEÇÃO e META (R$) das lojas que já enviaram a diarização">Exportar metas por dia (Excel)</button>' +
-                    '<button class="btn btn-secundario btn-peq" id="btn-exportar-portal" title="Baixa um Excel no formato do portal de vendas: Data, Loja e uma coluna por seção, uma linha por loja e dia (só lojas que já enviaram)">Exportar para o portal de vendas</button></div>' +
+                    '<button class="btn btn-secundario btn-peq" id="btn-exportar-dias" title="Baixa um Excel com DATA, UNIDADE, LOJA, SEÇÃO e META (R$) das lojas que já enviaram a diarização">Baixar Excel · modelo BI</button>' +
+                    '<button class="btn btn-secundario btn-peq" id="btn-exportar-portal" title="Baixa um Excel no formato do portal de vendas: Data, Loja e uma coluna por seção, uma linha por loja e dia (só lojas que já enviaram)">Baixar Excel · modelo Portal</button></div>' +
                 '<div class="cartao rolagem-lateral"><table class="grade tab-acomp"><thead><tr>' + cabecalhoAcomp + '</tr></thead><tbody>' + linhas + '</tbody>' +
                     '<tfoot><tr class="linha-total"><td class="col-loja">Total</td><td class="num">' + valorBR(totalOficial / 100) + '</td>' +
                     '<td class="num">' + (totalSecoes && totalSecoes === totalOficial ? conferido(totalSecoes / 100) : valorBR(totalSecoes / 100)) + '</td>' +
@@ -2329,7 +2329,7 @@
                 const dias = (dados.dias[l.id] || {})[sec] || {};
                 Object.keys(dias).sort().forEach(d => linhas.push({ data: d, unidade: unidadeDaLoja(l.id), loja: Number(l.id), secao: nomeSecao(sec), meta: Number(dias[d]) || 0 }));
             }));
-            const nome = 'Metas por dia - ' + (escolhida ? nomeLoja(escolhida) + ' - ' : '') + nomeMes(mesAtual);
+            const nome = 'Metas diarizadas - modelo BI - ' + (escolhida ? nomeLoja(escolhida) + ' - ' : '') + nomeMes(mesAtual);
             const btn = document.getElementById('btn-exportar-dias'), rotulo = btn.innerText;
             btn.disabled = true; btn.innerText = 'Gerando...';
             const fim = () => {
@@ -2373,7 +2373,7 @@
                     linhas.push({ data: iso, loja: Number(l.id), valores: secoes.map(sec => Number(((dados.dias[l.id] || {})[sec] || {})[iso]) || 0) });
                 }
             });
-            const nome = 'Portal de vendas - metas ' + (escolhida ? nomeLoja(escolhida) + ' - ' : '') + nomeMes(mesAtual);
+            const nome = 'Metas diarizadas - modelo Portal - ' + (escolhida ? nomeLoja(escolhida) + ' - ' : '') + nomeMes(mesAtual);
             const btn = document.getElementById('btn-exportar-portal'), rotulo = btn.innerText;
             btn.disabled = true; btn.innerText = 'Gerando...';
             const fim = () => {
@@ -2386,7 +2386,8 @@
                 const aba = XLSX.utils.aoa_to_sheet([cabecalho].concat(linhas.map(x => [serie(x.data), x.loja].concat(x.valores))));
                 linhas.forEach((x, i) => {
                     aba[XLSX.utils.encode_cell({ r: i + 1, c: 0 })].z = 'dd/mm/yyyy';
-                    secoes.forEach((s, j) => { aba[XLSX.utils.encode_cell({ r: i + 1, c: j + 2 })].z = '#,##0.00'; });
+                    // como no modelo do portal: 11.000 e "-" no dia sem meta
+                    secoes.forEach((s, j) => { aba[XLSX.utils.encode_cell({ r: i + 1, c: j + 2 })].z = '#,##0;-#,##0;"-"'; });
                 });
                 aba['!cols'] = [{ wch: 12 }, { wch: 7 }].concat(secoes.map(() => ({ wch: 13 })));
                 aba['!autofilter'] = { ref: 'A1:' + XLSX.utils.encode_cell({ r: linhas.length, c: cabecalho.length - 1 }) };
@@ -2872,13 +2873,21 @@
             ];
             const separar = dados.perfil !== 'GERENTE';
             const grupoDaLoja = st => { const i = GRUPOS_LOJAS.findIndex(g => g.sits.indexOf(st) !== -1); return i === -1 ? 2 : i; };
-            conteudo.innerHTML = loteHtml + (separar
+            // download em Excel nos dois modelos (só lojas que já enviaram a diarização)
+            const enviadasTela = lojasDaTela.filter(l => situacao(l.id) === 'ENVIADA');
+            const exportarHtml = '<div class="linha-exportar"><select id="sel-loja-exportar" aria-label="Loja para baixar"><option value="">Todas as lojas enviadas</option>' +
+                    enviadasTela.map(l => '<option value="' + esc(l.id) + '">' + esc(l.nome) + '</option>').join('') + '</select>' +
+                    '<button class="btn btn-secundario btn-peq" id="btn-exportar-portal" title="Data, Loja e uma coluna por seção; uma linha por loja e dia (só lojas que já enviaram)">Baixar Excel · modelo Portal</button>' +
+                    '<button class="btn btn-secundario btn-peq" id="btn-exportar-dias" title="DATA, UNIDADE, LOJA, SEÇÃO e META (R$); uma linha por dia e seção (só lojas que já enviaram)">Baixar Excel · modelo BI</button></div>';
+            conteudo.innerHTML = loteHtml + exportarHtml + (separar
                 ? GRUPOS_LOJAS.map((g, i) => {
                     const n = lojasDaTela.filter(l => grupoDaLoja(situacao(l.id)) === i).length;
                     return n ? '<section class="grupo-lojas"><h3 class="grupo-lojas-titulo">' + g.titulo + ' <small>' + n + ' loja' + (n === 1 ? '' : 's') + '</small></h3><div class="lista-cartoes" data-grupo="' + i + '"></div></section>' : '';
                 }).join('')
                 : '<div id="lista-cartoes" class="lista-cartoes"></div>') +
                 '<div class="vazio hidden" id="sem-resultado">Nenhuma loja encontrada.</div>';
+            document.getElementById('btn-exportar-portal').onclick = exportarPortalVendas;
+            document.getElementById('btn-exportar-dias').onclick = exportarMetasDia;
             const btnLote = document.getElementById('btn-lote-dias');
             if (btnLote) btnLote.onclick = () => pedirLoteDias(lojasDaTela.map(l => l.id));
             const listaDe = st => separar ? conteudo.querySelector('.lista-cartoes[data-grupo="' + grupoDaLoja(st) + '"]') : document.getElementById('lista-cartoes');
