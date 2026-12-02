@@ -13,7 +13,7 @@
 - Executar como: **Eu**
 - Quem pode acessar: **Qualquer pessoa**
 
-Para atualizar depois: **Implantar › Gerenciar implantações › ✏️ › Nova versão** e, no navegador, **Ctrl+F5**. Confira o rodapé do menu: "Versão 02/12 · pedido feito e imprimir".
+Para atualizar depois: **Implantar › Gerenciar implantações › ✏️ › Nova versão** e, no navegador, **Ctrl+F5**. Confira o rodapé do menu: "Versão 02/12 · impressão em 1 folha".
 
 ## Usuários externos (Portal de Links)
 - O portal lê (só lê) a aba **USUARIOS EXTERNOS** da planilha central de login e, enquanto ela não existir, a aba **USUARIOS PORTAL** dessa mesma planilha (onde o Portal de Links guarda os externos hoje). O mesmo login nas duas: vale a USUARIOS EXTERNOS.

@@ -676,6 +676,20 @@
         .pr-t td.preco { white-space: nowrap; }
         .pr.retrato .pr-t td.obs { width: 13%; }
         .pr.retrato .pr-legenda { font-size: 8.5px; gap: 12px; }
+        /* CABER EM 1 FOLHA: cada produto em UMA linha (nome cortado com "…" se não couber) e a altura das linhas
+           calculada pela quantidade de produtos (--pr-alt / --pr-fs, definidos na hora de imprimir) */
+        .pr-t { table-layout: fixed; }
+        .pr-t td { height: var(--pr-alt, 26px); padding-top: 0; padding-bottom: 0; font-size: var(--pr-fs, 10px); line-height: 1.1; white-space: nowrap; overflow: hidden; }
+        .pr.retrato .pr-t td { height: var(--pr-alt, 24px); padding-top: 0; padding-bottom: 0; }
+        .pr-t td.desc { text-overflow: ellipsis; }
+        .pr-t td.ped small { display: inline; font-size: .85em; margin-left: 3px; }
+        .pr-t .pr-sn { font-size: calc(var(--pr-fs, 10px) - .5px); }
+        .pr-t .pr-tag { margin-right: 4px; vertical-align: 0; }
+        .pr.compacto .pr-top { margin-bottom: 6px; }
+        .pr.compacto .pr-t th { padding-top: 5px; padding-bottom: 5px; }
+        .pr.compacto .pr-obs { margin-top: 6px; }
+        .pr.compacto .pr-obs-h { padding: 4px 10px; }
+        .pr.compacto .pr-obs-b { min-height: 48px; padding: 6px 10px; }
         /* janela de escolha */
         .imp-opcoes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0 4px; }
         .imp-opcao { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 10px; border: 2px solid var(--borda); border-radius: 12px; background: #fff; cursor: pointer; font: inherit; color: var(--navy); }
@@ -1017,7 +1031,7 @@
                 <span class="slogan">É diferente, é todo seu!</span>
             </div>
             <nav class="nav" id="nav"></nav>
-            <div class="versao-app">Versão 02/12 · pedido feito e imprimir</div>
+            <div class="versao-app">Versão 02/12 · impressão em 1 folha</div>
         </aside>
         <div class="menu-fundo" onclick="fecharMenu()"></div>
         <button class="menu-flutuante" onclick="alternarMenu()" aria-label="Menu">☰</button>
@@ -1855,12 +1869,13 @@
             const r = (rascunho && rascunho.campanha === campId && Number(rascunho.loja) === Number(loja)) ? rascunho : novoRascunho(campId, loja);
             const info = lojaInfo(loja), ped = pedidoAtivo(campId, loja);
             const faixaTxt = sel => sel && sel.faixa ? 'F' + sel.faixa + (r.faixas[sel.faixa - 1] && r.faixas[sel.faixa - 1].tamanho ? '<small>' + esc(r.faixas[sel.faixa - 1].tamanho) + '</small>' : '') : '';
-            const cartazTxt = sel => !sel ? '' : info.dois ? [sel.c00 ? '00: ' + sel.c00 : '', sel.c01 ? '01: ' + sel.c01 : ''].filter(Boolean).join('<br>') : (sel.cartaz ? String(sel.cartaz) : '');
+            const cartazTxt = sel => !sel ? '' : info.dois ? [sel.c00 ? '00: ' + sel.c00 : '', sel.c01 ? '01: ' + sel.c01 : ''].filter(Boolean).join(' · ') : (sel.cartaz ? String(sel.cartaz) : '');
             const sn = '<span class="pr-sn">☐ S &nbsp; ☐ N</span>';
             const linha = (ordem, p, sel, manual) => {
                 const pediu = sel && (sel.faixa || sel.cartaz || sel.c00 || sel.c01);
                 return '<tr class="' + (pediu ? 'pediu' : '') + '"><td>' + esc(ordem) + '</td><td>' + esc(p.cod || '') + '</td>' +
-                    '<td class="desc">' + esc(p.descricao) + (manual ? ' <span class="pr-tag">FORA DO FOLHETO</span>' : '') + '</td>' +
+                    // etiqueta antes do nome: se o nome for cortado ("…"), a etiqueta continua aparecendo
+                    '<td class="desc" title="' + esc(p.descricao) + '">' + (manual ? '<span class="pr-tag">FORA</span>' : '') + esc(p.descricao) + '</td>' +
                     '<td class="preco">' + (p.clube ? esc(fmtR(p.clube)) : '') + '</td><td class="preco">' + (p.venda ? esc(fmtR(p.venda)) : '') + '</td>' +
                     '<td class="ped">' + faixaTxt(sel) + '</td><td class="ped">' + cartazTxt(sel) + '</td>' +
                     '<td>' + sn + '</td><td class="anotar"></td><td>' + sn + '</td><td>' + sn + '</td><td class="anotar obs"></td></tr>';
@@ -1872,8 +1887,15 @@
             const agora = new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
             const periodo = c.inicio ? c.inicio + (c.fim && c.fim !== c.inicio ? ' a ' + c.fim : '') : '';
             const situacao = !ped ? 'Pedido ainda não feito' : ped.status === 'SEM PEDIDO' ? 'Loja informou que não vai pedir' : 'Pedido ' + ped.id + ' — ' + (STATUS_NOME[ped.status] || ped.status);
+            // altura de cada linha para tudo caber em UMA folha: espaço livre da folha ÷ nº de produtos.
+            // Abaixo de 13px a letra ficaria pequena demais: aí usa 13px e passa para a 2ª folha (muitos produtos).
+            const nLinhas = Math.max(1, prods.length + (r.manuais || []).length);
+            const folhaMm = retrato ? 285 : 196, fixoMm = retrato ? 66 : 68; // cabeçalho, títulos da tabela, legenda e observações
+            const altPx = Math.max(13, Math.min(retrato ? 24 : 26, Math.floor((folhaMm - fixoMm) * 3.78 / nLinhas)));
+            const fsPx = Math.max(7, Math.min(retrato ? 8.5 : 10, Math.round(altPx * 0.52 * 2) / 2));
+            const compacto = altPx < (retrato ? 24 : 26);
             const area = document.getElementById('print-area');
-            area.innerHTML = '<div class="pr' + (retrato ? ' retrato' : '') + '">' +
+            area.innerHTML = '<div class="pr' + (retrato ? ' retrato' : '') + (compacto ? ' compacto' : '') + '" style="--pr-alt:' + altPx + 'px;--pr-fs:' + fsPx + 'px">' +
                 '<div class="pr-top"><div>' +
                 '<div class="pr-titulo">MEU PRATA / REDEFRUTI — RELAÇÃO DO FOLHETO</div>' +
                 '<div class="pr-linha">LOJA: <b>' + esc(info.nome) + '</b> | Gerado em: ' + esc(agora) + '</div>' +
@@ -1882,8 +1904,11 @@
                 '</div><div class="pr-ass">ASS. RESPONSÁVEL PELA CONFERÊNCIA</div>' +
                 '<div class="pr-logo"><img src="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=768,fit=crop/A3QEzL24VrhovZWw/logo-colorida-dOqlRrGy4rUyV32P.png" alt="Meu Prata">' +
                 '<div class="comercial">MARKETING</div><div class="site">www.meuprata.com.br</div></div></div>' +
-                '<table class="pr-t"><thead><tr><th>Ordem</th><th>Cód. interno</th><th style="width:27%">Descrição (nome na placa)</th><th>Meu Clube</th><th>Venda</th>' +
-                '<th>Faixa pedida</th><th>Cartaz pedido</th><th>Tem na loja?</th><th style="width:7%">Estoque</th><th>Preço certo?</th><th>Exposto?</th><th style="width:17%">Observação</th></tr></thead>' +
+                // larguras fixas (a tabela não estica com nome grande): o nome ocupa o que sobra numa linha só
+                '<table class="pr-t"><colgroup><col style="width:4%"><col style="width:6%"><col style="width:' + (retrato ? 25 : 27) + '%"><col style="width:6%"><col style="width:6%">' +
+                '<col style="width:' + (retrato ? 9 : 8) + '%"><col style="width:5%"><col style="width:6%"><col style="width:6%"><col style="width:6%"><col style="width:6%"><col></colgroup>' +
+                '<thead><tr><th>Ordem</th><th>Cód. interno</th><th>Descrição (nome na placa)</th><th>Meu Clube</th><th>Venda</th>' +
+                '<th>Faixa pedida</th><th>Cartaz pedido</th><th>Tem na loja?</th><th>Estoque</th><th>Preço certo?</th><th>Exposto?</th><th>Observação</th></tr></thead>' +
                 '<tbody>' + (corpo || '<tr><td colspan="12">Nenhum produto neste folheto.</td></tr>') + '</tbody></table>' +
                 '<div class="pr-legenda"><span class="l-ped">Produto com faixa ou cartaz pedido pela loja (' + nPediu + ')</span>' +
                 '<span class="l-branco">Colunas em branco: a loja preenche à mão</span><span style="margin-left:auto">' + plural(prods.length + (r.manuais || []).length, 'produto', 'produtos') + '</span></div>' +
