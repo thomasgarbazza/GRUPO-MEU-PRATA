@@ -408,6 +408,11 @@
         .ajuste-preco .linha-ajuste { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; }
         .ajuste-preco .rot { min-width: 44px; }
         .ajuste-preco .linhas-nome { display: inline-flex; gap: 3px; }
+        /* blocos Nome / Preço / Faixa separados por uma linha */
+        .bloco-ajuste { display: flex; flex-direction: column; gap: 4px; }
+        .bloco-ajuste + .bloco-ajuste { border-top: 1.5px solid #CBD2DC; padding-top: 7px; margin-top: 4px; }
+        .bloco-titulo { font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--navy); }
+        .bloco-zerar { flex-direction: row; }
         .ajuste-preco .btn.ativo { background: var(--navy); color: #fff; border-color: var(--navy); }
         .ajustes-card { border-bottom: 1px solid var(--borda); background: #F7F8FA; font-size: 12px; }
         .ajustes-card summary { cursor: pointer; padding: 6px 10px; font-weight: 700; color: var(--navy); list-style: none; display: flex; align-items: center; gap: 6px; }
@@ -2190,7 +2195,34 @@
                 const embaixo = ajustarCaixa(caixa);
                 if (embaixo.quebrou || embaixo.tam < junto.tam * FOLGA_MEDIDA) { caixa.classList.add('medida-junto'); ajustarCaixa(caixa); }
             });
+            (raiz.classList && raiz.classList.contains('placa') ? [raiz] : [...raiz.querySelectorAll('.placa')]).forEach(alinharAjustesDe);
         }
+        // AJUSTES NA RETA DA PLACA: com os ajustes ao lado da placa, cada bloco (Nome, Faixa, Preço) desce até a altura
+        // da parte da placa que ele mexe. Só desce (nunca sobe nem encavala no bloco de cima). Um embaixo do outro: nada muda.
+        function alinharAjustesDe(el) {
+            const caixa = el && el.closest && (el.closest('.card-oferta') || el.closest('.avulsa-previa'));
+            if (!caixa) return;
+            requestAnimationFrame(() => alinharAjustes(caixa.querySelector('.ajuste-preco'), caixa.querySelector('.placa')));
+        }
+        function alinharAjustes(painel, placa) {
+            if (!painel || !placa || !painel.isConnected) return;
+            const blocos = [...painel.querySelectorAll('.bloco-ajuste[data-alvo]')];
+            blocos.forEach(b => { b.style.marginTop = ''; });
+            const rp = placa.getBoundingClientRect(), ra = painel.getBoundingClientRect();
+            if (!ra.height || ra.left < rp.right - 4 || ra.top > rp.bottom) return; // não está ao lado da placa
+            blocos.forEach(b => {
+                const alvo = placa.querySelector(b.dataset.alvo);
+                if (!alvo) return;
+                const rb = b.getBoundingClientRect(), rt = alvo.getBoundingClientRect();
+                const desce = Math.round(rt.top + rt.height / 2 - (rb.top + rb.height / 2));
+                if (desce > 0) b.style.marginTop = (parseFloat(getComputedStyle(b).marginTop) || 0) + desce + 'px';
+            });
+        }
+        let timerAlinhar = null;
+        window.addEventListener('resize', () => {
+            clearTimeout(timerAlinhar);
+            timerAlinhar = setTimeout(() => document.querySelectorAll('.avulsa-previa .placa, .card-oferta .ajustes-card[open]').forEach(alinharAjustesDe), 200);
+        });
         function ajustarCaixa(caixa) {
                 const dentro = caixa.firstElementChild;
                 if (!dentro) return { tam: 0 };
@@ -2392,18 +2424,24 @@
             a = Object.assign({}, AJUSTE_NEUTRO, a);
             const setas = (p, oque) => '<span class="setas">' + b(p + 'cima', '↑', 'Subir ' + oque) + b(p + 'baixo', '↓', 'Descer ' + oque) + b(p + 'esq', '←', oque + ' para a esquerda') + b(p + 'dir', '→', oque + ' para a direita') + '</span>';
             const tamanho = (p, valor, oque) => b(p + 'menor', '−', 'Diminuir ' + oque) + '<b class="escala-valor">' + Math.round(valor) + '%</b>' + b(p + 'maior', '+', 'Aumentar ' + oque);
+            // 3 blocos separados por uma linha: o que mexe no NOME, no PREÇO e na FAIXA amarela
+            const bloco = (titulo, alvo, linhas) => '<div class="bloco-ajuste" data-alvo="' + alvo + '"><div class="bloco-titulo">' + titulo + '</div>' + linhas + '</div>';
+            const linha = (rot, tit, conteudo) => '<div class="linha-ajuste"><span class="rot"' + (tit ? ' title="' + tit + '"' : '') + '>' + rot + '</span>' + conteudo + '</div>';
             return '<div class="ajuste-preco">' +
-                '<div class="linha-ajuste"><span class="rot">Nome</span>' + tamanho('t', a.te, 'o nome') + setas('t', 'o nome') + '</div>' +
-                '<div class="linha-ajuste"><span class="rot" title="Em quantas linhas o nome é quebrado">Linhas</span><span class="linhas-nome">' +
-                    [0, 1, 2, 3, 4].map(n => b('l' + n, n ? String(n) : 'Auto', n ? 'Nome em ' + n + (n > 1 ? ' linhas' : ' linha') : 'Quebra automática', a.tl === n)).join('') + '</span></div>' +
-                '<div class="linha-ajuste"><span class="rot" title="Peso / litragem do nome (500g, 1L, 12un...)">Peso/L</span><span class="linhas-nome">' +
-                    b('m0', 'Auto', 'Na última linha quando couber; senão fica junto', a.tm === 0) + b('m1', 'Embaixo', 'Sempre na última linha', a.tm === 1) + b('m2', 'Junto', 'Junto do nome, como foi digitado', a.tm === 2) + '</span></div>' +
-                '<div class="linha-ajuste"><span class="rot">Preço</span>' + tamanho('', a.escala, 'o preço') + setas('', 'o preço') + '</div>' +
-                '<div class="linha-ajuste"><span class="rot" title="Preço por kg/L/un">R$/kg</span>' + setas('u', 'o preço por kg/L/un') + '</div>' +
-                '<div class="linha-ajuste"><span class="rot" title="Faixa amarela (observação / limite)">Faixa</span>' + tamanho('f', a.fe, 'a faixa') + setas('f', 'a faixa') + '</div>' +
-                '<div class="linha-ajuste"><span class="rot" title="Em quantas linhas a observação da faixa é quebrada">Linhas faixa</span><span class="linhas-nome">' +
-                    b('k0', 'Como digitou', 'Como foi digitado (Enter = nova linha)', a.fl === 0) + b('k1', '1', 'Observação toda numa linha', a.fl === 1) + b('k2', '2', 'Observação quebrada em 2 linhas', a.fl === 2) + '</span>' +
-                    (ajusteMexido(a) ? b('zero', '↺ Zerar', 'Voltar nome, preço e faixa ao automático') : '') + '</div></div>';
+                bloco('Nome do produto', '.pl-titulo',
+                    linha('Tamanho', 'Tamanho e posição do nome', tamanho('t', a.te, 'o nome') + setas('t', 'o nome')) +
+                    linha('Linhas', 'Em quantas linhas o nome é quebrado', '<span class="linhas-nome">' +
+                        [0, 1, 2, 3, 4].map(n => b('l' + n, n ? String(n) : 'Auto', n ? 'Nome em ' + n + (n > 1 ? ' linhas' : ' linha') : 'Quebra automática', a.tl === n)).join('') + '</span>') +
+                    linha('Peso/L', 'Peso / litragem do nome (500g, 1L, 12un...)', '<span class="linhas-nome">' +
+                        b('m0', 'Auto', 'Na última linha quando couber; senão fica junto', a.tm === 0) + b('m1', 'Embaixo', 'Sempre na última linha', a.tm === 1) + b('m2', 'Junto', 'Junto do nome, como foi digitado', a.tm === 2) + '</span>')) +
+                bloco('Faixa amarela', '.pl-limite-faixa',
+                    linha('Tamanho', 'Tamanho e posição da faixa (observação / limite)', tamanho('f', a.fe, 'a faixa') + setas('f', 'a faixa')) +
+                    linha('Linhas', 'Em quantas linhas a observação da faixa é quebrada', '<span class="linhas-nome">' +
+                        b('k0', 'Como digitou', 'Como foi digitado (Enter = nova linha)', a.fl === 0) + b('k1', '1', 'Observação toda numa linha', a.fl === 1) + b('k2', '2', 'Observação quebrada em 2 linhas', a.fl === 2) + '</span>')) +
+                bloco('Preço', '.pl-preco',
+                    linha('Tamanho', 'Tamanho e posição do preço', tamanho('', a.escala, 'o preço') + setas('', 'o preço')) +
+                    linha('R$/kg', 'Posição do preço por kg/L/un', setas('u', 'o preço por kg/L/un'))) +
+                (ajusteMexido(a) ? '<div class="bloco-ajuste bloco-zerar">' + b('zero', '↺ Zerar tudo', 'Voltar nome, preço e faixa ao automático') + '</div>' : '') + '</div>';
         }
         function novoAjuste(a, acao) {
             a = Object.assign({}, AJUSTE_NEUTRO, a);
@@ -2465,7 +2503,7 @@
 
         // painel 🎛 aberto continua aberto quando a tela é redesenhada
         let ajustesAbertos = {};
-        function lembrarAjustes(el) { const c = cartaoDe(el); if (c) ajustesAbertos[(el.dataset.guardar || '') + c.dataset.chave] = el.open; }
+        function lembrarAjustes(el) { const c = cartaoDe(el); if (c) { ajustesAbertos[(el.dataset.guardar || '') + c.dataset.chave] = el.open; if (el.open) alinharAjustesDe(el); } }
 
         // 💲 preços DE / POR / CLUBE mudados direto na placa (grava na aba OFERTAS)
         function salvarPrecosPlaca(btn) {
@@ -2494,9 +2532,10 @@
             g.itens.forEach(x => { x.ajuste = novo; });
             if (combinadas[chave]) combinadas[chave].ajuste = novo;
             const placa = cartao.querySelector('.placa');
-            if (placa && /^[lm]\d$/.test(acao)) redesenharPlaca(placa); // quebra do nome / peso: monta o nome de novo
+            if (placa && /^[lmk]\d$/.test(acao)) redesenharPlaca(placa); // quebra do nome / peso / linhas da faixa: monta de novo
             else if (placa) cssAjuste(ajusteFinal(g.o, modeloDaOferta(g.o))).split(';').forEach(par => { const [k, v] = par.split(':'); placa.style.setProperty(k, v); });
             cartao.querySelector('.ajuste-preco').outerHTML = htmlControleAjuste(novo, 'ajustarPreco(this, ');
+            alinharAjustesDe(cartao);
             const marca = cartao.querySelector('.ajustes-card .mexido');
             if (marca) marca.classList.toggle('hidden', !ajusteMexido(novo));
             if (novo.escala > 100 && acao === 'maior') avisar('Preço maior que o automático: confira na prévia se não encosta em outros textos.');
@@ -4335,7 +4374,7 @@
         }
 
         // ---------- tamanho, linhas e posição do nome e do preço (só nesta placa; fica no histórico) ----------
-        function desenharAjustesAvulsa() { const el = document.getElementById('av-ajustes'); if (el) el.innerHTML = htmlControleAjuste(avulsa.ajuste, 'ajustarAvulsa('); }
+        function desenharAjustesAvulsa() { const el = document.getElementById('av-ajustes'); if (el) { el.innerHTML = htmlControleAjuste(avulsa.ajuste, 'ajustarAvulsa('); alinharAjustesDe(el); } }
         function ajustarAvulsa(acao) { avulsa.ajuste = novoAjuste(avulsa.ajuste, acao); desenharAjustesAvulsa(); desenharPreviaAvulsa(); }
         function definirAjusteAvulsa(a) { avulsa.ajuste = Object.assign({}, AJUSTE_NEUTRO, a); desenharAjustesAvulsa(); }
         function comAjusteAvulsa(o) { return Object.assign({}, o, { ajuste: avulsa.ajuste }); }
