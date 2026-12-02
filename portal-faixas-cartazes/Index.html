@@ -325,6 +325,11 @@
         .st-fechado { background: #ECEEF1; color: var(--steel); }
         .st-novo { background: var(--info-bg); color: var(--navy); }
         .st-externo { background: #F3E8D2; color: #7A5A1E; }
+        /* Fazer pedido: folheto com pedido já feito */
+        .folheto-linha.pedido-feito { background: #F1F8F3; border-left: 4px solid var(--sucesso); }
+        .folheto-linha.pedido-nao { background: #F7F7F8; border-left: 4px solid var(--steel-light); }
+        .selo-feito { display: inline-block; background: var(--sucesso); color: #fff; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 99px; vertical-align: middle; }
+        .selo-nao { display: inline-block; background: #E3E6EB; color: var(--steel); font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 99px; vertical-align: middle; }
         .ent-folheto { font-size: 12.5px; font-weight: 700; color: var(--ouro); margin: 2px 0 4px; }
         /* Valores: uma linha por LOJA no mês (lança a nota ali); abre para ver os pedidos */
         .fin-tabela tr.sep-mes td { background: var(--navy); color: #fff; padding: 7px 12px; font-size: 13px; }
@@ -1012,7 +1017,7 @@
                 <span class="slogan">É diferente, é todo seu!</span>
             </div>
             <nav class="nav" id="nav"></nav>
-            <div class="versao-app">Versão 30/11 · nota só na loja</div>
+            <div class="versao-app">Versão 02/12 · pedido feito e imprimir</div>
         </aside>
         <div class="menu-fundo" onclick="fecharMenu()"></div>
         <button class="menu-flutuante" onclick="alternarMenu()" aria-label="Menu">☰</button>
@@ -1777,30 +1782,42 @@
 
         // ======================= FAZER PEDIDO: ESCOLHER FOLHETO =======================
         function telaEscolherFolheto() {
-            const lista = D.equipe ? D.campanhas : D.campanhas.filter(campanhaAberta);
+            // loja: folhetos abertos + os que ela já pediu (continuam aqui para ver e imprimir, mesmo depois do prazo)
+            const lista = D.equipe ? D.campanhas : D.campanhas.filter(c => campanhaAberta(c) || D.minhasLojas.some(n => pedidoAtivo(c.id, n)));
             cabecalho(D.equipe ? 'Pedido para uma loja' : 'Fazer pedido', D.equipe ? 'Escolha o folheto e depois a loja.' : 'Escolha o folheto.', { label: 'Voltar ao início', fn: () => irPara('inicio') }, [{ label: D.equipe ? 'Pedido para uma loja' : 'Fazer pedido' }]);
             if (!lista.length) {
                 conteudo.innerHTML = '<div class="tela"><div class="cartao cinza"><div class="vazio">Nenhum folheto aberto agora.</div></div></div>';
                 return;
             }
-            if (!D.equipe && lista.length === 1 && D.minhasLojas.length === 1 && tela.direto !== false) {
-                abrirPedido(lista[0].id, D.minhasLojas[0], true);
+            const minhaLoja = !D.equipe && D.minhasLojas.length === 1 ? D.minhasLojas[0] : null;
+            // um folheto só e ainda sem pedido: vai direto para o pedido (com pedido feito, mostra a lista marcada)
+            if (minhaLoja && lista.length === 1 && tela.direto !== false && !pedidoAtivo(lista[0].id, minhaLoja)) {
+                abrirPedido(lista[0].id, minhaLoja, true);
                 return;
             }
             // a linha inteira é um botão: clicar em qualquer ponto abre o pedido
             conteudo.innerHTML = '<div class="tela"><div class="cartao lista-clicavel">' + lista.map(c => {
-                const ped = !D.equipe && D.minhasLojas.length === 1 ? pedidoAtivo(c.id, D.minhasLojas[0]) : null;
-                return '<div class="folheto-linha clicavel" role="button" tabindex="0" data-camp="' + esc(c.id) + '" data-busca="' + esc(c.nome) + '" title="Abrir o pedido deste folheto">' +
-                    '<div><div class="folheto-nome">' + esc(c.nome) + ' ' + statusHtml(c.status) + '</div>' +
+                const ped = minhaLoja ? pedidoAtivo(c.id, minhaLoja) : null;
+                const naoVai = ped && ped.status === 'SEM PEDIDO', feito = ped && !naoVai;
+                return '<div class="folheto-linha clicavel' + (feito ? ' pedido-feito' : naoVai ? ' pedido-nao' : '') + '" role="button" tabindex="0" data-camp="' + esc(c.id) + '" data-busca="' + esc(c.nome) + '" title="Abrir o pedido deste folheto">' +
+                    '<div><div class="folheto-nome">' + esc(c.nome) + ' ' + statusHtml(c.status) +
+                    (feito ? ' <span class="selo-feito">✔ Pedido feito</span>' : naoVai ? ' <span class="selo-nao">⊘ Não vai pedir</span>' : '') + '</div>' +
                     '<div class="linha-info">' + (c.inicio ? '<span>Folheto: <b>' + esc(c.inicio) + (c.fim ? ' a ' + esc(c.fim) : '') + '</b></span>' : '') +
                     (c.prazo ? '<span>Pedir até: <b>' + esc(c.prazo) + '</b></span>' : '') + '<span><b>' + produtosDe(c.id).length + '</b> produtos</span>' +
-                    (ped ? '<span>Seu pedido: ' + statusHtml(ped.status) + '</span>' : '') + '</div></div>' +
-                    '<div class="acoes"><span class="btn btn-primario">' + (ped ? 'Ver pedido' : 'Fazer pedido') + ' →</span></div></div>';
+                    (feito ? '<span>' + esc(ped.id) + ' · ' + statusHtml(ped.status) + '</span>' : '') + '</div></div>' +
+                    '<div class="acoes">' +
+                    // imprimir a lista de produtos do folheto continua aqui, com ou sem pedido
+                    (minhaLoja ? '<button type="button" class="btn btn-secundario" data-imprimir-camp="' + esc(c.id) + '" title="Imprimir a lista de produtos deste folheto">🖨 Imprimir lista</button>' : '') +
+                    '<span class="btn btn-primario">' + (ped ? 'Ver pedido' : 'Fazer pedido') + ' →</span></div></div>';
             }).join('') + '</div></div>';
-            const abrirLinha = el => abrirPedido(el.dataset.camp, D.minhasLojas.length === 1 && !D.equipe ? D.minhasLojas[0] : null);
+            const abrirLinha = el => abrirPedido(el.dataset.camp, minhaLoja);
             conteudo.querySelectorAll('.folheto-linha.clicavel').forEach(el => {
-                el.onclick = () => abrirLinha(el);
-                el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirLinha(el); } };
+                el.onclick = ev => {
+                    const imp = ev.target.closest('[data-imprimir-camp]');
+                    if (imp) { ev.stopPropagation(); imprimirRelacao(imp.dataset.imprimirCamp, minhaLoja); return; }
+                    abrirLinha(el);
+                };
+                el.onkeydown = e => { if (e.target.closest('[data-imprimir-camp]')) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirLinha(el); } };
             });
         }
 
