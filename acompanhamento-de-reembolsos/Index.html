@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acompanhamento de Reembolsos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Lora:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* =====================================================================
+           TEMA — mesma identidade do portal de Manutenção (azul-marinho, Inter + Lora).
+           O resto do CSS usa só estas variáveis.
+           ===================================================================== */
+        :root {
+            --navy: #0B2545;
+            --navy-deep: #071A33;
+            --steel: #5B6B82;
+            --steel-light: #8B96A5;
+            --ouro: #B8934A;
+            --sucesso: #1E7145;  --sucesso-bg: #E8F4EC;
+            --perigo: #A3241C;   --perigo-bg: #FBEAE8;
+            --info-bg: #E9EEF5;
+            --fundo: #F5F6F8;
+            --superficie: #FFFFFF;
+            --texto: #1C2733;
+            --texto-suave: #5B6B82;
+            --borda: #E3E6EB;
+            --raio: 10px;
+            --fonte: 'Inter', -apple-system, 'Segoe UI', sans-serif;
+            --fonte-titulo: 'Lora', Georgia, serif;
+            --sombra: 0 1px 2px rgba(11,37,69,.04), 0 8px 24px -12px rgba(11,37,69,.12);
+            --sombra-hover: 0 10px 28px -12px rgba(11,37,69,.3);
+            --topbar-h: 64px;
+        }
+
+        * { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; color: var(--texto); font-family: var(--fonte); font-size: 15px; line-height: 1.5; }
+        body {
+            background: var(--fundo);
+            background-image: radial-gradient(circle at 100% 0%, rgba(11,37,69,.04), transparent 40%), radial-gradient(circle at 0% 100%, rgba(139,150,165,.08), transparent 40%);
+            background-attachment: fixed;
+        }
+        button, input { font: inherit; }
+        .hidden, .quebrado { display: none !important; }
+        :focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+
+        /* ---------- Botões ---------- */
+        .btn {
+            border: 0; border-radius: 8px; padding: 10px 18px; cursor: pointer; font-weight: 700;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px;
+            white-space: nowrap; flex-shrink: 0; transition: background .2s, border-color .2s, transform .1s;
+        }
+        .btn:active { transform: translateY(1px); }
+        .btn-primario { background: var(--navy); color: #fff; box-shadow: 0 4px 14px -4px rgba(11,37,69,.4); }
+        .btn-primario:hover { background: var(--navy-deep); }
+        .btn-secundario { background: var(--superficie); color: var(--navy); border: 1.5px solid var(--borda); }
+        .btn-secundario:hover { border-color: var(--navy); }
+        .btn-sair:hover { border-color: var(--perigo); color: var(--perigo); }
+        .btn:disabled { background: #B3BAC5; color: #fff; box-shadow: none; cursor: not-allowed; border-color: transparent; }
+        .btn-refresh .icon { display: inline-block; }
+        .btn-refresh.girando .icon { animation: girar .9s linear infinite; }
+        @keyframes girar { to { transform: rotate(360deg); } }
+
+        /* ---------- Login ---------- */
+        .login-bg {
+            min-height: 100vh; display: flex; align-items: center; justify-content: center; gap: 40px; padding: 24px 16px;
+            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-deep) 100%);
+        }
+        .login-mascote { max-height: 360px; max-width: 38vw; object-fit: contain; filter: drop-shadow(0 12px 24px rgba(0,0,0,.35)); }
+        .login-box { width: 100%; max-width: 400px; background: #fff; border-radius: var(--raio); padding: 32px; box-shadow: 0 20px 50px -20px rgba(0,0,0,.5); }
+        .login-logo { display: block; max-width: 220px; max-height: 90px; margin: 0 auto 10px; object-fit: contain; }
+        .login-titulo { text-align: center; margin: 4px 0 14px; font-family: var(--fonte-titulo); font-size: 24px; font-weight: 600; line-height: 1.2; color: var(--navy); }
+        .login-verificando { text-align: center; padding: 6px 0 4px; font-size: 14.5px; font-weight: 500; color: var(--steel); }
+        .login-box .btn { width: 100%; }
+
+        .campo { margin-bottom: 16px; }
+        label { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin: 0 0 7px; color: var(--steel); }
+        input[type=text], input[type=password] {
+            width: 100%; padding: 11px 14px; border: 1.5px solid var(--borda); border-radius: 8px; background: var(--fundo);
+            color: var(--texto); min-height: 44px; transition: border-color .15s, background .15s;
+        }
+        input:focus { outline: none; border-color: var(--navy); background: #fff; }
+        input[readonly] { color: var(--steel); }
+
+        label.manter-conectado {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: -4px 0 16px; cursor: pointer;
+            font-size: 13.5px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--texto);
+        }
+        label.manter-conectado input { width: 16px; height: 16px; accent-color: var(--navy); }
+        label.manter-conectado small { color: var(--texto-suave); font-size: 12px; }
+
+        .mensagem { margin-top: 14px; font-size: 13.5px; font-weight: 600; text-align: center; min-height: 18px; }
+        .msg-sucesso { color: var(--sucesso); }
+        .msg-erro { color: var(--perigo); }
+
+        /* ---------- Estrutura: menu lateral + área principal ---------- */
+        .shell { display: flex; min-height: 100vh; max-width: 100%; overflow-x: clip; }
+        .sidebar {
+            width: 250px; flex-shrink: 0; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh;
+            background: linear-gradient(180deg, var(--navy) 0%, var(--navy-deep) 100%); color: #fff; z-index: 40;
+        }
+        .brand { padding: 22px 16px 18px; border-bottom: 1px solid rgba(255,255,255,.1); text-align: center; }
+        .brand-logo { display: block; max-width: 170px; max-height: 60px; margin: 0 auto; object-fit: contain; background: #fff; border-radius: 8px; padding: 6px 10px; }
+        .brand small { display: block; font-weight: 600; color: var(--steel-light); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; margin-top: 10px; }
+        /* frase da empresa */
+        /* frase da empresa "escrita à mão" (fonte Caveat) */
+        .slogan { display: block; margin-top: 6px; font-family: 'Caveat', cursive; font-weight: 600; font-size: 21px; line-height: 1.1; color: #D4AC5E; transform: rotate(-2deg); }
+        .slogan-login { text-align: center; margin: 0 0 22px; font-family: 'Caveat', cursive; font-weight: 600; font-size: 25px; line-height: 1.1; color: var(--ouro); transform: rotate(-2deg); }
+        .nav { padding: 10px; overflow-y: auto; flex: 1; }
+
+        /* ---------- Barras de rolagem: finas e arredondadas; engrossam ao passar o mouse sobre elas ----------
+           O espaço reservado é sempre o mesmo (12px), então nada se mexe na tela quando a barra engrossa:
+           o que muda é a borda transparente em volta dela (4px = barra de 4px · 2px = barra de 8px). */
+        ::-webkit-scrollbar { width: 12px; height: 12px; }
+        ::-webkit-scrollbar-button { display: none; }           /* sem as setinhas quadradas nas pontas */
+        ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+        ::-webkit-scrollbar-thumb {
+            background-color: rgba(11, 37, 69, .28); border-radius: 99px;
+            border: 4px solid transparent; background-clip: content-box;
+        }
+        ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background-color: rgba(11, 37, 69, .55); border-width: 2px; }
+        /* no menu azul a barra é clara */
+        .sidebar ::-webkit-scrollbar-thumb { background-color: rgba(255, 255, 255, .28); }
+        .sidebar ::-webkit-scrollbar-thumb:hover, .sidebar ::-webkit-scrollbar-thumb:active { background-color: rgba(255, 255, 255, .6); }
+        /* navegadores sem o recurso acima (Firefox): pelo menos fina e nas cores do portal */
+        @supports not selector(::-webkit-scrollbar) {
+            * { scrollbar-width: thin; scrollbar-color: rgba(11, 37, 69, .35) transparent; }
+            .sidebar, .sidebar * { scrollbar-color: rgba(255, 255, 255, .4) transparent; }
+        }
+        .nav-group { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--steel-light); padding: 16px 10px 6px; font-weight: 600; }
+        .nav a {
+            display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 8px; color: #C7D0DE; text-decoration: none;
+            margin-bottom: 2px; cursor: pointer; font-weight: 500; min-height: 44px;
+        }
+        .nav a:hover { background: rgba(255,255,255,.07); color: #fff; }
+        .nav a.ativo { background: #fff; color: var(--navy); font-weight: 700; }
+        .versao-app { padding: 10px 16px 14px; font-size: 10.5px; color: var(--steel-light); text-align: center; border-top: 1px solid rgba(255,255,255,.08); }
+
+        .main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+        .topbar {
+            height: var(--topbar-h); position: sticky; top: 0; z-index: 30;
+            display: flex; align-items: center; gap: 10px; padding: 0 20px;
+            background: rgba(255,255,255,.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--borda);
+        }
+        .topbar .espaco { flex: 1; }
+        .menu-btn { display: none; background: none; border: 0; font-size: 22px; cursor: pointer; padding: 6px; color: var(--navy); min-height: 44px; }
+
+        .breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--steel); overflow: hidden; white-space: nowrap; min-width: 0; }
+        .breadcrumb button { all: unset; cursor: pointer; color: var(--steel); padding: 4px 2px; border-radius: 4px; }
+        .breadcrumb button:hover { color: var(--navy); text-decoration: underline; }
+        .breadcrumb .crumb-current { color: var(--navy); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+        .breadcrumb .sep { color: var(--steel-light); }
+
+        .ao-vivo { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--steel); white-space: nowrap; }
+        .pulso-dot { width: 8px; height: 8px; border-radius: 50%; background: #2E7D32; animation: pulso 2s infinite; flex-shrink: 0; }
+        @keyframes pulso { 0% { box-shadow: 0 0 0 0 rgba(46,125,50,.5); } 70% { box-shadow: 0 0 0 10px rgba(46,125,50,0); } 100% { box-shadow: 0 0 0 0 rgba(46,125,50,0); } }
+        .ao-vivo.erro { color: var(--perigo); }
+        .ao-vivo.erro .pulso-dot { background: var(--perigo); animation: none; }
+
+        .usuario-chip { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; min-width: 0; }
+        .usuario-chip .nome { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .avatar {
+            width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; background: var(--navy); color: #fff;
+            display: flex; align-items: center; justify-content: center; font-weight: 700; font-family: var(--fonte-titulo);
+            position: relative; overflow: hidden;
+        }
+        /* foto do usuário por cima das iniciais (se a foto não carregar, as iniciais continuam aparecendo) */
+        .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+        .content { padding: 0 24px 60px; max-width: 1100px; width: 100%; margin: 0 auto; }
+
+        /* ---------- Rodapé FIXO: mesma cor do fundo do menu; fica sempre preso na parte de baixo da tela ---------- */
+        .rodape {
+            position: sticky; bottom: 0; z-index: 25;
+            margin-top: auto; flex-shrink: 0; height: 38px; padding: 0 24px; overflow: hidden; white-space: nowrap;
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            background: var(--navy-deep); color: #C7D0DE; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+        }
+        .rodape-frase { font-family: 'Caveat', cursive; font-size: 19px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #D4AC5E; }
+        @media (max-width: 600px) {
+            .rodape { padding: 0 12px; font-size: 10px; letter-spacing: .04em; }
+            .rodape-frase { font-size: 16px; }
+        }
+
+        /* ---------- Cabeçalho fixo (nome da pasta + voltar + busca) ---------- */
+        .page-head {
+            position: sticky; top: var(--topbar-h); z-index: 20;
+            margin: 0 -24px 20px; padding: 24px 24px 18px;
+            display: flex; flex-direction: column; align-items: center;
+            background: rgba(245,246,248,.94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            border-bottom: 1px solid transparent; transition: padding .2s ease, box-shadow .2s ease, border-color .2s ease;
+        }
+        .page-head.compacto { padding-top: 10px; padding-bottom: 12px; border-bottom-color: var(--borda); box-shadow: 0 8px 20px -14px rgba(11,37,69,.35); }
+        .saudacao-mascote { height: 96px; width: auto; object-fit: contain; margin-bottom: 6px; filter: drop-shadow(0 6px 12px rgba(11,37,69,.18)); }
+        .page-head.compacto .saudacao-mascote { display: none; }
+
+        .head-row {
+            width: 100%; max-width: 900px;
+            display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; align-items: center; gap: 12px;
+            margin-bottom: 18px; transition: margin .2s ease;
+        }
+        .page-head.compacto .head-row { margin-bottom: 10px; }
+        /* colunas fixas: o título fica no centro mesmo quando o Voltar está escondido */
+        .head-row .btn-voltar { grid-column: 1; }
+        .head-titles { grid-column: 2; text-align: center; min-width: 0; }
+        .head-row .btn-nova-aba { grid-column: 3; justify-self: end; display: none; text-decoration: none; }
+        body.com-visor .head-row .btn-nova-aba { display: inline-flex; }
+
+        .header-title {
+            font-family: var(--fonte-titulo); color: var(--navy); font-weight: 600; letter-spacing: -.01em;
+            font-size: 28px; margin: 0 0 4px; transition: font-size .2s ease;
+        }
+        .subtitle { font-size: 14.5px; color: var(--texto-suave); max-width: 520px; margin: 0 auto; }
+        .page-head.compacto .header-title { font-size: 19px; margin-bottom: 0; }
+        .page-head.compacto .subtitle { display: none; }
+
+        /* Botão Voltar em destaque */
+        .btn-voltar { display: none; justify-self: start; }
+        .btn-voltar .seta { font-size: 17px; line-height: 1; }
+        .btn-voltar.visivel { display: inline-flex; }
+        .btn-voltar:hover { transform: translateX(-2px); }
+
+        /* Busca */
+        .search-box { width: 100%; max-width: 900px; display: none; }
+        .search-box input { background: #fff; box-shadow: var(--sombra); padding: 13px 16px; }
+        .page-head.compacto .search-box input { padding: 9px 14px; min-height: 40px; }
+
+        /* ---------- Cartões (setor / departamento / link) ---------- */
+        #menu-container {
+            width: 100%; max-width: 900px; margin: 0 auto;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;
+        }
+        .tile {
+            display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 4px;
+            width: 100%; min-height: 96px; padding: 20px 18px; cursor: pointer; text-decoration: none;
+            background: var(--superficie); color: var(--navy); font-weight: 700; font-size: 15px;
+            border: 1px solid var(--borda); border-top: 4px solid var(--navy); border-radius: var(--raio); box-shadow: var(--sombra);
+            transition: box-shadow .2s, transform .1s;
+        }
+        .tile:hover, .tile:focus-visible { box-shadow: var(--sombra-hover); transform: translateY(-1px); }
+        .tile small { color: var(--texto-suave); font-weight: 500; font-size: 12.5px; }
+        .tile-setor { font-family: var(--fonte-titulo); font-size: 16.5px; font-weight: 600; min-height: 110px; }
+        .tile-link { border-top-color: var(--steel-light); }
+        /* imagem do link (coluna I da BASE DE ACESSOS): aparece inteira, acima do título */
+        .tile-img { width: 100%; height: 96px; object-fit: contain; border-radius: 6px; margin-bottom: 6px; }
+        .tile-organograma { border-top-color: var(--ouro); }
+
+        /* FAVORITOS: estrela no canto do cartão + barra "⭐ Favoritos" no cabeçalho */
+        .tile-link { position: relative; }
+        .tile-estrela {
+            position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 18px; line-height: 1;
+            color: var(--steel-light); opacity: .55; transition: opacity .15s, color .15s, background .15s, transform .15s;
+        }
+        .tile:hover .tile-estrela, .tile-estrela:focus-visible { opacity: 1; }
+        .tile-estrela:hover { background: rgba(184,147,74,.14); color: var(--ouro); transform: scale(1.12); }
+        .tile-estrela.marcada { color: var(--ouro); opacity: 1; }
+        .favoritos-barra {
+            width: 100%; display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 2px 0 4px;
+            scrollbar-width: none;
+        }
+        .favoritos-barra::-webkit-scrollbar { display: none; }
+        .fav-rotulo { flex: none; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--ouro); margin-right: 4px; }
+        .fav-chip {
+            flex: none; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+            padding: 5px 12px; border-radius: 16px; font-size: 12.5px; font-weight: 600; text-decoration: none;
+            background: #fff; color: var(--navy); border: 1px solid rgba(184,147,74,.45); box-shadow: var(--sombra);
+            transition: background .15s, color .15s;
+        }
+        .fav-chip:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
+        body.com-visor .favoritos-barra { display: none !important; }
+        .aviso-flutuante {
+            position: fixed; left: 50%; bottom: 56px; transform: translate(-50%, 20px); z-index: 3000;
+            background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 22px; font-size: 13.5px; font-weight: 600;
+            box-shadow: 0 10px 30px -10px rgba(7,26,51,.5); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+        }
+        .aviso-flutuante.visivel { opacity: 1; transform: translate(-50%, 0); }
+        .aviso-flutuante.erro { background: var(--perigo); }
+
+        .vazio { grid-column: 1 / -1; padding: 36px; text-align: center; color: var(--texto-suave); }
+
+        /* Seção "Acesso geral" (itens do setor TODOS), logo abaixo dos itens do setor */
+        .secao-titulo {
+            grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; margin: 18px 0 2px;
+            font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--steel);
+        }
+        .secao-titulo::before, .secao-titulo::after { content: ''; flex: 1; height: 1px; background: rgba(91,107,130,.35); }
+        .secao-titulo:first-child { margin-top: 0; }
+        .tile.tile-todos { border-top-color: var(--steel-light); background: #FBFCFD; }
+
+        /* ---------- Visor: links do Google abertos dentro do portal ---------- */
+        .visor { display: none; width: 100%; }
+        body.com-visor .visor { display: block; }
+        body.com-visor #menu-container, body.com-visor .search-box, body.com-visor .saudacao-mascote { display: none !important; }
+        body.com-visor .head-row { max-width: 100%; }
+        .visor-quadro {
+            position: relative; height: calc(100vh - var(--topbar-h) - 150px); min-height: 460px;
+            background: #fff; border: 1px solid var(--borda); border-radius: var(--raio); box-shadow: var(--sombra); overflow: hidden;
+        }
+        .visor-quadro::before { content: 'Carregando…'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--texto-suave); }
+        .visor-quadro iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; display: none; }
+        .visor-quadro iframe.ativa { display: block; }
+
+        /* ---------- Barra de abas ---------- */
+        .abas { width: 100%; max-width: 1100px; display: flex; gap: 6px; overflow-x: auto; padding: 0 0 10px; margin-bottom: 10px; border-bottom: 1px solid var(--borda); }
+        .aba {
+            display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; max-width: 230px; min-height: 36px; padding: 0 6px 0 14px;
+            background: #fff; color: var(--navy); border: 1.5px solid var(--borda); border-radius: 18px; cursor: pointer; font-weight: 600; font-size: 13px;
+            transition: border-color .15s, background .15s;
+        }
+        button.aba { padding-right: 14px; }
+        .aba:hover { border-color: var(--navy); }
+        .aba.ativa { background: var(--navy); border-color: var(--navy); color: #fff; }
+        .aba-titulo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        /* arrastar para reordenar */
+        .aba[draggable="true"] { cursor: grab; user-select: none; }
+        .aba[draggable="true"]:active { cursor: grabbing; }
+        .aba.arrastando { opacity: .45; }
+        .aba.soltar-antes { box-shadow: -3px 0 0 var(--ouro); }
+        .aba.soltar-depois { box-shadow: 3px 0 0 var(--ouro); }
+        .aba-fechar { background: none; border: 0; color: inherit; opacity: .6; font-size: 18px; line-height: 1; width: 26px; height: 26px; border-radius: 50%; cursor: pointer; flex-shrink: 0; }
+        .aba-fechar:hover { opacity: 1; background: rgba(163,36,28,.12); color: var(--perigo); }
+        .aba.ativa .aba-fechar:hover { background: rgba(255,255,255,.18); color: #fff; }
+        .visor-dica { text-align: center; font-size: 12.5px; color: var(--texto-suave); margin: 8px 0 0; }
+
+        /* ---------- Aba aberta em tela cheia (menu lateral e barra de cima continuam) ---------- */
+        html.sem-rolagem { overflow: hidden; }
+        body.com-visor .content { max-width: none; padding: 0; }
+        /* Voltar | abas | Abrir fora do portal — tudo numa linha só */
+        body.com-visor .page-head {
+            display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
+            margin: 0; padding: 8px 16px; border-bottom-color: var(--borda); box-shadow: none;
+        }
+        body.com-visor .head-row { display: contents; }
+        body.com-visor .head-titles, body.com-visor .visor-dica { display: none; }
+        body.com-visor .btn-voltar { grid-column: 1; grid-row: 1; justify-self: auto; }
+        body.com-visor .abas { grid-column: 2; grid-row: 1; margin: 0; padding: 2px 0; border: 0; max-width: none; }
+        body.com-visor .head-row .btn-nova-aba { grid-column: 3; grid-row: 1; justify-self: auto; }
+        /* o conteúdo ocupa todo o resto da tela; --visor-topo é medido no JS (fim do cabeçalho) */
+        body.com-visor .visor { position: fixed; top: var(--visor-topo, 120px); left: 250px; right: 0; bottom: 38px; width: auto; z-index: 10; } /* 38px = rodapé fixo */
+        body.com-visor .visor-quadro { height: 100%; min-height: 0; border: 0; border-radius: 0; box-shadow: none; }
+
+        /* Com uma aba aberta, o menu do portal sai da tela e a página usa toda a largura;
+           o ☰ na barra de cima abre o menu inteiro por cima da página (um clique fora fecha) */
+        @media (min-width: 901px) {
+            body.com-visor .sidebar { position: fixed; left: -260px; top: 0; bottom: 0; height: auto; transition: left .2s; }
+            body.com-visor .sidebar.aberta { left: 0; box-shadow: 6px 0 28px rgba(0,0,0,.35); }
+            body.com-visor .menu-btn { display: block; }
+            body.com-visor .visor { left: 0; }
+        }
+        /* fundo escuro atrás do menu aberto por cima; um clique fora fecha */
+        .menu-fundo { display: none; }
+        .sidebar.aberta + .menu-fundo { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(7,26,51,.35); }
+
+        /* ---------- Painel inicial (setor "TELA INICIAL"): até 5 caixas com links abertos direto ---------- */
+        body.com-painel:not(.com-visor) .head-row, body.com-painel:not(.com-visor) .saudacao-mascote { display: none; }
+        body.com-painel:not(.com-visor) .page-head { padding-top: 12px; padding-bottom: 12px; margin-bottom: 12px; }
+        body.com-painel:not(.com-visor) .content { padding-bottom: 12px; }
+        /* DIVISÃO DA TELA: a tela tem 8 espaços (4 colunas × 2 linhas) e as caixas se ajustam à quantidade que
+           existe na base — cada caixa a mais divide a menor ao meio:
+             1 caixa  = 8                     5 caixas = 4 + 1 + 1 + 1 + 1
+             2 caixas = 4 + 4                 6 caixas = 2 + 2 + 1 + 1 + 1 + 1
+             3 caixas = 4 + 2 + 2             7 caixas = 2 + 1 + 1 + 1 + 1 + 1 + 1
+             4 caixas = 4 + 2 + 1 + 1         8 caixas = 1 cada
+           (4 = metade da tela · 2 = faixa em pé de 25% · 1 = 12,5%) */
+        #menu-container.painel {
+            display: grid; gap: 12px; max-width: none;
+            grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr));
+            height: calc(100vh - var(--painel-topo, 150px) - 52px); min-height: 420px; /* 52 = folga + rodapé */
+        }
+        #menu-container.painel > .painel-quadro { grid-column: span 1; grid-row: span 1; }
+        #menu-container.painel-n1 > .painel-quadro { grid-column: span 4; grid-row: span 2; }
+        #menu-container.painel-n2 > .painel-quadro { grid-column: span 2; grid-row: span 2; }
+        #menu-container.painel-n3 > .painel-quadro { grid-row: span 2; }
+        #menu-container.painel-n3 > .painel-quadro:nth-child(1),
+        #menu-container.painel-n4 > .painel-quadro:nth-child(1),
+        #menu-container.painel-n5 > .painel-quadro:nth-child(1) { grid-column: span 2; grid-row: span 2; }
+        #menu-container.painel-n4 > .painel-quadro:nth-child(2),
+        #menu-container.painel-n6 > .painel-quadro:nth-child(-n+2),
+        #menu-container.painel-n7 > .painel-quadro:nth-child(1) { grid-row: span 2; }
+        .painel-quadro {
+            display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden;
+            background: #fff; border: 1px solid var(--borda); border-top: 4px solid var(--navy); border-radius: var(--raio); box-shadow: var(--sombra);
+        }
+        .painel-topo { display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 14px; border-bottom: 1px solid var(--borda); }
+        .painel-titulo { flex: 1; min-width: 0; font-weight: 700; font-size: 13.5px; color: var(--navy); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .painel-btn {
+            width: 30px; height: 30px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+            border: 1.5px solid var(--borda); border-radius: 8px; background: #fff; color: var(--navy); cursor: pointer; text-decoration: none; font-size: 15px;
+        }
+        .painel-btn:hover { border-color: var(--navy); }
+        .painel-corpo { position: relative; flex: 1; min-height: 0; }
+        /* cada link da caixa é um "slide"; só o da vez aparece (os outros continuam carregados para a troca ser imediata) */
+        /* carrossel: a página da vez entra deslizando enquanto a anterior sai pelo outro lado.
+           Parado, cada slide espera escondido à direita; ".ativo" traz para o centro; ".saindo" leva para a esquerda.
+           Para voltar (seta ‹): ".da-esquerda" faz entrar pela esquerda e ".saindo-dir" faz sair pela direita. */
+        .painel-corpo { overflow: hidden; }
+        .painel-slide {
+            position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+            visibility: hidden; pointer-events: none; transform: translateX(100%);
+        }
+        .painel-slide.da-esquerda { transform: translateX(-100%); }
+        .painel-slide.ativo, .painel-slide.saindo, .painel-slide.saindo-dir { visibility: visible; transition: transform .75s cubic-bezier(.4, 0, .2, 1); }
+        .painel-slide.ativo { transform: translateX(0); pointer-events: auto; z-index: 1; }
+        .painel-slide.saindo { transform: translateX(-100%); }
+        .painel-slide.saindo-dir { transform: translateX(100%); }
+        .painel-slide.sem-animacao { transition: none !important; }
+        .painel-corpo::before { content: 'Carregando…'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--texto-suave); font-size: 13px; }
+        .painel-sem { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; text-align: center; color: var(--texto-suave); background: #fff; }
+        .painel-titulo { transition: opacity .3s ease; }
+        .painel-titulo.trocando { opacity: 0; }
+        @media (prefers-reduced-motion: reduce) { .painel-slide { transition: none !important; } }
+        .painel-sem p { margin: 0; }
+        /* rodízio: setas e contador "1/3" */
+        .painel-seta { width: 26px; font-size: 17px; line-height: 1; }
+        .painel-conta { font-size: 12px; font-weight: 700; color: var(--steel); min-width: 28px; text-align: center; }
+        @media (max-width: 900px) {
+            /* no celular os quadros ficam um embaixo do outro */
+            #menu-container.painel { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-rows: 70vh; height: auto; }
+            #menu-container.painel > .painel-quadro:nth-child(n) { grid-column: auto; grid-row: auto; }
+        }
+
+        /* ---------- Organograma ---------- */
+        .organograma-container { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 22px; width: 100%; }
+        .org-tier { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; width: 100%; }
+        .org-columns { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; width: 100%; }
+        .org-column { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 240px; max-width: 290px; }
+        /* No computador todas as telas usam a largura toda; no organograma os ramos ficam lado a lado
+           (se não couberem, a área rola para o lado em vez de jogar um ramo para baixo) */
+        @media (min-width: 901px) {
+            .content, #menu-container, .head-row, .search-box, .abas { max-width: none; }
+            /* cartões com largura fixa e centralizados (a última linha também fica no meio) */
+            #menu-container { display: flex; flex-wrap: wrap; justify-content: center; }
+            #menu-container > .tile { flex: 0 1 230px; }
+            #menu-container > :not(.tile) { flex: 1 1 100%; }
+            .org-columns { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding-bottom: 8px; }
+            .org-columns > :first-child { margin-left: auto; }
+            .org-columns > :last-child { margin-right: auto; }
+            .org-column { flex: 1 1 0; min-width: 215px; max-width: 290px; }
+        }
+        .org-card {
+            display: flex; align-items: center; gap: 12px;
+            background: var(--superficie); border: 1px solid var(--borda); border-left: 5px solid var(--tier-color, var(--steel-light));
+            border-radius: var(--raio); padding: 12px 16px; box-shadow: var(--sombra); transition: box-shadow .2s, transform .1s;
+        }
+        .org-card:hover { box-shadow: var(--sombra-hover); transform: translateY(-1px); }
+        .org-card.tier-1 { width: 290px; padding: 14px 18px; margin-left: 0 !important; }
+        .org-info { min-width: 0; }
+        .org-nome { font-size: 14.5px; font-weight: 700; color: var(--navy); }
+        .org-funcao { font-size: 12.5px; color: var(--texto-suave); margin-top: 2px; }
+        .org-contato { font-size: 12px; color: var(--steel); margin-top: 4px; }
+        /* contato com telefone: clicar mostra WhatsApp / Ligar / Copiar */
+        .org-contato-tel {
+            display: inline-flex; align-items: center; gap: 5px; border: none; background: none; padding: 2px 8px 2px 0;
+            font: inherit; font-size: 12px; color: var(--sucesso); font-weight: 600; cursor: pointer; text-align: left;
+        }
+        .org-contato-tel:hover { text-decoration: underline; }
+        .org-acoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+        .org-acoes-num { width: 100%; font-size: 11px; color: var(--texto-suave); font-weight: 600; }
+        .org-acao {
+            display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 14px; cursor: pointer;
+            font: inherit; font-size: 12px; font-weight: 600; text-decoration: none;
+            background: #fff; color: var(--navy); border: 1px solid var(--borda);
+        }
+        .org-acao:hover { border-color: var(--navy); }
+        .org-acao.zap { background: #25D366; color: #fff; border-color: #25D366; }
+        .org-acao.zap:hover { background: #1EBE5A; border-color: #1EBE5A; }
+        .org-avatar {
+            position: relative; flex-shrink: 0; width: 46px; height: 46px; border-radius: 50%; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--info-bg); border: 2px solid var(--tier-color, var(--steel-light));
+            font-family: var(--fonte-titulo); font-weight: 700; font-size: 14px; color: var(--navy);
+        }
+        .org-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .org-card.tier-1 .org-avatar { width: 60px; height: 60px; font-size: 18px; }
+
+        /* ---------- Janela de troca de senha ---------- */
+        .modal-bg { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(7,26,51,.55); justify-content: center; align-items: center; padding: 20px 12px; }
+        .modal { background: #fff; border-radius: var(--raio); width: 100%; max-width: 420px; padding: 24px 28px; box-shadow: 0 20px 50px -20px rgba(0,0,0,.5); }
+        .modal h2 { font-family: var(--fonte-titulo); color: var(--navy); font-weight: 600; font-size: 19px; margin: 0 0 4px; text-align: center; }
+        .modal .modal-sub { font-size: 13px; color: var(--texto-suave); margin-bottom: 18px; text-align: center; }
+        .modal-rodape { display: flex; gap: 10px; justify-content: center; margin-top: 8px; }
+
+        /* ---------- Celular ---------- */
+        @media (max-width: 900px) {
+            .sidebar { position: fixed; left: -260px; top: 0; bottom: 0; height: auto; transition: left .2s; }
+            .sidebar.aberta { left: 0; box-shadow: 4px 0 20px rgba(0,0,0,.3); }
+            .menu-btn { display: block; }
+            .breadcrumb { display: none; }
+            .topbar { padding: 0 10px; gap: 6px; }
+            .usuario-chip .nome, .ao-vivo, .btn .lbl { display: none; }
+            .topbar .btn { padding: 10px 12px; }
+            .content { padding: 0 14px 50px; }
+            .page-head { margin: 0 -14px 16px; padding: 16px 14px 14px; }
+            .saudacao-mascote { height: 70px; }
+            .head-row { grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
+            .head-row .btn-voltar, .head-titles, .head-row .btn-nova-aba { grid-column: 1; }
+            .btn-voltar, .head-row .btn-nova-aba { justify-self: stretch; }
+            .visor-quadro { height: calc(100vh - var(--topbar-h) - 190px); min-height: 380px; }
+            body.com-visor .visor { left: 0; }
+            body.com-visor .page-head { padding: 6px 10px; gap: 8px; }
+            body.com-visor .btn-voltar .lbl { display: none; }
+            body.com-visor .head-row .btn-voltar, body.com-visor .head-row .btn-nova-aba { justify-self: auto; padding: 8px 12px; }
+            .btn-voltar .lbl { display: inline; }
+            .header-title { font-size: 23px; }
+            .page-head.compacto .header-title { font-size: 17px; }
+            #menu-container { grid-template-columns: 1fr 1fr; gap: 12px; }
+            .tile { min-height: 84px; padding: 16px 12px; font-size: 14px; }
+        }
+        @media (max-width: 480px) {
+            #menu-container { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 760px) {
+            .login-mascote { display: none; }
+            .login-box { max-width: none; padding: 24px 20px; }
+        }
+        /* ---------- Acompanhamento de Reembolsos ---------- */
+        .content { max-width: none; }
+        .head-row { max-width: none; }
+        .search-box { display: block; max-width: none; }
+        .topbar .lbl-mobile { display: none; }
+        .abas-portal { width: 100%; display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+        .abas-portal .aba { padding: 0 14px; max-width: none; }
+        .page-head.compacto .abas-portal { margin-bottom: 8px; }
+        .filtros { width: 100%; display: flex; gap: 10px; align-items: center; }
+        .filtros .search-box { flex: 1; min-width: 0; }
+        .filtros select {
+            min-height: 44px; max-width: 320px; padding: 0 12px; border: 1.5px solid var(--borda); border-radius: 8px;
+            background: #fff; color: var(--texto); font: inherit; box-shadow: var(--sombra);
+        }
+        .loja-fixa { display: inline-block; margin-top: 4px; padding: 3px 12px; border-radius: 14px; background: var(--info-bg); color: var(--navy); font-size: 12.5px; font-weight: 700; }
+        .resumo { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 16px; }
+        .resumo-item {
+            flex: 0 1 230px; padding: 14px 18px; text-align: center; background: var(--superficie);
+            border: 1px solid var(--borda); border-top: 4px solid var(--navy); border-radius: var(--raio); box-shadow: var(--sombra);
+        }
+        .resumo-item:first-child { border-top-color: var(--ouro); }
+        .resumo-rotulo { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--steel); }
+        .resumo-valor { font-family: var(--fonte-titulo); font-size: 22px; font-weight: 600; color: var(--navy); }
+        /* ---------- Tela inicial (resumo) ---------- */
+        body.na-inicial .abas-portal, body.na-inicial #filtro-coluna, body.na-inicial .search-box { display: none; }
+        body:not(.na-inicial) .saudacao-mascote { display: none; }
+        .page-head { text-align: center; }
+        .head-row, .filtros { text-align: left; }
+        .filtros { justify-content: center; }
+        .cartoes-resumo { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-bottom: 22px; }
+        .cartao-resumo {
+            flex: 0 1 340px; min-width: 0; display: flex; flex-direction: column; padding: 18px 20px; text-align: left; cursor: pointer; font: inherit; color: inherit;
+            background: var(--superficie); border: 1px solid var(--borda); border-top: 4px solid var(--navy); border-radius: var(--raio); box-shadow: var(--sombra);
+            transition: transform .15s ease, box-shadow .15s ease;
+        }
+        .cartao-resumo:hover, .cartao-resumo:focus-visible { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(11,37,69,.06), 0 14px 30px -12px rgba(11,37,69,.22); }
+        .cartao-aba { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--steel); overflow-wrap: anywhere; }
+        .cartao-rotulo { margin-top: 12px; font-size: 13px; color: var(--texto-suave); }
+        .cartao-valor { font-family: var(--fonte-titulo); font-size: 28px; font-weight: 600; line-height: 1.2; color: var(--navy); overflow-wrap: anywhere; }
+        .cartao-detalhes { list-style: none; margin: 12px 0 0; padding: 10px 0 0; border-top: 1px solid var(--borda); font-size: 13px; }
+        .cartao-detalhes li { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; }
+        .cartao-detalhes span { color: var(--texto-suave); }
+        .cartao-detalhes b { font-weight: 600; font-variant-numeric: tabular-nums; }
+        .cartao-vazio { margin-top: 12px; color: var(--texto-suave); font-size: 14px; }
+        .cartao-dica { margin-top: auto; padding-top: 14px; font-size: 12.5px; font-weight: 600; color: var(--navy); }
+        .quadro-titulo { margin: 0 0 10px; font-family: var(--fonte-titulo); font-size: 18px; font-weight: 600; color: var(--navy); text-align: center; }
+        .tabela tbody tr.clicavel { cursor: pointer; }
+        .tabela tfoot td { position: sticky; bottom: 0; background: var(--info-bg); color: var(--navy); font-weight: 700; border-top: 2px solid var(--navy); }
+        .tabela-caixa { background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio); box-shadow: var(--sombra); overflow: auto; max-height: calc(100vh - 150px); }
+        .tabela { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; }
+        .tabela th {
+            position: sticky; top: 0; z-index: 2; padding: 10px 12px; background: var(--navy); color: #fff; text-align: left;
+            font-size: 11.5px; font-weight: 700; letter-spacing: .03em; white-space: nowrap;
+        }
+        .tabela td { padding: 9px 12px; border-bottom: 1px solid var(--borda); white-space: nowrap; max-width: 420px; overflow: hidden; text-overflow: ellipsis; }
+        .tabela tbody tr:nth-child(even) td { background: #FAFBFC; }
+        .tabela tbody tr:hover td { background: var(--info-bg); }
+        .tabela .num { text-align: right; font-variant-numeric: tabular-nums; }
+        .ver-mais { display: flex; justify-content: center; align-items: center; gap: 12px; padding: 14px; color: var(--texto-suave); font-size: 13px; flex-wrap: wrap; }
+        .aviso-tela { padding: 48px 20px; text-align: center; color: var(--texto-suave); background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio); }
+        .aviso-tela.erro { color: var(--perigo); }
+        @media (max-width: 760px) {
+            .filtros { flex-direction: column; align-items: stretch; }
+            .filtros select { max-width: none; }
+            .abas-portal { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding-bottom: 4px; }
+            .cartao-resumo { flex: 1 1 100%; }
+            .resumo-item { flex: 1 1 42%; padding: 10px; }
+            .resumo-valor { font-size: 18px; }
+            .tabela-caixa { max-height: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TELA DE LOGIN -->
+    <div class="login-bg" id="tela-login">
+        <img class="login-mascote" src="https://lh3.googleusercontent.com/d/1HWB28t0fo-9uF91zHACVNs20h51x_h-T" alt="Mascote Meu Prata" onerror="this.classList.add('quebrado')">
+        <div class="login-box">
+            <img class="login-logo" src="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=768,fit=crop/A3QEzL24VrhovZWw/logo-colorida-dOqlRrGy4rUyV32P.png" alt="Grupo Meu Prata">
+            <h1 class="login-titulo">Acompanhamento de Reembolsos</h1>
+            <div class="slogan-login">É diferente, é todo seu!</div>
+            <!-- Aparece primeiro; ao terminar a conferência dá lugar ao formulário ou ao portal, nunca aos dois -->
+            <div class="login-verificando" id="login-verificando" role="status">Verificando seu acesso…</div>
+            <div class="hidden" id="login-form">
+            <div class="campo"><label for="loginUsuario">Usuário</label><input type="text" id="loginUsuario" autocomplete="username"></div>
+            <div class="campo"><label for="loginSenha">Senha</label><input type="password" id="loginSenha" autocomplete="current-password"></div>
+            <label class="manter-conectado" title="Com esta opção marcada, o portal pede usuário e senha só uma vez por dia neste aparelho">
+                <input type="checkbox" id="manterConectado"> Manter conectado neste aparelho <small>(pede a senha 1 vez por dia)</small>
+            </label>
+            <button class="btn btn-primario" id="btnEntrar" onclick="fazerLogin()">Entrar</button>
+            <div id="msgLogin" class="mensagem"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PORTAL -->
+    <div class="shell hidden" id="shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="brand">
+                <img class="brand-logo" src="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=768,fit=crop/A3QEzL24VrhovZWw/logo-colorida-dOqlRrGy4rUyV32P.png" alt="Grupo Meu Prata">
+                <small>Portal Grupo Meu Prata</small>
+                <span class="slogan">É diferente, é todo seu!</span>
+            </div>
+            <nav class="nav" id="nav-abas"></nav>
+            <div class="versao-app">Versão 14/11 · tela de entrada igual ao Dashboard</div>
+        </aside>
+        <div class="menu-fundo" onclick="fecharMenu()"></div>
+
+        <div class="main">
+            <header class="topbar">
+                <button class="menu-btn" id="menu-btn" onclick="alternarMenu()" aria-label="Menu">☰</button>
+                <nav class="breadcrumb" id="breadcrumb"></nav>
+                <div class="espaco"></div>
+                <span class="ao-vivo" id="ao-vivo" title="O portal se atualiza sozinho a cada 10 minutos"><span class="pulso-dot"></span><span id="sync-status"></span></span>
+                <button class="btn btn-secundario btn-refresh" id="btn-atualizar" onclick="atualizar(false)" title="Buscar alterações da planilha">
+                    <span class="icon">↻</span><span class="lbl">Atualizar</span>
+                </button>
+                <div class="usuario-chip"><div class="avatar" id="avatar-usuario">?</div><div class="nome" id="user-name-display"></div></div>
+                <button class="btn btn-secundario" id="btn-trocar-senha" onclick="abrirModal()" title="Trocar senha">🔑<span class="lbl">Trocar senha</span></button>
+                <button class="btn btn-secundario btn-sair" id="btn-sair" onclick="sair()" title="Sair do portal">Sair</button>
+            </header>
+
+            <main class="content">
+                <div class="page-head" id="page-head">
+                    <img class="saudacao-mascote" src="https://lh3.googleusercontent.com/d/1HWB28t0fo-9uF91zHACVNs20h51x_h-T" alt="" onerror="this.classList.add('quebrado')">
+                    <div class="head-row">
+                        <button class="btn btn-primario btn-voltar" id="btn-voltar" onclick="abrirInicial()"><span class="seta">←</span><span>Voltar ao resumo</span></button>
+                        <div class="head-titles">
+                            <div class="header-title" id="page-title">Carregando...</div>
+                            <div class="subtitle" id="page-subtitle"></div>
+                        </div>
+                    </div>
+                    <div class="abas-portal" id="abas-portal"></div>
+                    <div class="filtros">
+                        <select id="filtro-loja" class="hidden" onchange="trocarLoja()" aria-label="Loja"></select>
+                        <select id="filtro-mes" onchange="trocarLoja()" aria-label="Mês">
+                            <option value="0">Mês: todos</option><option value="1">Janeiro</option><option value="2">Fevereiro</option><option value="3">Março</option><option value="4">Abril</option><option value="5">Maio</option><option value="6">Junho</option><option value="7">Julho</option><option value="8">Agosto</option><option value="9">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option>
+                        </select>
+                        <select id="filtro-ano" onchange="trocarLoja()" aria-label="Ano"><option value="0">Ano: todos</option></select>
+                        <select id="filtro-coluna" class="hidden" onchange="desenharTabela()" aria-label="Filtro"></select>
+                        <div class="search-box"><input type="text" id="searchInput" placeholder="🔍 Buscar nesta aba..." oninput="desenharTabela()"></div>
+                    </div>
+                </div>
+                <div id="resumo" class="resumo"></div>
+                <div id="area-tabela"></div>
+            </main>
+
+            <footer class="rodape">
+                <span>Portal Grupo Meu Prata</span>
+                <span class="rodape-frase">É diferente, é todo seu!</span>
+            </footer>
+        </div>
+    </div>
+
+    <!-- JANELA DE TROCA DE SENHA -->
+    <div id="modalSenha" class="modal-bg">
+        <div class="modal">
+            <h2>Solicitar troca de senha</h2>
+            <div class="modal-sub">O pedido vai para aprovação. A nova senha só passa a valer depois de aprovada; até lá, continue usando a senha atual.</div>
+            <div class="campo"><label>Usuário</label><input type="text" id="inputUsuario" readonly></div>
+            <div class="campo"><label>Senha atual</label><input type="password" id="inputSenhaAtual"></div>
+            <div class="campo"><label>Nova senha desejada</label><input type="password" id="inputNovaSenha"></div>
+            <div class="modal-rodape">
+                <button class="btn btn-secundario" onclick="fecharModal()">Cancelar</button>
+                <button class="btn btn-primario" id="btnSalvar" onclick="enviarTrocaSenha()">Enviar solicitação</button>
+            </div>
+            <div id="mensagem" class="mensagem"></div>
+        </div>
+    </div>
+
+    <script type="application/json" id="sessao-inicial"><?!= sessaoJson ?></script>
+    <script>
+        const POR_PAGINA = 200;
+        const DEZ_MINUTOS = 10 * 60 * 1000;
+        // abaAtual vazia = tela inicial (resumo)
+        let sessao = null, abas = [], lojas = [], anos = [], abaAtual = '', tabela = null, limite = POR_PAGINA;
+        let ultimaBusca = 0, timer = null, pedidoAtual = 0;
+        // O que já foi aberto volta na hora; "forcar" (botão ↻) busca direto na planilha
+        let memoria = {}, forcar = false;
+        function daMemoria(chave) {
+            const m = memoria[chave];
+            return m && Date.now() - m.quando < DEZ_MINUTOS ? m.dados : null;
+        }
+        function guardar(chave, dados) { memoria[chave] = { dados: dados, quando: Date.now() }; }
+        function chaveDaTela(aba) { return [aba, el('filtro-loja').value, el('filtro-mes').value, el('filtro-ano').value].join('|'); }
+        // Depois do resumo, deixa as abas prontas em segundo plano, uma de cada vez
+        function adiantarAbas(i) {
+            if (!sessao || i >= abas.length) return;
+            const aba = abas[i], chave = chaveDaTela(aba);
+            if (daMemoria(chave)) { adiantarAbas(i + 1); return; }
+            const loja = sessao.veTudo ? el('filtro-loja').value : 0;
+            chamar('getAba', [sessao.token, aba, loja, el('filtro-mes').value, el('filtro-ano').value], function (r) {
+                guardar(chave, r);
+                adiantarAbas(i + 1);
+            }, function () {});
+        }
+        const el = function (id) { return document.getElementById(id); };
+
+        function esc(t) {
+            return String(t === null || t === undefined ? '' : t).replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        }
+        // Nome que aparece no portal; a aba da planilha continua com o nome original
+        function nomeDaAba(a) { return /^SELLIN\W*SELLOUT/i.test(a) ? 'ACORDOS COMERCIAIS' : a; }
+        function semAcento(t) { return String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+        function capitalizar(t) { return String(t).toLowerCase().replace(/(^|[\s.-])(\S)/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+        function guardarLocal(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+        function lerLocal(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+        function apagarLocal(k) { try { localStorage.removeItem(k); } catch (e) {} }
+        function chamar(funcao, args, ok, falha) {
+            const r = google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) { falha(e && e.message ? e.message : String(e)); });
+            r[funcao].apply(r, args);
+        }
+
+        // ---------- Login ----------
+        function fazerLogin() {
+            const usuario = el('loginUsuario').value, senha = el('loginSenha').value, msg = el('msgLogin'), btn = el('btnEntrar');
+            if (!usuario || !senha) { msg.className = 'mensagem msg-erro'; msg.innerText = 'Preencha usuário e senha.'; return; }
+            btn.innerText = 'Verificando...'; btn.disabled = true; msg.innerText = '';
+            const erro = function (texto) { btn.innerText = 'Entrar'; btn.disabled = false; msg.className = 'mensagem msg-erro'; msg.innerText = texto; };
+            chamar('realizarLogin', [usuario, senha], function (r) {
+                if (!r.sucesso) return erro(r.mensagem);
+                const manter = el('manterConectado').checked;
+                if (manter && r.tokenDia) guardarLocal('pl_passe_dia', r.tokenDia); else apagarLocal('pl_passe_dia');
+                entrar(r);
+            }, function (t) { erro('Erro no servidor: ' + t); });
+        }
+
+        // Troca "Verificando seu acesso…" pelo formulário de usuário e senha
+        function mostrarFormulario() {
+            el('login-verificando').classList.add('hidden');
+            el('login-form').classList.remove('hidden');
+            el('loginUsuario').focus();
+        }
+
+        function retomar() {
+            const passe = lerLocal('pl_passe_dia');
+            if (!passe) { mostrarFormulario(); return; }
+            const voltar = function () { apagarLocal('pl_passe_dia'); mostrarFormulario(); };
+            chamar('retomarSessao', [passe], function (r) {
+                if (r && r.sucesso) { if (r.tokenDia) guardarLocal('pl_passe_dia', r.tokenDia); entrar(r); } else voltar();
+            }, voltar);
+        }
+
+        function entrar(s) {
+            sessao = s;
+            el('tela-login').classList.add('hidden');
+            el('shell').classList.remove('hidden');
+            const nome = capitalizar(s.nome);
+            el('user-name-display').innerText = 'Olá, ' + nome;
+            el('user-name-display').title = nome;
+            const av = el('avatar-usuario');
+            av.innerHTML = esc(nome.split(/\s+/).slice(0, 2).map(function (p) { return p.charAt(0); }).join('').toUpperCase());
+            if (s.foto) { const f = new Image(); f.alt = ''; f.onerror = function () { f.classList.add('quebrado'); }; f.src = s.foto; av.appendChild(f); }
+            el('page-title').innerText = 'Carregando...';
+            carregarInicio(false);
+            if (timer) clearInterval(timer);
+            timer = setInterval(function () { if (!document.hidden && Date.now() - ultimaBusca >= DEZ_MINUTOS) atualizar(true); }, 60000);
+        }
+
+        function sair() {
+            apagarLocal('pl_passe_dia');
+            if (timer) clearInterval(timer);
+            timer = null; sessao = null; abas = []; lojas = []; anos = []; abaAtual = ''; tabela = null; pedidoAtual++; memoria = {}; forcar = false;
+            el('filtro-mes').value = '0'; el('filtro-ano').innerHTML = '<option value="0">Ano: todos</option>';
+            fecharModal(); fecharMenu();
+            el('nav-abas').innerHTML = ''; el('abas-portal').innerHTML = ''; el('resumo').innerHTML = ''; el('area-tabela').innerHTML = '';
+            el('filtro-loja').innerHTML = ''; el('filtro-coluna').innerHTML = ''; el('searchInput').value = '';
+            el('shell').classList.add('hidden');
+            el('tela-login').classList.remove('hidden');
+            el('btnEntrar').innerText = 'Entrar'; el('btnEntrar').disabled = false;
+            el('loginSenha').value = ''; el('msgLogin').innerText = '';
+            mostrarFormulario();
+            window.scrollTo(0, 0);
+        }
+
+        // ---------- Dados ----------
+        function carregarInicio(silencioso) {
+            const pedido = ++pedidoAtual;
+            girar(true);
+            chamar('getInicio', [sessao.token, forcar], function (r) {
+                if (pedido !== pedidoAtual) return;
+                sessao.token = r.token;
+                abas = r.abas;
+                montarLojas(r);
+                if (abas.indexOf(abaAtual) === -1) abaAtual = '';
+                desenharMenu();
+                recarregarTela(silencioso);
+            }, function (t) { if (pedido === pedidoAtual) falhou(t, silencioso); });
+        }
+
+        function recarregarTela(silencioso) {
+            if (abaAtual) carregarAba(silencioso); else carregarResumo(silencioso);
+        }
+
+        function marcarAtualizado() {
+            ultimaBusca = Date.now();
+            forcar = false;
+            girar(false);
+            const agora = new Date();
+            el('ao-vivo').classList.remove('erro');
+            el('sync-status').innerText = 'Atualizado às ' + String(agora.getHours()).padStart(2, '0') + ':' + String(agora.getMinutes()).padStart(2, '0');
+        }
+
+        // Tela inicial: um cartão por aba e, para o escritório, o quadro por loja
+        function carregarResumo(silencioso) {
+            const pedido = ++pedidoAtual;
+            const loja = sessao.veTudo ? el('filtro-loja').value : 0; // para a loja, o servidor ignora e usa o login
+            const rolagem = window.scrollY;
+            if (!silencioso) el('resumo').innerHTML = '';
+            desenharCabecalho();
+            const chave = chaveDaTela('');
+            const guardado = silencioso ? null : daMemoria(chave);
+            if (guardado) { desenharInicial(guardado); marcarAtualizado(); return; }
+            if (!silencioso) mostrarAviso('Carregando o resumo...', false);
+            girar(true);
+            chamar('getResumoInicial', [sessao.token, loja, lojas.map(function (l) { return l.numero; }), el('filtro-mes').value, el('filtro-ano').value, forcar], function (r) {
+                if (pedido !== pedidoAtual) return;
+                sessao.token = r.token;
+                guardar(chave, r);
+                montarAnos(r.anos);
+                desenharInicial(r);
+                if (silencioso) window.scrollTo(0, rolagem);
+                marcarAtualizado();
+                adiantarAbas(0);
+            }, function (t) { if (pedido === pedidoAtual) falhou(t, silencioso); });
+        }
+
+        // Os anos da lista vêm dos dados que a pessoa pode ver
+        function montarAnos(novos) {
+            const seletor = el('filtro-ano'), atual = seletor.value;
+            anos = Array.from(new Set(anos.concat(novos))).sort(function (a, b) { return b - a; });
+            seletor.innerHTML = '<option value="0">Ano: todos</option>' + anos.map(function (a) {
+                return '<option value="' + esc(a) + '">' + esc(a) + '</option>';
+            }).join('');
+            seletor.value = atual;
+        }
+
+        function desenharInicial(r) {
+            el('resumo').innerHTML = '';
+            if (!r.cartoes.length) { mostrarAviso('Ainda não há informações para mostrar.', false); return; }
+            el('area-tabela').innerHTML = '<div class="cartoes-resumo">' + r.cartoes.map(function (c) {
+                const posicao = abas.indexOf(c.aba);
+                const principal = c.resumo[0];
+                const corpo = principal
+                    ? '<div class="cartao-rotulo">' + esc(principal.rotulo) + '</div><div class="cartao-valor">' + esc(formatar(principal)) + '</div>' +
+                      '<ul class="cartao-detalhes">' + c.resumo.slice(1).map(function (d) {
+                          return '<li><span>' + esc(d.rotulo) + '</span><b>' + esc(formatar(d)) + '</b></li>';
+                      }).join('') + '</ul>'
+                    : '<div class="cartao-vazio">Sem informações para esta loja.</div>';
+                return '<button class="cartao-resumo" data-i="' + posicao + '"><span class="cartao-aba">' + esc(nomeDaAba(c.aba)) + '</span>' + corpo + '<span class="cartao-dica">Ver detalhes →</span></button>';
+            }).join('') + '</div>' + htmlPorLoja(r);
+            el('area-tabela').querySelectorAll('.cartao-resumo').forEach(function (b) {
+                b.addEventListener('click', function () { abrirAba(abas[Number(b.dataset.i)]); });
+            });
+            el('area-tabela').querySelectorAll('tr[data-loja]').forEach(function (l) {
+                l.addEventListener('click', function () { el('filtro-loja').value = l.dataset.loja; trocarLoja(); });
+            });
+        }
+
+        // Cada coluna é o valor principal de uma aba; a última soma as abas de cada loja.
+        function htmlPorLoja(r) {
+            if (!r.porLoja) return '';
+            const principais = r.cartoes.map(function (c) { return c.resumo[0]; });
+            const nomes = {};
+            lojas.forEach(function (l) { nomes[l.numero] = l.nome; });
+            const celula = function (valor, c) {
+                return '<td class="num">' + esc(principais[c] ? formatar({ valor: valor, tipo: principais[c].tipo }) : '–') + '</td>';
+            };
+            const total = r.cartoes.map(function (c, i) {
+                return r.porLoja.reduce(function (soma, l) { return soma + l.valores[i]; }, 0);
+            });
+            const totalGeral = function (valores) {
+                const soma = valores.reduce(function (s, v, c) { return s + (principais[c] && principais[c].tipo === 'moeda' ? v : 0); }, 0);
+                return '<td class="num"><b>' + esc(formatar({ valor: soma, tipo: 'moeda' })) + '</b></td>';
+            };
+            return '<h2 class="quadro-titulo">Por loja</h2><div class="tabela-caixa"><table class="tabela"><thead><tr><th>Loja</th>' +
+                r.cartoes.map(function (c, i) {
+                    return '<th class="num">' + esc(nomeDaAba(c.aba)) + (principais[i] ? '<br>' + esc(principais[i].rotulo) : '') + '</th>';
+                }).join('') + '<th class="num">Total geral</th></tr></thead><tbody>' +
+                r.porLoja.map(function (l) {
+                    return '<tr class="clicavel" data-loja="' + esc(l.numero) + '" title="Ver o resumo desta loja"><td>' + esc(nomes[l.numero] || 'LOJA ' + l.numero) + '</td>' + l.valores.map(celula).join('') + totalGeral(l.valores) + '</tr>';
+                }).join('') +
+                '</tbody><tfoot><tr><td>Total</td>' + total.map(celula).join('') + totalGeral(total) + '</tr></tfoot></table></div>';
+        }
+
+        function montarLojas(r) {
+            const seletor = el('filtro-loja');
+            lojas = r.lojas;
+            if (sessao.veTudo) {
+                const atual = seletor.value;
+                seletor.innerHTML = '<option value="0">Todas as lojas</option>' + r.lojas.map(function (l) {
+                    return '<option value="' + esc(l.numero) + '">' + esc(l.nome) + '</option>';
+                }).join('');
+                if (atual) seletor.value = atual;
+                seletor.classList.remove('hidden');
+            } else {
+                sessao.lojaNome = r.lojaNome;
+                seletor.classList.add('hidden');
+            }
+        }
+
+        function carregarAba(silencioso) {
+            const pedido = ++pedidoAtual;
+            const loja = sessao.veTudo ? el('filtro-loja').value : 0; // para a loja, o servidor ignora e usa o login
+            const rolagem = window.scrollY;
+            desenharCabecalho();
+            const chave = chaveDaTela(abaAtual);
+            const mostrar = function (r) {
+                tabela = r;
+                if (!silencioso) limite = POR_PAGINA;
+                montarAnos(r.anos);
+                montarFiltroColuna();
+                desenharResumo();
+                desenharTabela();
+                if (silencioso) window.scrollTo(0, rolagem);
+                marcarAtualizado();
+            };
+            const guardado = silencioso ? null : daMemoria(chave);
+            if (guardado) { mostrar(guardado); return; }
+            if (!silencioso) { el('resumo').innerHTML = ''; mostrarAviso('Carregando ' + nomeDaAba(abaAtual) + '...', false); }
+            girar(true);
+            chamar('getAba', [sessao.token, abaAtual, loja, el('filtro-mes').value, el('filtro-ano').value, forcar], function (r) {
+                if (pedido !== pedidoAtual) return;
+                sessao.token = r.token;
+                guardar(chave, r);
+                mostrar(r);
+            }, function (t) { if (pedido === pedidoAtual) falhou(t, silencioso); });
+        }
+
+        function falhou(texto, silencioso) {
+            girar(false);
+            el('ao-vivo').classList.add('erro');
+            el('sync-status').innerText = 'Não atualizou';
+            if (!silencioso) mostrarAviso(texto, true);
+        }
+
+        function atualizar(silencioso) {
+            if (!sessao) return;
+            if (!silencioso) { memoria = {}; forcar = true; }
+            carregarInicio(silencioso);
+        }
+        function girar(ligado) { el('btn-atualizar').classList.toggle('girando', ligado); el('btn-atualizar').disabled = ligado; }
+        function trocarLoja() { limite = POR_PAGINA; el('filtro-coluna').value = ''; recarregarTela(false); }
+        function abrirAba(nome) {
+            if (nome === abaAtual) { fecharMenu(); return; }
+            abaAtual = nome; tabela = null;
+            el('searchInput').value = ''; el('filtro-coluna').innerHTML = '';
+            desenharMenu(); fecharMenu();
+            carregarAba(false);
+            window.scrollTo(0, 0);
+        }
+        function abrirInicial() {
+            abaAtual = ''; tabela = null;
+            el('searchInput').value = ''; el('filtro-coluna').innerHTML = '';
+            desenharMenu(); fecharMenu();
+            carregarResumo(false);
+            window.scrollTo(0, 0);
+        }
+
+        // ---------- Tela ----------
+        function desenharMenu() {
+            const htmlAba = function (classe) {
+                return abas.map(function (a, i) {
+                    return '<' + (classe === 'aba' ? 'button' : 'a') + ' class="' + classe + (a === abaAtual ? ' ' + (classe === 'aba' ? 'ativa' : 'ativo') : '') + '" data-i="' + i + '">' + esc(nomeDaAba(a)) + '</' + (classe === 'aba' ? 'button' : 'a') + '>';
+                }).join('');
+            };
+            el('nav-abas').innerHTML = '<div class="nav-group">Reembolsos</div>' + htmlAba('nav-item');
+            el('abas-portal').innerHTML = htmlAba('aba');
+            [el('nav-abas'), el('abas-portal')].forEach(function (raiz) {
+                raiz.querySelectorAll('[data-i]').forEach(function (b) {
+                    b.addEventListener('click', function () { abrirAba(abas[Number(b.dataset.i)]); });
+                });
+            });
+        }
+
+        function desenharCabecalho() {
+            document.body.classList.toggle('na-inicial', !abaAtual);
+            el('btn-voltar').classList.toggle('visivel', !!abaAtual);
+            el('page-title').innerText = abaAtual ? nomeDaAba(abaAtual) : 'Resumo dos Reembolsos';
+            el('page-subtitle').innerHTML = sessao.veTudo
+                ? 'Acompanhamento de Reembolsos'
+                : '<span class="loja-fixa">' + esc(sessao.lojaNome) + '</span>';
+            el('breadcrumb').innerHTML = abaAtual
+                ? '<span>Início</span><span class="sep">›</span><span>Reembolsos</span><span class="sep">›</span><span class="crumb-current">' + esc(nomeDaAba(abaAtual)) + '</span>'
+                : '<span class="crumb-current">Início</span>';
+        }
+
+        function montarFiltroColuna() {
+            const seletor = el('filtro-coluna'), atual = seletor.value;
+            if (tabela.colunaFiltro < 0 || !tabela.linhas.length) { seletor.classList.add('hidden'); seletor.innerHTML = ''; return; }
+            const valores = Array.from(new Set(tabela.linhas.map(function (l) { return l[tabela.colunaFiltro]; }))).filter(Boolean).sort();
+            seletor.innerHTML = '<option value="">' + esc(tabela.colunas[tabela.colunaFiltro]) + ': todos</option>' +
+                valores.map(function (v) { return '<option value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('');
+            if (valores.indexOf(atual) !== -1) seletor.value = atual;
+            seletor.classList.remove('hidden');
+        }
+
+        function formatar(item) {
+            if (item.tipo === 'moeda') return item.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            return item.valor.toLocaleString('pt-BR', { maximumFractionDigits: 3 });
+        }
+
+        function desenharResumo() {
+            el('resumo').innerHTML = tabela.resumo.map(function (r) {
+                return '<div class="resumo-item"><div class="resumo-rotulo">' + esc(r.rotulo) + '</div><div class="resumo-valor">' + esc(formatar(r)) + '</div></div>';
+            }).join('');
+        }
+
+        function mostrarAviso(texto, erro) {
+            el('area-tabela').innerHTML = '<div class="aviso-tela' + (erro ? ' erro' : '') + '">' + esc(texto) + '</div>';
+        }
+
+        function desenharTabela() {
+            if (!tabela) return;
+            if (!tabela.linhas.length) { mostrarAviso(el('filtro-mes').value !== '0' || el('filtro-ano').value !== '0' ? 'Nada neste mês e ano.' : 'Ainda não há informações para mostrar nesta aba.', false); return; }
+            const termo = semAcento(el('searchInput').value.trim());
+            const escolhido = el('filtro-coluna').value;
+            const linhas = tabela.linhas.filter(function (l) {
+                if (escolhido && l[tabela.colunaFiltro] !== escolhido) return false;
+                return !termo || semAcento(l.join(' ')).indexOf(termo) !== -1;
+            });
+            if (!linhas.length) { mostrarAviso('Nada encontrado com esse filtro.', false); return; }
+            const classe = function (c) { return tabela.numericas[c] ? ' class="num"' : ''; };
+            const visiveis = linhas.slice(0, limite);
+            el('area-tabela').innerHTML =
+                '<div class="tabela-caixa"><table class="tabela"><thead><tr>' +
+                tabela.colunas.map(function (t, c) { return '<th' + classe(c) + '>' + esc(t) + '</th>'; }).join('') +
+                '</tr></thead><tbody>' +
+                visiveis.map(function (l) {
+                    return '<tr>' + l.map(function (v, c) { return '<td' + classe(c) + ' title="' + esc(v) + '">' + esc(v) + '</td>'; }).join('') + '</tr>';
+                }).join('') +
+                '</tbody></table></div><div class="ver-mais">Mostrando ' + visiveis.length.toLocaleString('pt-BR') + ' de ' + linhas.length.toLocaleString('pt-BR') + ' linhas' +
+                (linhas.length > limite ? ' <button class="btn btn-secundario" onclick="verMais()">Ver mais</button>' : '') + '</div>';
+        }
+        function verMais() { limite += POR_PAGINA; desenharTabela(); }
+
+        // ---------- Menu no celular ----------
+        function alternarMenu() { el('sidebar').classList.toggle('aberta'); }
+        function fecharMenu() { el('sidebar').classList.remove('aberta'); }
+
+        // ---------- Cabeçalho compacto ao rolar ----------
+        window.addEventListener('scroll', function () {
+            const cab = el('page-head');
+            if (window.scrollY > 60) cab.classList.add('compacto');
+            else if (window.scrollY < 10) cab.classList.remove('compacto');
+        }, { passive: true });
+
+        // ---------- Atualiza ao voltar para a aba, se já passaram 10 min ----------
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden && sessao && Date.now() - ultimaBusca >= DEZ_MINUTOS) atualizar(true);
+        });
+
+        // ---------- Troca de senha ----------
+        function abrirModal() {
+            el('inputUsuario').value = sessao.usuario; el('inputSenhaAtual').value = ''; el('inputNovaSenha').value = '';
+            el('mensagem').innerText = ''; el('btnSalvar').disabled = false;
+            el('modalSenha').style.display = 'flex';
+        }
+        function fecharModal() { el('modalSenha').style.display = 'none'; }
+        function enviarTrocaSenha() {
+            const msg = el('mensagem'), btn = el('btnSalvar');
+            btn.disabled = true; msg.className = 'mensagem'; msg.innerText = 'Enviando...';
+            chamar('solicitarTrocaSenha', [sessao.usuario, el('inputSenhaAtual').value, el('inputNovaSenha').value], function (r) {
+                msg.className = 'mensagem ' + (r.sucesso ? 'msg-sucesso' : 'msg-erro');
+                msg.innerText = r.mensagem;
+                btn.disabled = r.sucesso;
+            }, function (t) { btn.disabled = false; msg.className = 'mensagem msg-erro'; msg.innerText = t; });
+        }
+
+        // ---------- Início ----------
+        ['loginUsuario', 'loginSenha'].forEach(function (id) {
+            el(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') fazerLogin(); });
+        });
+        (function () {
+            let inicial = null;
+            try { inicial = JSON.parse(el('sessao-inicial').textContent); } catch (e) {}
+            if (inicial && inicial.sucesso) entrar(inicial); else retomar();
+        })();
+    </script>
+</body>
+</html>
