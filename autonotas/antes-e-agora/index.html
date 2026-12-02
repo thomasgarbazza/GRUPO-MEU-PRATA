@@ -1,0 +1,478 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Autonotas Antes e Agora</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: uma coluna de leitura, com uma chave "Antes / Agora" que vira todo o conteúdo; cada seção mostra a diferença na forma (barras, fluxo, fila) e não só em texto. */
+:root {
+  --bg: #F4F6F9;
+  --superficie: #FFFFFF;
+  --texto: #18222E;
+  --suave: #5A6779;
+  --borda: #DFE4EB;
+  --navy: #0B2545;
+  --ouro: #B8934A;
+  --antes: #9A6B5A;
+  --antes-bg: #F6ECE8;
+  --agora: #1E7145;
+  --agora-bg: #E6F3EB;
+  --aviso: #8A6420;
+  --aviso-bg: #FBF3E3;
+  --p1: #0B2545; --p2: #B8934A; --p3: #3E7CB1; --p4: #7FA7C9; --p5: #5C6F82; --p6: #C9A86A; --p7: #2F5D7C; --p8: #9AA7B4;
+  --f-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --f-texto: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-num: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --raio: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1622; --superficie: #162132; --texto: #E4E9F0; --suave: #9AA7B8; --borda: #263448;
+    --navy: #A9C2E4; --ouro: #D4AC5E; --antes: #E0A08A; --antes-bg: rgba(224,160,138,.13);
+    --agora: #5CC48A; --agora-bg: rgba(92,196,138,.13); --aviso: #E2C285; --aviso-bg: rgba(212,172,94,.13);
+    --p1: #A9C2E4; --p2: #D4AC5E; --p3: #6FA6D6; --p4: #3F6E96; --p5: #8B9AAD; --p6: #9C7F45; --p7: #5E95BD; --p8: #56657A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1622; --superficie: #162132; --texto: #E4E9F0; --suave: #9AA7B8; --borda: #263448;
+  --navy: #A9C2E4; --ouro: #D4AC5E; --antes: #E0A08A; --antes-bg: rgba(224,160,138,.13);
+  --agora: #5CC48A; --agora-bg: rgba(92,196,138,.13); --aviso: #E2C285; --aviso-bg: rgba(212,172,94,.13);
+  --p1: #A9C2E4; --p2: #D4AC5E; --p3: #6FA6D6; --p4: #3F6E96; --p5: #8B9AAD; --p6: #9C7F45; --p7: #5E95BD; --p8: #56657A;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--texto); font-family: var(--f-texto); font-size: 15px; line-height: 1.55;
+       padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.pagina { max-width: 980px; margin: 0 auto; padding-block: 28px 56px; display: flex; flex-direction: column; gap: 22px; }
+h1, h2, h3 { font-family: var(--f-display); color: var(--navy); text-wrap: balance; margin: 0; font-weight: 600; }
+h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.1; }
+h2 { font-size: 22px; line-height: 1.2; }
+h3 { font-size: 16.5px; }
+p { margin: 0; }
+.rotulo { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
+.num { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+
+/* topo */
+.topo { display: flex; flex-direction: column; gap: 10px; }
+.topo .linha { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.marca { font-family: var(--f-num); font-size: 12px; color: var(--ouro); letter-spacing: .04em; }
+.topo p { color: var(--suave); max-width: 62ch; }
+
+/* chave antes/agora */
+.chave-faixa { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; padding-block: 10px; background: var(--bg); }
+.chave { display: inline-flex; background: var(--superficie); border: 1px solid var(--borda); border-radius: 999px; padding: 4px; gap: 4px; }
+.chave button { font: inherit; font-weight: 600; font-size: 14px; border: 0; background: none; color: var(--suave); padding: 8px 18px; border-radius: 999px; cursor: pointer; transition: background .25s, color .25s; }
+.chave button[aria-pressed="true"][data-modo="antes"] { background: var(--antes-bg); color: var(--antes); }
+.chave button[aria-pressed="true"][data-modo="agora"] { background: var(--agora-bg); color: var(--agora); }
+.chave button:focus-visible, .btn:focus-visible, .opcao:focus-visible { outline: 2px solid var(--ouro); outline-offset: 2px; }
+.chave-faixa .dica { margin-left: 12px; font-size: 13px; color: var(--suave); }
+
+/* blocos */
+.bloco { background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio); padding: 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.bloco > header { display: flex; flex-direction: column; gap: 4px; }
+.bloco > header p { color: var(--suave); font-size: 14px; max-width: 70ch; }
+
+/* números do resumo */
+.resumo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.kpi { border: 1px solid var(--borda); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 4px; background: var(--superficie); min-width: 0; }
+.kpi .valor { font-family: var(--f-num); font-size: 24px; font-weight: 600; color: var(--navy); line-height: 1.15; transition: color .3s; }
+.kpi .det { font-size: 12.5px; color: var(--suave); }
+.modo-antes .kpi .valor { color: var(--antes); }
+.modo-agora .kpi .valor { color: var(--agora); }
+.selo { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--aviso-bg); color: var(--aviso); margin-left: 4px; vertical-align: 1px; }
+
+/* barras da nota */
+.barras { display: flex; flex-direction: column; gap: 16px; }
+.barra-linha { display: grid; grid-template-columns: 74px 1fr 64px; align-items: center; gap: 10px; transition: opacity .3s; }
+.barra-linha .nome { font-weight: 600; font-size: 13px; }
+.barra-linha.antes .nome { color: var(--antes); } .barra-linha.agora .nome { color: var(--agora); }
+.barra-linha .total { font-family: var(--f-num); font-size: 13px; text-align: right; }
+.trilha { position: relative; height: 34px; background: var(--bg); border-radius: 8px; overflow: hidden; }
+.pedacos { position: absolute; inset: 0 auto 0 0; display: flex; height: 100%; transition: width .8s cubic-bezier(.2,.7,.2,1); }
+.pedaco { height: 100%; border-right: 1px solid var(--superficie); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: #fff; overflow: hidden; white-space: nowrap; transition: flex-basis .8s cubic-bezier(.2,.7,.2,1); }
+.cursor { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--texto); left: 0; opacity: 0; }
+.esmaecido { opacity: .38; }
+.legenda { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--suave); }
+.legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.legenda i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.controles { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.btn { font: inherit; font-weight: 600; font-size: 14px; border-radius: 10px; padding: 9px 16px; cursor: pointer; border: 1.5px solid var(--borda); background: var(--superficie); color: var(--navy); }
+.btn.primario { background: var(--navy); border-color: var(--navy); color: var(--superficie); }
+.relogio { font-family: var(--f-num); font-size: 13px; color: var(--suave); }
+.tabela-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--borda); }
+th { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--suave); font-weight: 700; }
+td.n { font-family: var(--f-num); text-align: right; white-space: nowrap; }
+th.n { text-align: right; }
+td .menos { color: var(--agora); font-weight: 600; }
+td .igual { color: var(--suave); }
+
+/* fluxos */
+.fluxo { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+.passo { border: 1px solid var(--borda); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; background: var(--bg); min-width: 0; flex: 1 1 140px; position: relative; transition: background .3s, border-color .3s, opacity .3s, transform .3s; }
+.passo b { display: block; font-size: 13.5px; }
+.passo small { color: var(--suave); font-size: 12px; }
+.passo .t { font-family: var(--f-num); font-size: 12px; color: var(--antes); }
+.passo.volta { border-color: var(--antes); background: var(--antes-bg); }
+.passo.ok { border-color: var(--agora); background: var(--agora-bg); }
+.passo.alerta { border-color: var(--aviso); background: var(--aviso-bg); }
+.passo.ativo { transform: translateY(-2px); box-shadow: 0 6px 18px -10px rgba(0,0,0,.35); }
+.passo.apagado { opacity: .3; }
+.seta { align-self: center; color: var(--suave); font-size: 16px; }
+
+/* simulador de tributação */
+.opcoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.opcoes .rotulo { margin-right: 4px; }
+.opcao { font: inherit; font-size: 13.5px; border: 1.5px solid var(--borda); background: var(--superficie); color: var(--texto); border-radius: 999px; padding: 6px 13px; cursor: pointer; }
+.opcao[aria-pressed="true"] { border-color: var(--navy); background: var(--navy); color: var(--superficie); }
+.resultado { border-radius: 10px; padding: 12px 14px; font-size: 14px; font-weight: 600; }
+.resultado.bom { background: var(--agora-bg); color: var(--agora); }
+.resultado.ruim { background: var(--antes-bg); color: var(--antes); }
+.resultado small { display: block; font-weight: 500; color: var(--suave); margin-top: 2px; }
+
+/* painel: fila de avisos */
+.fila-demo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.cx { border: 1px solid var(--borda); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.cx h3 { font-family: var(--f-texto); font-size: 13px; font-weight: 700; color: var(--suave); letter-spacing: .04em; text-transform: uppercase; }
+.tela-painel { border-radius: 10px; background: var(--bg); padding: 12px; display: flex; flex-direction: column; gap: 6px; min-height: 104px; }
+.tela-painel .pc { font-weight: 700; font-size: 13px; }
+.tela-painel .passo-txt { font-family: var(--f-num); font-size: 14px; }
+.tela-painel .atraso { font-size: 12px; }
+.atraso.ruim { color: var(--antes); } .atraso.bom { color: var(--agora); }
+.robo-real { font-size: 12.5px; color: var(--suave); }
+
+/* lista de mudanças */
+.mudancas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mudanca { border: 1px solid var(--borda); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.mudanca .estado { font-size: 13.5px; line-height: 1.5; transition: opacity .25s; }
+.mudanca .tag { align-self: flex-start; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; letter-spacing: .03em; }
+.modo-antes .mudanca .tag { background: var(--antes-bg); color: var(--antes); }
+.modo-agora .mudanca .tag { background: var(--agora-bg); color: var(--agora); }
+
+.nota-rodape { font-size: 13px; color: var(--suave); border-left: 3px solid var(--ouro); padding: 4px 0 4px 12px; }
+
+@media (max-width: 760px) {
+  .resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fila-demo, .mudancas { grid-template-columns: minmax(0, 1fr); }
+  .seta { transform: rotate(90deg); flex-basis: 100%; text-align: center; }
+  .passo { flex-basis: 100%; }
+  .chave-faixa .dica { display: block; margin: 6px 0 0; }
+  .bloco { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="pagina" id="pagina">
+  <header class="topo">
+    <div class="linha"><span class="marca">GRUPO MEU PRATA · INTELIGÊNCIA COMERCIAL</span></div>
+    <h1>Autonotas: como era e como está</h1>
+    <p>O robô que lança as notas de entrada na CISS e o painel que acompanha esses lançamentos. Use a chave abaixo para ver cada parte do jeito antigo (até 26/11) e do jeito novo (27/11).</p>
+  </header>
+
+  <div class="chave-faixa">
+    <div class="chave" role="group" aria-label="Escolher o que mostrar">
+      <button type="button" id="chave-antes" data-modo="antes" aria-pressed="false">Antes</button>
+      <button type="button" id="chave-agora" data-modo="agora" aria-pressed="true">Agora</button>
+    </div>
+    <span class="dica">Tudo na página muda junto com a chave.</span>
+  </div>
+
+  <section class="bloco" aria-labelledby="t-resumo">
+    <header><h2 id="t-resumo">Em resumo</h2></header>
+    <div class="resumo" id="resumo"></div>
+  </section>
+
+  <section class="bloco" aria-labelledby="t-nota">
+    <header>
+      <h2 id="t-nota">Uma nota, tela por tela</h2>
+      <p>Tempo médio que o robô passa em cada tela da CISS em uma nota. "Antes" é a medição real das sessões de 26/11 (aba Comparar sessões). "Agora" é a estimativa com as mudanças de hoje, ainda não medida num lote inteiro.</p>
+    </header>
+    <div class="barras">
+      <div class="barra-linha antes" id="linha-antes"><span class="nome">Antes</span><div class="trilha"><div class="pedacos" id="pedacos-antes"></div><div class="cursor" id="cursor-antes"></div></div><span class="total num" id="total-antes"></span></div>
+      <div class="barra-linha agora" id="linha-agora"><span class="nome">Agora</span><div class="trilha"><div class="pedacos" id="pedacos-agora"></div><div class="cursor" id="cursor-agora"></div></div><span class="total num" id="total-agora"></span></div>
+    </div>
+    <div class="legenda" id="legenda"></div>
+    <div class="controles">
+      <button class="btn primario" type="button" id="btn-correr">▶ Lançar uma nota nas duas versões</button>
+      <span class="relogio" id="relogio">A corrida é acelerada: 1 segundo da CISS vira 0,05 s aqui.</span>
+    </div>
+    <div class="tabela-wrap">
+      <table>
+        <thead><tr><th>Tela da CISS</th><th class="n">Antes</th><th class="n">Agora (estim.)</th><th>O que mudou</th></tr></thead>
+        <tbody id="tabela-passos"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="bloco" aria-labelledby="t-comeco">
+    <header>
+      <h2 id="t-comeco">O começo de cada nota</h2>
+      <p>Depois de gravar uma nota, a CISS já volta para a tela "Notas de Entrada". O robô antigo fechava e reabria essa mesma tela pelo menu em toda nota.</p>
+    </header>
+    <div class="fluxo" id="fluxo-comeco"></div>
+  </section>
+
+  <section class="bloco" aria-labelledby="t-trib">
+    <header>
+      <h2 id="t-trib">Qual tributação o robô usa</h2>
+      <p>Escolha um fornecedor e o que acontece com o valor. O caminho acende no fluxo.</p>
+    </header>
+    <div class="opcoes" role="group" aria-label="Fornecedor">
+      <span class="rotulo">Fornecedor</span>
+      <button class="opcao" type="button" id="f-decminas" data-forn="fixo" aria-pressed="true">DECMINAS (1046)</button>
+      <button class="opcao" type="button" id="f-seara" data-forn="normal" aria-pressed="false">SEARA (670)</button>
+    </div>
+    <div class="opcoes" role="group" aria-label="Valor">
+      <span class="rotulo">Valor</span>
+      <button class="opcao" type="button" id="v-xml" data-val="xml" aria-pressed="true">Fecha só pelo XML</button>
+      <button class="opcao" type="button" id="v-cad" data-val="cad" aria-pressed="false">Fecha só pelo CADASTRO</button>
+      <button class="opcao" type="button" id="v-nenhum" data-val="nenhum" aria-pressed="false">Não fecha em nenhum</button>
+    </div>
+    <div class="fluxo" id="fluxo-trib"></div>
+    <div class="resultado" id="resultado-trib"></div>
+    <p class="nota-rodape">Fornecedores fixos no XML (pela Lista de tributação de 27/11): DECMINAS 1046 e 18925, COMERCIAL FRALIMENT 34984, CERVEJARIA PETRÓPOLIS 1996, LATICÍNIOS VERDE CAMPO 119150, BAGLEY 1074 e PANALLE 191166. A lista muda pelo config.ini, sem trocar o programa.</p>
+  </section>
+
+  <section class="bloco" aria-labelledby="t-painel">
+    <header>
+      <h2 id="t-painel">O que o painel mostra enquanto o robô trabalha</h2>
+      <p>O robô avisa o painel a cada troca de tela. Aperte o botão para ver o robô passar por 6 telas seguidas e o que aparece no painel.</p>
+    </header>
+    <div class="controles"><button class="btn primario" type="button" id="btn-painel">▶ Simular 6 trocas de tela</button></div>
+    <div class="fila-demo">
+      <div class="cx">
+        <h3>Robô (na CISS)</h3>
+        <div class="tela-painel"><span class="pc">GMP99</span><span class="passo-txt" id="robo-passo">Aguardando</span><span class="robo-real" id="robo-t">--</span></div>
+      </div>
+      <div class="cx">
+        <h3>Painel (Acompanhar)</h3>
+        <div class="tela-painel"><span class="pc">GMP99 · Lançando</span><span class="passo-txt" id="painel-passo">Aguardando</span><span class="atraso" id="painel-atraso">--</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco" aria-labelledby="t-mud">
+    <header><h2 id="t-mud">Tudo o que mudou</h2></header>
+    <div class="mudancas" id="mudancas"></div>
+  </section>
+
+  <p class="nota-rodape">Medido: tempos de 26/11 por tela, falhas de envio nos logs dos robôs (26/11 e 27/11) e tempo de resposta do servidor (cerca de 1,5 s). Estimado: os tempos "agora" por tela. A comparação real sai na aba Comparar sessões depois do primeiro lote completo com a versão nova.</p>
+</div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  let modo = 'agora';
+  try { const m = localStorage.getItem('autonotas-modo'); if (m === 'antes' || m === 'agora') modo = m; } catch (e) {}
+
+  // ---------- dados ----------
+  const PASSOS = [
+    { nome: 'Importando a nota', cor: 'var(--p1)', antes: 17, agora: 12, porque: 'Vai direto ao Importar quando "Notas de Entrada" já está aberta; sai das Opções de importação assim que a janela fecha.' },
+    { nome: 'Avisos do fornecedor', cor: 'var(--p2)', antes: 8, agora: 5, porque: 'As 20 janelas possíveis são procuradas de uma vez, no mesmo print.' },
+    { nome: 'Divergências', cor: 'var(--p3)', antes: 5, agora: 4, porque: 'Checagem de conexão mais rápida entre os cliques.' },
+    { nome: 'Carregando a nota', cor: 'var(--p4)', antes: 11, agora: 10, porque: 'Checagem de conexão mais rápida.' },
+    { nome: 'Fiscal', cor: 'var(--p5)', antes: 1, agora: 1, porque: 'Sem mudança.' },
+    { nome: 'Data de entrada', cor: 'var(--p6)', antes: 10, agora: 9, porque: 'A pausa antes de digitar a data ficou como estava, de propósito.' },
+    { nome: 'Financeiro', cor: 'var(--p7)', antes: 32, agora: 31, porque: 'As pausas do COPAG ficaram (com menos tempo o COPAG não entrava). A diferença vem mais da própria CISS.' },
+    { nome: 'Gravando', cor: 'var(--p8)', antes: 16, agora: 11, porque: 'Não espera mais 3 s pelo Validador SPED e 3 s pela Desagregação quando eles não aparecem.' },
+  ];
+  const soma = k => PASSOS.reduce((t, p) => t + p[k], 0);
+  const TOTAL_ANTES = soma('antes'), TOTAL_AGORA = soma('agora');
+
+  const RESUMO = [
+    { rotulo: 'Por nota, nas telas da CISS', antes: TOTAL_ANTES + ' s', agora: '~' + TOTAL_AGORA + ' s', det: { antes: 'medido em 26/11', agora: 'estimado' }, est: true },
+    { rotulo: 'Troca de loja', antes: '~15 s', agora: '~7 s', det: { antes: '10 s parado depois do ENTER', agora: 'espera a janela sumir' }, est: true },
+    { rotulo: 'Falhas de envio ao painel', antes: '~230', agora: '0', det: { antes: 'em 26/11, os dois robôs', agora: 'desde 09:28 de 27/11' } },
+    { rotulo: 'Passo aparece no painel', antes: '10 s ou mais', agora: '2 a 7 s', det: { antes: 'às vezes ficava preso', agora: 'sempre o passo atual' }, est: true },
+  ];
+
+  const MUDANCAS = [
+    { titulo: 'Resultado de cada nota', antes: 'Ia uma vez só. Se o painel não respondesse, o resultado se perdia e a loja ficava vermelha (lojas 4 e 22 em 26/11).', agora: 'Reenvia até o painel confirmar, por até 3 horas, e nunca grava a mesma nota duas vezes.' },
+    { titulo: 'Gerar o arquivo', antes: 'Enquanto o arquivo era montado, nenhum aviso de robô entrava: o passo travava em "Importando".', agora: 'A geração não segura mais os avisos dos robôs. Duas pessoas ao mesmo tempo: a segunda recebe um aviso na hora.' },
+    { titulo: 'Data de entrada', antes: 'Vinha da coluna A de cada aba da planilha. Data antiga ou errada ia para a CISS.', agora: 'Sempre a data do dia em que o arquivo é gerado, em todas as notas.' },
+    { titulo: 'Botão "Lançar Notas"', antes: 'Um clique já montava o arquivo e mandava um robô lançar.', agora: 'Abre uma confirmação com grupo, arquivo e robôs livres. Avisa em vermelho se o grupo já foi lançado hoje.' },
+    { titulo: 'Ver a tela do robô', antes: 'Só olhando no próprio computador do robô.', agora: 'Botão "Ver tela" no painel, com o último print do robô (atualiza a cada 30 s).' },
+    { titulo: 'Lojas do lote', antes: 'Só o número da loja atual no card.', agora: 'Tira de lojas ao lado do card: verde com ✓ as lançadas, vermelho pulsando a atual, claras as que faltam.' },
+    { titulo: 'Acesso do GMP99', antes: 'Usava o mesmo acesso do Guacamole que o RG31-PC: um podia derrubar o outro.', agora: 'Acesso próprio (config_GMP99.ini).' },
+    { titulo: 'Procurar janelas na tela', antes: 'Uma imagem por vez: a checagem de conexão (8 imagens) levava ~1,5 s e roda umas 12 vezes por nota.', agora: 'Várias imagens ao mesmo tempo, com o mesmo resultado (testado em 3.036 comparações com prints reais). Desliga pelo config.ini.' },
+  ];
+
+  // ---------- resumo ----------
+  function desenharResumo() {
+    $('#resumo').innerHTML = RESUMO.map(k =>
+      '<div class="kpi"><span class="rotulo">' + k.rotulo + '</span><span class="valor">' + k[modo] + '</span>' +
+      '<span class="det">' + k.det[modo] + (modo === 'agora' && k.est ? '<span class="selo">estimado</span>' : '') + '</span></div>').join('');
+  }
+
+  // ---------- barras ----------
+  function desenharBarras() {
+    const max = TOTAL_ANTES;
+    ['antes', 'agora'].forEach(lado => {
+      const total = soma(lado);
+      const caixa = $('#pedacos-' + lado);
+      if (!caixa.children.length) caixa.innerHTML = PASSOS.map(p => '<div class="pedaco" style="background:' + p.cor + '" title=""></div>').join('');
+      caixa.style.width = (total / max * 100) + '%';
+      [...caixa.children].forEach((el, i) => {
+        const p = PASSOS[i], s = p[lado];
+        el.style.flex = '0 0 ' + (s / total * 100) + '%';
+        el.title = p.nome + ': ' + s + ' s';
+        el.textContent = s >= 8 ? s + 's' : '';
+      });
+      $('#total-' + lado).textContent = (lado === 'agora' ? '~' : '') + total + ' s';
+      $('#linha-' + lado).classList.toggle('esmaecido', lado !== modo);
+    });
+    $('#legenda').innerHTML = PASSOS.map(p => '<span><i style="background:' + p.cor + '"></i>' + p.nome + '</span>').join('');
+    $('#tabela-passos').innerHTML = PASSOS.map(p => {
+      const d = p.antes - p.agora;
+      return '<tr><td>' + p.nome + '</td><td class="n">' + p.antes + ' s</td><td class="n">~' + p.agora + ' s ' +
+        (d > 0 ? '<span class="menos">−' + d + '</span>' : '<span class="igual">=</span>') + '</td><td>' + p.porque + '</td></tr>';
+    }).join('') + '<tr><td><b>Total</b></td><td class="n"><b>' + TOTAL_ANTES + ' s</b></td><td class="n"><b>~' + TOTAL_AGORA + ' s</b> <span class="menos">−' + (TOTAL_ANTES - TOTAL_AGORA) + '</span></td><td>Somando a troca de loja e o fim de cada loja, um lote de 160 notas em 12 lojas deve ficar uns 45 a 50 minutos mais curto.</td></tr>';
+  }
+
+  let corrida = null;
+  function correr() {
+    cancelAnimationFrame(corrida);
+    const escala = 0.05, ini = performance.now(), max = TOTAL_ANTES;
+    const curA = $('#cursor-antes'), curN = $('#cursor-agora');
+    curA.style.opacity = curN.style.opacity = 1;
+    const passoEm = (lado, s) => { let t = 0; for (const p of PASSOS) { t += p[lado]; if (s < t) return p.nome; } return 'gravada ✓'; };
+    const quadro = agora => {
+      const s = (agora - ini) / 1000 / escala;
+      ['antes', 'agora'].forEach(lado => {
+        const total = soma(lado), x = Math.min(s, total);
+        (lado === 'antes' ? curA : curN).style.left = 'calc(' + (x / max * 100) + '% - 1px)';
+      });
+      $('#relogio').textContent = 'Tempo da CISS: ' + Math.min(Math.round(s), TOTAL_ANTES) + ' s · antes: ' + passoEm('antes', s) + ' · agora: ' + passoEm('agora', s);
+      if (s < TOTAL_ANTES + 3) corrida = requestAnimationFrame(quadro);
+      else $('#relogio').textContent = 'A versão nova termina a nota ' + (TOTAL_ANTES - TOTAL_AGORA) + ' s antes (estimativa por nota).';
+    };
+    corrida = requestAnimationFrame(quadro);
+  }
+
+  // ---------- começo da nota ----------
+  const COMECO = {
+    antes: [
+      { b: 'ESC', s: 'fecha o que sobrou', c: '' },
+      { b: 'Menu Alt+P, N', s: 'reabre "Notas de Entrada"', t: '~1 s', c: 'volta' },
+      { b: 'Procura o Importar', s: 'na tela que já estava aberta', t: '~0,5 s', c: 'volta' },
+      { b: 'Procura a janela de composição', s: 'para fechar, quase nunca está lá', t: '~2,5 s', c: 'volta' },
+      { b: 'Clica em Importar', s: 'segue a nota', c: '' },
+    ],
+    agora: [
+      { b: 'ESC', s: 'fecha o que sobrou', c: '' },
+      { b: '"Notas de Entrada" já está aberta?', s: 'olha a tela uma vez', c: 'alerta' },
+      { b: 'Clica em Importar', s: 'direto; se não estiver aberta, faz como antes', c: 'ok' },
+    ],
+  };
+  function desenharComeco() {
+    $('#fluxo-comeco').innerHTML = COMECO[modo].map((p, i) =>
+      (i ? '<span class="seta" aria-hidden="true">→</span>' : '') +
+      '<div class="passo ' + p.c + '"><b>' + p.b + '</b><small>' + p.s + '</small>' + (p.t ? '<div class="t">' + p.t + ' a mais</div>' : '') + '</div>').join('');
+  }
+
+  // ---------- tributação ----------
+  let forn = 'fixo', val = 'xml';
+  function caminhoTrib() {
+    const fixo = modo === 'agora' && forn === 'fixo';
+    const passos = [];
+    let fim;
+    if (fixo) {
+      passos.push({ b: 'Lê o fornecedor', s: 'está na lista "sempre XML"', c: 'ok' });
+      passos.push({ b: 'Tenta pelo XML', s: val === 'xml' ? 'o valor fecha' : 'o valor não fecha', c: val === 'xml' ? 'ok' : 'volta' });
+      if (val === 'xml') fim = { bom: true, txt: 'REALIZADO - TRIB. XML', sub: 'Uma tentativa só.' };
+      else {
+        passos.push({ b: 'Plano B: CADASTRO', s: 'cancela, importa de novo', t: '~1,5 min', c: val === 'cad' ? 'ok' : 'volta' });
+        fim = val === 'cad' ? { bom: true, txt: 'REALIZADO - TRIB. CADASTRO', sub: 'Exceção: o XML não fechou e o CADASTRO fechou.' }
+                            : { bom: false, txt: 'NÃO REALIZADO - TRIBUTAÇÕES COM ERRO (XML e CADASTRO)', sub: 'Tentou os dois.' };
+      }
+    } else {
+      if (modo === 'agora') passos.push({ b: 'Lê o fornecedor', s: 'não está na lista', c: '' });
+      passos.push({ b: 'Tenta pelo CADASTRO', s: val === 'cad' ? 'o valor fecha' : 'o valor não fecha', c: val === 'cad' ? 'ok' : 'volta' });
+      if (val === 'cad') fim = { bom: true, txt: 'REALIZADO - TRIB. CADASTRO', sub: 'Uma tentativa só.' };
+      else {
+        passos.push({ b: 'Refaz pelo XML', s: 'importa de novo', t: '~1,5 min', c: val === 'xml' ? 'ok' : 'volta' });
+        fim = val === 'xml' ? { bom: true, txt: 'REALIZADO - TRIB. XML', sub: forn === 'fixo' ? 'Antes: a DECMINAS sempre gastava essa segunda tentativa.' : 'O CADASTRO não fechou e o XML fechou.' }
+                            : { bom: false, txt: 'NÃO REALIZADO - TRIBUTAÇÕES COM ERRO', sub: 'Tentou os dois.' };
+      }
+    }
+    return { passos, fim };
+  }
+  function desenharTrib() {
+    const { passos, fim } = caminhoTrib();
+    $('#fluxo-trib').innerHTML = passos.map((p, i) =>
+      (i ? '<span class="seta" aria-hidden="true">→</span>' : '') +
+      '<div class="passo ' + p.c + '"><b>' + p.b + '</b><small>' + p.s + '</small>' + (p.t ? '<div class="t">' + p.t + ' a mais</div>' : '') + '</div>').join('');
+    const r = $('#resultado-trib');
+    r.className = 'resultado ' + (fim.bom ? 'bom' : 'ruim');
+    r.innerHTML = fim.txt + '<small>' + fim.sub + '</small>';
+    document.querySelectorAll('[data-forn]').forEach(b => b.setAttribute('aria-pressed', b.dataset.forn === forn));
+    document.querySelectorAll('[data-val]').forEach(b => b.setAttribute('aria-pressed', b.dataset.val === val));
+  }
+
+  // ---------- painel ----------
+  const TELAS = ['Importando a nota', 'Avisos do fornecedor', 'Carregando a nota', 'Fiscal', 'Data de entrada', 'Financeiro'];
+  const GAPS = [1.2, 1.0, 2.5, 0.8, 2.0, 0];   // segundos entre uma tela e a próxima (Fiscal é rápido)
+  let timers = [];
+  function simularPainel() {
+    timers.forEach(clearTimeout); timers = [];
+    const vel = 0.5;   // 1 s da CISS = 0,5 s aqui
+    const rP = $('#robo-passo'), rT = $('#robo-t'), pP = $('#painel-passo'), pA = $('#painel-atraso');
+    pP.textContent = 'Aguardando'; pA.textContent = '--'; pA.className = 'atraso';
+    let t = 0;
+    let ultimoEnvio = -99, pendente = null;
+    TELAS.forEach((tela, i) => {
+      const quando = t;
+      timers.push(setTimeout(() => { rP.textContent = tela; rT.textContent = 'tela ' + (i + 1) + ' de 6 · ' + quando.toFixed(1) + ' s'; }, quando * 1000 * vel));
+      if (modo === 'antes') {
+        // antes: no máx. 1 aviso a cada 3 s; o que caía dentro do intervalo se perdia; o painel mostrava ~10 s depois
+        if (quando - ultimoEnvio >= 3) {
+          ultimoEnvio = quando;
+          timers.push(setTimeout(() => { pP.textContent = tela; pA.textContent = 'chegou ' + (10).toFixed(0) + ' s depois'; pA.className = 'atraso ruim'; }, (quando + 10) * 1000 * vel));
+        }
+      } else {
+        // agora: no máx. 1 aviso a cada 1,5 s, mas o último sempre vai; aparece ~3 s depois
+        const envio = Math.max(quando, ultimoEnvio + 1.5);
+        if (envio === quando) ultimoEnvio = quando;
+        else { ultimoEnvio = envio; }
+        timers.push(setTimeout(() => { pP.textContent = tela; pA.textContent = 'chegou ' + (envio - quando + 3).toFixed(1) + ' s depois'; pA.className = 'atraso bom'; }, (envio + 3) * 1000 * vel));
+      }
+      t += GAPS[i];
+    });
+    if (modo === 'antes') timers.push(setTimeout(() => {
+      if (pP.textContent !== TELAS[5]) { pA.textContent = 'o robô já está no Financeiro, o painel ficou em "' + pP.textContent + '"'; pA.className = 'atraso ruim'; }
+    }, (t + 10.5) * 1000 * vel));
+  }
+
+  // ---------- mudanças ----------
+  function desenharMudancas() {
+    $('#mudancas').innerHTML = MUDANCAS.map(m =>
+      '<div class="mudanca"><span class="tag">' + (modo === 'antes' ? 'Antes' : 'Agora') + '</span><h3>' + m.titulo + '</h3><p class="estado">' + m[modo] + '</p></div>').join('');
+  }
+
+  // ---------- chave ----------
+  function aplicar() {
+    $('#pagina').classList.toggle('modo-antes', modo === 'antes');
+    $('#pagina').classList.toggle('modo-agora', modo === 'agora');
+    $('#chave-antes').setAttribute('aria-pressed', modo === 'antes');
+    $('#chave-agora').setAttribute('aria-pressed', modo === 'agora');
+    desenharResumo(); desenharBarras(); desenharComeco(); desenharTrib(); desenharMudancas();
+    $('#painel-passo').textContent = 'Aguardando'; $('#robo-passo').textContent = 'Aguardando';
+    $('#painel-atraso').textContent = '--'; $('#robo-t').textContent = '--';
+    timers.forEach(clearTimeout); timers = [];
+    try { localStorage.setItem('autonotas-modo', modo); } catch (e) {}
+  }
+  document.querySelectorAll('.chave button').forEach(b => b.addEventListener('click', () => { modo = b.dataset.modo; aplicar(); }));
+  document.querySelectorAll('[data-forn]').forEach(b => b.addEventListener('click', () => { forn = b.dataset.forn; desenharTrib(); }));
+  document.querySelectorAll('[data-val]').forEach(b => b.addEventListener('click', () => { val = b.dataset.val; desenharTrib(); }));
+  $('#btn-correr').addEventListener('click', correr);
+  $('#btn-painel').addEventListener('click', simularPainel);
+  aplicar();
+})();
+</script>
+
+</body></html>

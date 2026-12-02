@@ -1,0 +1,17 @@
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
+
+# Dados e exportações locais (não versionar planilhas com dados reais)
+*.xlsx
+*.xls
+*.csv
+
+# Segredos
+.env
+*.key

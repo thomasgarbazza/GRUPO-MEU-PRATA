@@ -1,0 +1,31 @@
+# Grupo Meu Prata
+
+Ferramentas e páginas internas desenvolvidas com o Claude.
+
+Cada projeto fica em sua própria pasta e é uma página HTML autônoma: basta abrir o `index.html` no navegador (não precisa instalar nada).
+
+## Projetos
+
+| Pasta | O que faz |
+|---|---|
+| [`autonotas/fila-automatica`](autonotas/fila-automatica/index.html) | Prévia do Autonotas em modo fila: a loja digita NOTA e COPAG na planilha e o robô de plantão lança sozinho, devolvendo o status na própria linha. |
+| [`autonotas/antes-e-agora`](autonotas/antes-e-agora/index.html) | Comparação interativa do robô Autonotas e do painel antes e depois das mudanças de 26 e 27/11: tempo por tela, começo de cada nota, tributação e comunicação com o painel. |
+| [`curva-abc`](curva-abc/index.html) | Recebe as exportações de venda e a cadeia de preço e gera a curva ABC da lista de pesquisa, dos clusters CL 01–04 e por categoria (FICA/SAI), com download em Excel. |
+
+## Como usar
+
+1. Baixe ou clone o repositório:
+   ```bash
+   git clone https://github.com/thomasgarbazza/GRUPO-MEU-PRATA.git
+   ```
+2. Abra o `index.html` da pasta do projeto no navegador.
+
+## Estrutura
+
+```
+.
+├── autonotas/
+│   ├── antes-e-agora/index.html
+│   └── fila-automatica/index.html
+└── curva-abc/index.html
+```

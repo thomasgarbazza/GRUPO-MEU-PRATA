@@ -1,0 +1,531 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Autonotas Fila Automática</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* layout: simulação ao vivo (planilha da loja | fila + robô) no topo; depois fluxo, formato da planilha, regras e o que muda */
+:root{
+  --bg:#eef2f0; --surface:#ffffff; --sunk:#f6f8f7; --ink:#15201c; --muted:#5a6964; --line:#d6dfdb;
+  --accent:#0d7656; --accent-soft:#dcefe7; --accent-ink:#ffffff;
+  --ok:#16794a; --ok-bg:#e0f2e8; --warn:#9a5c00; --warn-bg:#fbeed6; --bad:#b3362a; --bad-bg:#fae2de;
+  --info:#235f9e; --info-bg:#e0ebf8; --wait:#6d5f00; --wait-bg:#f3eecd; --grey:#66736f; --grey-bg:#ebefed;
+  --f-display:"Archivo","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",Consolas,ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1513; --surface:#17201d; --sunk:#131a18; --ink:#e4ece8; --muted:#97a6a0; --line:#2a3632;
+  --accent:#3fbf8f; --accent-soft:#163a2e; --accent-ink:#06150f;
+  --ok:#5fd19a; --ok-bg:#15372a; --warn:#f0b45a; --warn-bg:#3a2a12; --bad:#f08a7e; --bad-bg:#3e1d1a;
+  --info:#7fb2ec; --info-bg:#172c45; --wait:#e0cf6a; --wait-bg:#353010; --grey:#9aa7a2; --grey-bg:#222c29; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1513; --surface:#17201d; --sunk:#131a18; --ink:#e4ece8; --muted:#97a6a0; --line:#2a3632;
+  --accent:#3fbf8f; --accent-soft:#163a2e; --accent-ink:#06150f;
+  --ok:#5fd19a; --ok-bg:#15372a; --warn:#f0b45a; --warn-bg:#3a2a12; --bad:#f08a7e; --bad-bg:#3e1d1a;
+  --info:#7fb2ec; --info-bg:#172c45; --wait:#e0cf6a; --wait-bg:#353010; --grey:#9aa7a2; --grey-bg:#222c29; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px;display:grid;gap:44px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(28px,4.4vw,42px);font-weight:800;line-height:1.08}
+h2{font-size:24px;font-weight:700}
+h3{font-size:16px;font-weight:700}
+p{margin:0;max-width:68ch}
+.eyebrow{font:600 12px/1 var(--f-body);letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.lead{color:var(--muted);font-size:17px}
+header{display:grid;gap:12px}
+.tag{display:inline-flex;align-items:center;gap:6px;font:500 12px/1 var(--f-body);padding:6px 10px;border-radius:999px;background:var(--wait-bg);color:var(--wait);width:max-content}
+section{display:grid;gap:18px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+/* ---------- simulação ---------- */
+.sim{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:860px){.sim{grid-template-columns:minmax(0,1fr)}}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.clock{font:500 22px/1 var(--f-mono);font-variant-numeric:tabular-nums}
+.clock small{font:400 12px var(--f-body);color:var(--muted);margin-left:8px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 13px/1 var(--f-body);padding:9px 13px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.adm{border-color:var(--bad);color:var(--bad)}
+button.adm.on{background:var(--bad);color:#fff}
+
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.sheet-top{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--sunk)}
+.sheet-top .file{font:600 13px var(--f-body)}
+.sheet-top .file span{color:var(--muted);font-weight:400}
+.grid-scroll{overflow-x:auto;max-height:420px;overflow-y:auto}
+table.g{border-collapse:collapse;width:100%;min-width:560px;font-size:13px}
+table.g th,table.g td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;height:34px;text-align:left}
+table.g thead th{position:sticky;top:0;background:var(--sunk);z-index:1;font:600 11px/1 var(--f-body);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:0 10px}
+table.g thead tr.cols th{font:500 11px var(--f-mono);text-transform:none;letter-spacing:0;text-align:center;height:22px;color:var(--muted)}
+table.g td.rn,table.g th.rn{width:38px;text-align:center;color:var(--muted);font:400 11px var(--f-mono);background:var(--sunk)}
+table.g td input{width:100%;height:33px;border:0;background:transparent;color:var(--ink);font:400 13px var(--f-mono);padding:0 10px}
+table.g td input:disabled{color:var(--muted)}
+table.g td.robo{background:var(--sunk)}
+table.g th.robo{color:var(--accent)}
+td.st{padding:0 8px!important}
+td.hr{padding:0 10px!important;font:400 12px var(--f-mono);color:var(--muted)}
+tr.novo td{animation:flash 1.2s ease-out}
+@keyframes flash{from{background:var(--accent-soft)}}
+.tabs{display:flex;gap:2px;padding:0 8px;border-top:1px solid var(--line);background:var(--sunk);overflow-x:auto}
+.tabs button{border:0;border-radius:0;background:transparent;padding:10px 14px;font-size:12.5px;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--accent);border-bottom-color:var(--accent);background:var(--surface)}
+.tabs .cnt{font:500 10px var(--f-mono);margin-left:6px;padding:2px 5px;border-radius:4px;background:var(--info-bg);color:var(--info)}
+
+.pill{display:inline-flex;align-items:center;gap:6px;font:500 12px/1 var(--f-body);padding:5px 8px;border-radius:5px;white-space:nowrap}
+.pill i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.p-incompleta{background:var(--grey-bg);color:var(--grey)}
+.p-aguardando{background:var(--wait-bg);color:var(--wait)}
+.p-fila{background:var(--info-bg);color:var(--info)}
+.p-lancando{background:var(--accent-soft);color:var(--accent)}
+.p-lancando i{animation:pulse 1s infinite}
+.p-lancada{background:var(--ok-bg);color:var(--ok)}
+.p-erro{background:var(--bad-bg);color:var(--bad)}
+.p-duplicada{background:var(--warn-bg);color:var(--warn)}
+@keyframes pulse{50%{opacity:.25}}
+
+.side{display:grid;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.robo-now{display:grid;gap:8px}
+.robo-now .big{font:600 15px var(--f-body)}
+.robo-now .sub{color:var(--muted);font-size:13px}
+.track{height:8px;border-radius:4px;background:var(--grey-bg);overflow:hidden}
+.track b{display:block;height:100%;width:0;background:var(--accent);transition:width .1s linear}
+.passos{display:flex;flex-wrap:wrap;gap:4px}
+.passos span{font:500 11px var(--f-body);padding:4px 7px;border-radius:4px;background:var(--grey-bg);color:var(--muted)}
+.passos span.feito{background:var(--ok-bg);color:var(--ok)}
+.passos span.agora{background:var(--accent);color:var(--accent-ink)}
+.fila{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.fila li{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:7px 9px;border-radius:6px;background:var(--sunk)}
+.fila li .mono{color:var(--muted);font-size:12px}
+.fila .vazia{color:var(--muted);background:transparent;padding:4px 0}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpi{display:grid;gap:2px}
+.kpi b{font:700 22px/1.1 var(--f-display);font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--muted)}
+.hint{font-size:13px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px}
+
+/* ---------- seções de texto ---------- */
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;counter-reset:f}
+@media (max-width:900px){.flow{grid-template-columns:minmax(0,1fr)}}
+.flow li{list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:6px;align-content:start;counter-increment:f;position:relative}
+.flow li::before{content:counter(f);font:700 13px var(--f-mono);color:var(--accent)}
+.flow li h3{font-size:14.5px}
+.flow li p{font-size:13.5px;color:var(--muted)}
+.flow{margin:0;padding:0}
+
+.compare{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px}
+@media (max-width:860px){.compare{grid-template-columns:minmax(0,1fr)}}
+.mini{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:10px;min-width:0}
+.mini .x{overflow-x:auto}
+.mini table{border-collapse:collapse;font:400 12.5px var(--f-mono);min-width:100%}
+.mini th,.mini td{border:1px solid var(--line);padding:6px 9px;text-align:left;white-space:nowrap}
+.mini th{background:var(--sunk);font:600 11px var(--f-body);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.mini th.robo,.mini td.robo{background:var(--accent-soft)}
+.mini th.out{text-decoration:line-through;color:var(--bad)}
+.mini ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:13.5px}
+.badge{font:600 11px var(--f-body);padding:3px 7px;border-radius:4px;background:var(--grey-bg);color:var(--muted);width:max-content}
+.badge.rec{background:var(--accent);color:var(--accent-ink)}
+
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.rule{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:6px;align-content:start}
+.rule p{font-size:13.5px;color:var(--muted)}
+
+.changes{width:100%;border-collapse:collapse;font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.changes th,.changes td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.changes th{background:var(--sunk);font:600 12px var(--f-body);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.changes td:first-child{font-weight:600;white-space:nowrap}
+.tbl-x{overflow-x:auto}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:700px){.vs{grid-template-columns:minmax(0,1fr)}}
+.vs .mini h3 span{font:500 12px var(--f-body);color:var(--muted);margin-left:6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <span class="tag">Prévia · nada disso está no ar</span>
+  <h1>A loja digita a nota e o robô lança sozinho</h1>
+  <p class="lead">Sem "Gerar arquivo" e sem "Lançar Notas". O robô de plantão fica de olho nas planilhas dos grupos: quando uma linha tem NOTA e COPAG e ninguém mexe nela por 2 minutos, a nota entra na fila e é lançada. O resultado volta para a própria linha da planilha.</p>
+</header>
+
+<!-- ======================= SIMULAÇÃO ======================= -->
+<section aria-labelledby="t-sim">
+  <div class="bar">
+    <div>
+      <p class="eyebrow" id="t-sim">Experimente</p>
+      <div class="clock" id="relogio">09:00<small>tempo acelerado: 1 s = 30 s</small></div>
+    </div>
+    <div class="btns">
+      <button id="b-auto" class="on" type="button">Lojas digitando sozinhas</button>
+      <button id="b-pausa" class="adm" type="button">Pausar fila (adm)</button>
+      <button id="b-zerar" type="button">Recomeçar</button>
+    </div>
+  </div>
+
+  <div class="sim">
+    <div class="sheet">
+      <div class="sheet-top">
+        <span class="file">Notas Grupo 1 <span>· Google Planilhas</span></span>
+      </div>
+      <div class="grid-scroll">
+        <table class="g" aria-label="Planilha da loja">
+          <thead>
+            <tr class="cols"><th class="rn"></th><th>A</th><th>B</th><th>C</th><th class="robo">D</th><th class="robo">E</th></tr>
+            <tr><th class="rn">1</th><th>Nota</th><th>COPAG</th><th>Obs. da loja</th><th class="robo">Status (robô)</th><th class="robo">Lançada em</th></tr>
+          </thead>
+          <tbody id="corpo"></tbody>
+        </table>
+      </div>
+      <div class="tabs" id="abas" role="tablist"></div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <div class="card-h"><h3>AUTONOTAS · Grupo 1</h3><span class="pill p-fila" id="robo-estado"><i></i>Livre</span></div>
+        <div class="robo-now">
+          <div class="big" id="robo-nota">Esperando nota pronta</div>
+          <div class="sub" id="robo-sub">Pergunta ao painel a cada 30 s</div>
+          <div class="track"><b id="robo-barra"></b></div>
+          <div class="passos" id="robo-passos"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Fila</h3><span class="hint" id="fila-n">0 notas</span></div>
+        <ul class="fila" id="fila"></ul>
+      </div>
+      <div class="card">
+        <div class="kpis">
+          <div class="kpi"><b id="k-lanc">0</b><span>lançadas</span></div>
+          <div class="kpi"><b id="k-erro">0</b><span>com erro</span></div>
+          <div class="kpi"><b id="k-tempo">–</b><span>da digitação até lançar</span></div>
+        </div>
+        <p class="hint">Hoje esse tempo depende de alguém clicar em "Lançar Notas". Uma nota digitada às 9h pode esperar até o lote da tarde.</p>
+      </div>
+    </div>
+  </div>
+  <div class="legend">
+    <span class="pill p-incompleta"><i></i>Falta COPAG</span>
+    <span class="pill p-aguardando"><i></i>Aguardando 2 min</span>
+    <span class="pill p-fila"><i></i>Na fila</span>
+    <span class="pill p-lancando"><i></i>Lançando</span>
+    <span class="pill p-lancada"><i></i>Lançada</span>
+    <span class="pill p-erro"><i></i>Erro (corrija a linha e ele tenta de novo)</span>
+    <span class="pill p-duplicada"><i></i>Nota repetida</span>
+  </div>
+  <p class="hint">Digite uma nota e um COPAG na última linha de qualquer aba. Se mudar a linha antes dos 2 minutos, a contagem recomeça. Numa linha com erro, corrija o COPAG e ela volta para a fila.</p>
+</section>
+
+<!-- ======================= COMO FUNCIONA ======================= -->
+<section aria-labelledby="t-flow">
+  <div><p class="eyebrow">Por trás</p><h2 id="t-flow">O caminho de uma nota</h2></div>
+  <ol class="flow">
+    <li><h3>A loja digita</h3><p>Na mesma aba de sempre ("Loja 11"), NOTA e COPAG. Pode colar várias linhas de uma vez.</p></li>
+    <li><h3>A planilha avisa</h3><p>Um gatilho de edição do Apps Script anota a hora da última mudança de cada linha. Uma varredura a cada 5 min pega o que o gatilho perder.</p></li>
+    <li><h3>2 minutos sem mexer</h3><p>A linha completa e parada entra na fila do grupo. Linha incompleta ou repetida fica marcada na planilha e não entra.</p></li>
+    <li><h3>O robô pega a fila</h3><p>O robô de plantão já pergunta ao painel a cada 30 s. Agora a resposta traz as notas prontas, juntas por loja, no lugar do arquivo.</p></li>
+    <li><h3>O resultado volta à linha</h3><p>STATUS e hora são escritos na coluna D e E da própria linha. A loja vê na hora se a nota foi lançada ou deu erro.</p></li>
+  </ol>
+</section>
+
+<!-- ======================= FORMATO ======================= -->
+<section aria-labelledby="t-fmt">
+  <div><p class="eyebrow">Planilha</p><h2 id="t-fmt">Um formato que o robô consegue vigiar</h2></div>
+  <p>A loja continua com uma aba própria. Mudam três coisas: a coluna DATA sai (já é ignorada desde hoje, a entrada é sempre a data do dia), entram duas colunas que só o robô escreve, e a digitação ganha validação.</p>
+  <div class="vs">
+    <div class="mini">
+      <h3>Hoje <span>abas "Loja N"</span></h3>
+      <div class="x"><table>
+        <tr><th class="out">A · Data</th><th>B · NumNota</th><th>C · COPAG</th></tr>
+        <tr><td>27/11/2026</td><td>1170918</td><td>5</td></tr>
+        <tr><td>27/11</td><td>NF 1171002</td><td>5 </td></tr>
+        <tr><td></td><td>1171044</td><td></td></tr>
+      </table></div>
+      <ul>
+        <li>Algumas abas sem cabeçalho, outras com nomes diferentes</li>
+        <li>Nada na linha diz se a nota já foi lançada</li>
+        <li>A loja só sabe do resultado se perguntar</li>
+      </ul>
+    </div>
+    <div class="mini">
+      <h3>Proposta <span>mesmas abas, cabeçalho fixo</span></h3>
+      <div class="x"><table>
+        <tr><th>A · Nota</th><th>B · COPAG</th><th>C · Obs. loja</th><th class="robo">D · Status</th><th class="robo">E · Lançada em</th></tr>
+        <tr><td>1170918</td><td>5</td><td></td><td class="robo">Lançada</td><td class="robo">27/11 09:42</td></tr>
+        <tr><td>1171002</td><td>5</td><td>urgente</td><td class="robo">Na fila</td><td class="robo"></td></tr>
+        <tr><td>1171044</td><td></td><td></td><td class="robo">Falta COPAG</td><td class="robo"></td></tr>
+      </table></div>
+      <ul>
+        <li>Linha 1 congelada com o cabeçalho; colunas D e E protegidas</li>
+        <li>Validação: NOTA só aceita números; COPAG é uma lista suspensa dos válidos</li>
+        <li>Cor da linha segue o status (verde lançada, vermelho erro)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="mini">
+    <span class="badge">Outra ideia avaliada</span>
+    <h3>Formulário Google por loja</h3>
+    <p class="hint">Valida tudo na entrada e cai numa aba única de fila. Descartei como principal porque a loja perde a visão das próprias notas e corrigir uma nota errada fica difícil. Pode servir para loja que hoje não usa a planilha.</p>
+  </div>
+</section>
+
+<!-- ======================= REGRAS ======================= -->
+<section aria-labelledby="t-reg">
+  <div><p class="eyebrow">Segurança</p><h2 id="t-reg">Regras para não lançar errado</h2></div>
+  <div class="rules">
+    <div class="rule"><h3>Espera de 2 minutos</h3><p>Só lança linha que ficou parada. A loja pode estar no meio da digitação ou corrigindo um número. O tempo é configurável.</p></div>
+    <div class="rule"><h3>Junta por loja</h3><p>Quando pega uma loja, o robô lança todas as notas prontas dela antes de trocar. Trocar de loja custa uns 15 s, então evita ir e voltar.</p></div>
+    <div class="rule"><h3>Nota repetida não entra</h3><p>Mesma nota na mesma loja, já lançada hoje ou antes, fica "Nota repetida" e não vai para a CISS.</p></div>
+    <div class="rule"><h3>Linha lançada fica travada</h3><p>Se alguém alterar uma linha já lançada, o painel avisa "Alterada após lançar" para conferência. O robô não relança sozinho.</p></div>
+    <div class="rule"><h3>Acha pela nota, não pela linha</h3><p>O status volta procurando loja + nota. Se a loja apagar ou ordenar linhas, o resultado não cai na linha errada.</p></div>
+    <div class="rule"><h3>Pausar a fila</h3><p>O botão Interromper vira "Pausar fila" (só adm). O robô termina a nota da tela e espera. "Retomar" continua de onde parou.</p></div>
+    <div class="rule"><h3>Horário de lançamento</h3><p>Por exemplo, só das 07:00 às 18:00 e em dia útil. Fora disso as notas ficam na fila para o dia seguinte.</p></div>
+    <div class="rule"><h3>Botão manual continua</h3><p>"Lançar Notas" fica como plano B: gera o arquivo do jeito de hoje, para um grupo inteiro de uma vez.</p></div>
+  </div>
+</section>
+
+<!-- ======================= O QUE MUDA ======================= -->
+<section aria-labelledby="t-muda">
+  <div><p class="eyebrow">Trabalho</p><h2 id="t-muda">O que muda em cada peça</h2></div>
+  <div class="tbl-x">
+  <table class="changes">
+    <tr><th>Peça</th><th>Mudança</th><th>Tamanho</th></tr>
+    <tr><td>Planilhas dos grupos</td><td>Cabeçalho fixo, colunas D e E protegidas, validação de NOTA e COPAG. Feito uma vez por script, sem a loja redigitar nada.</td><td>Pequeno</td></tr>
+    <tr><td>Codigo.gs</td><td>Gatilho de edição + varredura de 5 min, fila por grupo (cada nota vai para um robô só), escrita do status na linha, pausa e horário.</td><td>Médio</td></tr>
+    <tr><td>Robô</td><td>No plantão, recebe uma lista de notas no lugar do arquivo. O lançamento em si não muda: lancar_lote já trabalha com uma tabela e já avisa o painel a cada nota.</td><td>Pequeno</td></tr>
+    <tr><td>Painel</td><td>Card "Fila" ao vivo por grupo, Pausar / Retomar para adm. O resto continua igual.</td><td>Pequeno</td></tr>
+  </table>
+  </div>
+  <p class="hint">Dá para ligar grupo a grupo: começar pelo Grupo 2 com a fila e manter o Grupo 1 no botão até confiar. O que precisa ser testado: colar muitas linhas de uma vez, duas pessoas editando a mesma aba e o limite de gatilhos do Apps Script.</p>
+</section>
+</div>
+
+<script>
+(function(){
+  const SPEED = 30;          // segundos simulados por segundo real
+  const ESPERA = 120;        // 2 min parado
+  const TROCA = 15;          // troca de loja
+  const LOJAS = [11, 12, 14];
+  const PASSOS = [["Importando",17],["Carregando",11],["Data",10],["Avisos",8],["Financeiro",32],["Gravando",16]];
+  const TOTAL_PASSOS = PASSOS.reduce((s,p)=>s+p[1],0);
+  let sim, rows, seq, aba, robo, pausado, auto, stats, proxAuto;
+
+  const $ = id => document.getElementById(id);
+  const hhmm = s => { s = Math.floor(s); return String(Math.floor(s/3600)%24).padStart(2,"0")+":"+String(Math.floor(s/60)%60).padStart(2,"0"); };
+  const mmss = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); };
+
+  function novaLinha(loja, nota, copag, obs, extra){
+    const r = Object.assign({ id: seq++, loja, nota: nota||"", copag: copag||"", obs: obs||"", edit: sim, st: "", hora: null, msg: "" }, extra||{});
+    rows.push(r); return r;
+  }
+  function garantirVazia(loja){
+    const daLoja = rows.filter(r => r.loja === loja);
+    const ult = daLoja[daLoja.length-1];
+    if (!ult || ult.nota || ult.copag || ult.obs) { const r = novaLinha(loja); if (loja === aba) appendRow(r, false); }
+  }
+  function iniciar(){
+    sim = 9*3600; rows = []; seq = 1; aba = 11; pausado = false; stats = { ok:0, erro:0, esperas:[] };
+    robo = { estado: "livre", loja: 12, nota: null, ini: 0, dur: 0, alvo: null };
+    proxAuto = sim + 60;
+    novaLinha(11,"1170918","5","",{ st:"lancada", hora: 8*3600+52*60, edit: 8*3600+40*60 });
+    novaLinha(11,"1170925","5","",{ st:"lancada", hora: 8*3600+55*60, edit: 8*3600+41*60 });
+    novaLinha(11,"1171002","7","", { edit: sim-130 });
+    novaLinha(11,"1171044","","");
+    novaLinha(12,"883310","5","", { edit: sim-150 });
+    novaLinha(12,"883321","5","urgente", { edit: sim-40 });
+    novaLinha(14,"55021","9","", { st:"erro", msg:"Erro: tributação", edit: 8*3600+30*60, hora: 8*3600+58*60 });
+    novaLinha(14,"1170918","5","");
+    LOJAS.forEach(l => { rows.push({ id: seq++, loja: l, nota:"", copag:"", obs:"", edit: sim, st:"", hora:null, msg:"" }); });
+    stats.ok = 2; stats.erro = 1;
+    desenharAbas(); desenharPlanilha();
+  }
+
+  function repetida(r){
+    return rows.some(o => o !== r && o.loja === r.loja && o.nota && o.nota === r.nota && o.st === "lancada");
+  }
+  function status(r){
+    if (["lancando","lancada","erro"].includes(r.st)) return r.st;
+    if (!r.nota && !r.copag) return "vazia";
+    if (!r.nota) return "incompleta-nota";
+    if (!r.copag) return "incompleta";
+    if (repetida(r)) return "duplicada";
+    if (sim - r.edit < ESPERA) return "aguardando";
+    return "fila";
+  }
+  function prontas(){ return rows.filter(r => status(r) === "fila").sort((a,b) => a.edit - b.edit); }
+
+  function pill(r){
+    const s = status(r);
+    switch (s) {
+      case "vazia": return "";
+      case "incompleta-nota": return '<span class="pill p-incompleta"><i></i>Falta nota</span>';
+      case "incompleta": return '<span class="pill p-incompleta"><i></i>Falta COPAG</span>';
+      case "duplicada": return '<span class="pill p-duplicada"><i></i>Nota repetida</span>';
+      case "aguardando": return '<span class="pill p-aguardando"><i></i>Aguardando '+mmss(ESPERA-(sim-r.edit))+'</span>';
+      case "fila": { const pos = prontas().indexOf(r)+1; return '<span class="pill p-fila"><i></i>Na fila · '+pos+'º</span>'; }
+      case "lancando": return '<span class="pill p-lancando"><i></i>Lançando…</span>';
+      case "lancada": return '<span class="pill p-lancada"><i></i>Lançada</span>';
+      case "erro": return '<span class="pill p-erro"><i></i>'+r.msg+'</span>';
+    }
+  }
+
+  // ---------- planilha ----------
+  function desenharAbas(){
+    const el = $("abas"); el.innerHTML = "";
+    LOJAS.forEach(l => {
+      const b = document.createElement("button");
+      b.type = "button"; b.setAttribute("role","tab"); b.dataset.loja = l;
+      b.className = l === aba ? "on" : "";
+      b.innerHTML = "Loja " + l + '<span class="cnt" hidden></span>';
+      b.onclick = () => { aba = l; desenharAbas(); desenharPlanilha(); };
+      el.appendChild(b);
+    });
+  }
+  function desenharPlanilha(){
+    $("corpo").innerHTML = "";
+    rows.filter(r => r.loja === aba).forEach(r => appendRow(r, false));
+  }
+  function appendRow(r, flash){
+    const tb = $("corpo");
+    const tr = document.createElement("tr"); tr.dataset.id = r.id; if (flash) tr.className = "novo";
+    const n = tb.children.length + 2;
+    tr.innerHTML = '<td class="rn">'+n+'</td>'+
+      '<td><input id="n'+r.id+'" inputmode="numeric" aria-label="Nota linha '+n+'"></td>'+
+      '<td><input id="c'+r.id+'" inputmode="numeric" aria-label="COPAG linha '+n+'"></td>'+
+      '<td><input id="o'+r.id+'" aria-label="Observação linha '+n+'"></td>'+
+      '<td class="robo st"></td><td class="robo hr"></td>';
+    const [iN, iC, iO] = tr.querySelectorAll("input");
+    iN.value = r.nota; iC.value = r.copag; iO.value = r.obs;
+    const mexeu = (campo, el) => () => {
+      r[campo] = campo === "obs" ? el.value : el.value.replace(/\D/g, "");
+      if (campo !== "obs") el.value = r[campo];
+      if (campo !== "obs") { r.edit = sim; if (r.st === "erro") { r.st = ""; r.msg = ""; r.hora = null; } }
+      garantirVazia(r.loja);
+    };
+    iN.addEventListener("input", mexeu("nota", iN));
+    iC.addEventListener("input", mexeu("copag", iC));
+    iO.addEventListener("input", mexeu("obs", iO));
+    tb.appendChild(tr);
+    atualizarLinha(r, tr);
+  }
+  function atualizarLinha(r, tr){
+    tr = tr || $("corpo").querySelector('tr[data-id="'+r.id+'"]');
+    if (!tr) return;
+    const st = tr.children[4], hr = tr.children[5];
+    const html = pill(r);
+    if (st.innerHTML !== html) st.innerHTML = html;
+    const h = r.hora ? "27/11 " + hhmm(r.hora) : "";
+    if (hr.textContent !== h) hr.textContent = h;
+    const trava = r.st === "lancando" || r.st === "lancada";
+    tr.querySelectorAll("input").forEach((i, k) => { if (k < 2) i.disabled = trava; });
+    const iN = tr.querySelector("#n"+r.id), iC = tr.querySelector("#c"+r.id);
+    if (document.activeElement !== iN && iN.value !== r.nota) iN.value = r.nota;
+    if (document.activeElement !== iC && iC.value !== r.copag) iC.value = r.copag;
+  }
+
+  // ---------- robô ----------
+  function passoRobo(){
+    if (robo.estado === "livre") {
+      if (pausado) return;
+      const p = prontas(); if (!p.length) return;
+      const mesma = p.find(r => r.loja === robo.loja);
+      const alvo = mesma || p[0];
+      if (alvo.loja !== robo.loja) { robo.estado = "troca"; robo.ini = sim; robo.dur = TROCA; robo.alvo = alvo.loja; return; }
+      robo.estado = "lancando"; robo.nota = alvo; robo.ini = sim; robo.dur = 95 + Math.random()*45;
+      alvo.st = "lancando";
+    } else if (robo.estado === "troca") {
+      if (sim - robo.ini >= robo.dur) { robo.loja = robo.alvo; robo.estado = "livre"; }
+    } else if (robo.estado === "lancando") {
+      if (sim - robo.ini >= robo.dur) {
+        const r = robo.nota, x = Math.random();
+        r.hora = sim;
+        if (r.copag === "7" || x > 0.93) { r.st = "erro"; r.msg = r.copag === "7" ? "Erro: COPAG inválido" : "Erro: tributação"; stats.erro++; }
+        else { r.st = "lancada"; stats.ok++; stats.esperas.push(sim - r.edit); }
+        robo.nota = null; robo.estado = "livre";
+      }
+    }
+  }
+
+  function autoDigitar(){
+    if (!auto || sim < proxAuto) return;
+    proxAuto = sim + 90 + Math.random()*150;
+    const loja = LOJAS[Math.floor(Math.random()*LOJAS.length)];
+    const vazia = rows.filter(r => r.loja === loja).pop();
+    const nota = String(loja === 14 ? 55000 + Math.floor(Math.random()*900) : 1171050 + Math.floor(Math.random()*900));
+    vazia.nota = nota; vazia.edit = sim;
+    const semCopag = Math.random() < 0.3;
+    if (!semCopag) vazia.copag = ["5","5","5","9","12"][Math.floor(Math.random()*5)];
+    else setTimeout(() => { if (!vazia.copag && vazia.st === "") { vazia.copag = "5"; vazia.edit = sim; } }, 2500);
+    garantirVazia(loja);
+    if (loja === aba) { const tr = $("corpo").querySelector('tr[data-id="'+vazia.id+'"]'); if (tr) { tr.classList.remove("novo"); void tr.offsetWidth; tr.classList.add("novo"); } }
+  }
+
+  // ---------- painel lateral ----------
+  function desenharLado(){
+    $("relogio").firstChild.textContent = hhmm(sim);
+    const est = $("robo-estado"), nota = $("robo-nota"), sub = $("robo-sub"), barra = $("robo-barra"), ps = $("robo-passos");
+    let frac = 0, passoAtual = -1;
+    if (robo.estado === "lancando") {
+      frac = Math.min(1, (sim - robo.ini) / robo.dur);
+      let acc = 0; const alvo = frac * TOTAL_PASSOS;
+      for (let i = 0; i < PASSOS.length; i++) { acc += PASSOS[i][1]; if (alvo <= acc) { passoAtual = i; break; } }
+      est.className = "pill p-lancando"; est.innerHTML = "<i></i>Lançando";
+      nota.textContent = "Loja " + robo.nota.loja + " · NF " + robo.nota.nota;
+      const resto = rows.filter(r => r.loja === robo.loja && status(r) === "fila").length;
+      sub.textContent = "COPAG " + robo.nota.copag + (resto ? " · mais " + resto + " desta loja na fila" : "");
+    } else if (robo.estado === "troca") {
+      frac = Math.min(1, (sim - robo.ini) / robo.dur);
+      est.className = "pill p-aguardando"; est.innerHTML = "<i></i>Trocando de loja";
+      nota.textContent = "Loja " + robo.loja + " → Loja " + robo.alvo;
+      sub.textContent = "Troca de loja na CISS";
+    } else if (pausado) {
+      est.className = "pill p-erro"; est.innerHTML = "<i></i>Pausado";
+      nota.textContent = "Fila pausada pelo adm"; sub.textContent = "As notas continuam entrando na fila";
+    } else {
+      est.className = "pill p-fila"; est.innerHTML = "<i></i>Livre";
+      nota.textContent = "Esperando nota pronta"; sub.textContent = "Na loja " + robo.loja + " · pergunta ao painel a cada 30 s";
+    }
+    barra.style.width = (frac*100).toFixed(1) + "%";
+    ps.innerHTML = PASSOS.map((p,i) => '<span class="'+(robo.estado!=="lancando"?"":i<passoAtual?"feito":i===passoAtual?"agora":"")+'">'+p[0]+'</span>').join("");
+
+    const p = prontas();
+    $("fila-n").textContent = p.length + (p.length === 1 ? " nota" : " notas");
+    const lis = p.slice(0,6).map(r => '<li><span>Loja '+r.loja+' · NF <span class="mono">'+r.nota+'</span></span><span class="mono">pronta '+hhmm(r.edit+ESPERA)+'</span></li>').join("");
+    const html = lis || '<li class="vazia">Nenhuma nota pronta. Notas aguardando os 2 min aparecem aqui quando ficam prontas.</li>';
+    if ($("fila").innerHTML !== html) $("fila").innerHTML = html;
+    $("k-lanc").textContent = stats.ok; $("k-erro").textContent = stats.erro;
+    if (stats.esperas.length) { const m = stats.esperas.reduce((a,b)=>a+b,0)/stats.esperas.length; $("k-tempo").textContent = Math.round(m/60) + " min"; }
+    else $("k-tempo").textContent = "–";
+
+    document.querySelectorAll("#abas button").forEach(b => {
+      const n = rows.filter(r => r.loja === +b.dataset.loja && status(r) === "fila").length;
+      const c = b.querySelector(".cnt"); c.hidden = !n; c.textContent = n;
+    });
+  }
+
+  function tick(){
+    sim += SPEED * 0.1;
+    autoDigitar();
+    passoRobo();
+    rows.filter(r => r.loja === aba).forEach(r => atualizarLinha(r));
+    desenharLado();
+  }
+
+  $("b-auto").onclick = e => { auto = !auto; e.currentTarget.classList.toggle("on", auto); if (auto) proxAuto = sim + 20; };
+  $("b-pausa").onclick = e => { pausado = !pausado; e.currentTarget.classList.toggle("on", pausado); e.currentTarget.textContent = pausado ? "Retomar fila" : "Pausar fila (adm)"; };
+  $("b-zerar").onclick = () => { iniciar(); };
+
+  auto = true;
+  iniciar();
+  desenharLado();
+  setInterval(tick, 100);
+})();
+</script>
+
+</body></html>
