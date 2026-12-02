@@ -486,22 +486,26 @@ function ofertasDaLoja_(ofertas, loja) {
 
 // AJUSTE DA PLACA: "110;0;-2;0;1;90;0;3;2;1" -> { escala: 110, dx: 0, dy: -2, ux: 0, uy: 1, te: 90, tx: 0, ty: 3, tl: 2, tm: 1 }
 // (tamanho do preço em %; posição do preço; posição do preço por kg/L/un; tamanho do nome em %; posição do nome;
-//  linhas do nome: 0 = automático — posições em % da largura da placa)
+//  linhas do nome: 0 = automático — posições em % da largura da placa;
+//  depois a FAIXA amarela: tamanho em %, posição e linhas: 0 = como foi digitado, 1 = tudo numa linha, 2 = quebra em 2)
+var CAMPOS_AJUSTE_ = ['escala', 'dx', 'dy', 'ux', 'uy', 'te', 'tx', 'ty', 'tl', 'tm', 'fe', 'fx', 'fy', 'fl'];
+var AJUSTE_NEUTRO_ = [100, 0, 0, 0, 0, 100, 0, 0, 0, 0, 100, 0, 0, 0];
 function ajusteDaCelula_(v) {
   var p = texto_(v).split(/[;|]/).map(function (x) { return parseFloat(String(x).replace(',', '.')); });
   var pct = function (x) { return x >= 50 && x <= 200 ? x : 100; };
   var lim = function (x) { return isFinite(x) ? Math.max(-40, Math.min(40, x)) : 0; };
   var linhas = p[8] >= 1 && p[8] <= 4 ? Math.round(p[8]) : 0;
   var medida = p[9] === 1 || p[9] === 2 ? p[9] : 0; // peso/litragem do nome: 0 = última linha se couber, 1 = sempre embaixo, 2 = junto
-  return { escala: pct(p[0]), dx: lim(p[1]), dy: lim(p[2]), ux: lim(p[3]), uy: lim(p[4]), te: pct(p[5]), tx: lim(p[6]), ty: lim(p[7]), tl: linhas, tm: medida };
+  var linhasFaixa = p[13] === 1 || p[13] === 2 ? p[13] : 0;
+  return { escala: pct(p[0]), dx: lim(p[1]), dy: lim(p[2]), ux: lim(p[3]), uy: lim(p[4]), te: pct(p[5]), tx: lim(p[6]), ty: lim(p[7]), tl: linhas, tm: medida,
+           fe: pct(p[10]), fx: lim(p[11]), fy: lim(p[12]), fl: linhasFaixa };
 }
 function textoDoAjuste_(a) {
   a = a || {};
-  a = ajusteDaCelula_([a.escala, a.dx, a.dy, a.ux, a.uy, a.te, a.tx, a.ty, a.tl, a.tm].join(';'));
-  var v = [a.escala, a.dx, a.dy, a.ux, a.uy, a.te, a.tx, a.ty, a.tl, a.tm];
-  if (!a.tm) v = v.slice(0, 9);
-  if (a.te === 100 && !a.tx && !a.ty && !a.tl && !a.tm) v = v.slice(0, 5); // sem mexer no nome: fica como antes
-  return a.escala === 100 && !a.dx && !a.dy && !a.ux && !a.uy && v.length === 5 ? '' : v.join(';');
+  a = ajusteDaCelula_(CAMPOS_AJUSTE_.map(function (k) { return a[k]; }).join(';'));
+  var v = CAMPOS_AJUSTE_.map(function (k) { return a[k]; });
+  while (v.length > 5 && v[v.length - 1] === AJUSTE_NEUTRO_[v.length - 1]) v.pop(); // o que não mexeu no fim fica de fora (como antes)
+  return v.length === 5 && v.every(function (x, i) { return x === AJUSTE_NEUTRO_[i]; }) ? '' : v.join(';');
 }
 
 // OBSERVAÇÃO NA PLACA: até 3 linhas (Enter no site, Alt+Enter na célula do Excel), até 60 letras cada

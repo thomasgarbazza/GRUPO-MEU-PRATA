@@ -177,6 +177,25 @@
         }
         .rodape-frase { font-family: 'Caveat', cursive; font-size: 19px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #D4AC5E; }
 
+        /* ícones SVG no lugar dos emojis (o script troca na hora de mostrar) */
+        svg.ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex-shrink: 0; display: inline-block; }
+
+        /* ---------- DENTRO DO PORTAL (aba do Portal de Links): o Portal já tem a barra de cima (Olá, Trocar senha, Sair, ↻) e o rodapé,
+           então aqui eles somem. No celular fica só o ☰ para abrir o menu do gerador. ---------- */
+        html.no-portal:not(.modo-painel) .rodape { display: none; }
+        @media (min-width: 901px) {
+            html.no-portal:not(.modo-painel) { --topbar-h: 0px; }
+            html.no-portal:not(.modo-painel) .topbar { display: none; }
+        }
+        @media (max-width: 900px) {
+            html.no-portal:not(.modo-painel) .topbar > :not(.menu-btn):not(.breadcrumb):not(.espaco) { display: none; }
+        }
+        /* ---------- MODO PAINEL (?painel=1): dentro de uma caixa da tela inicial do Portal. A caixa corta 64px em cima e 38px embaixo,
+           então a barra e o rodapé só ficam invisíveis (mantendo o espaço) e o menu lateral some. ---------- */
+        html.modo-painel { --topbar-h: 64px; }
+        html.modo-painel .topbar, html.modo-painel .rodape { visibility: hidden; }
+        html.modo-painel .sidebar, html.modo-painel .menu-fundo { display: none !important; }
+
         /* ---------- Cabeçalho fixo ---------- */
         .page-head {
             position: sticky; top: var(--topbar-h); z-index: 20;
@@ -340,7 +359,7 @@
         /* placa avulsa */
         .avulsa { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(260px, 1fr); gap: 22px; max-width: 1150px; margin: 0 auto 26px; align-items: start; }
         .avulsa-form, .avulsa-previa, .avulsa-hist { background: #fff; border: 1px solid var(--borda); border-radius: var(--raio); box-shadow: var(--sombra); padding: 16px 18px; }
-        .avulsa-previa { position: sticky; top: 150px; max-height: calc(100vh - 165px); overflow-y: auto; } /* prévia e ajustes sempre à vista */
+        .avulsa-previa { position: sticky; top: calc(var(--topbar-h) + var(--head-h, 80px) + 8px); max-height: calc(100vh - var(--topbar-h) - var(--head-h, 80px) - 20px); overflow-y: auto; } /* prévia e ajustes sempre à vista */
         #av-previa { max-width: 300px; margin: 0 auto; }
         #av-previa.previa-deitada { max-width: 100%; }
         #av-previa .placa { box-shadow: 0 6px 18px -8px rgba(11,37,69,.35); }
@@ -352,6 +371,20 @@
         .tabela-imp small.desc { display: block; color: var(--texto-suave); font-size: 11.5px; }
         .ajustes-avulsa { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--borda); }
         .ajustes-avulsa .rotulo { margin-bottom: 6px; }
+        /* computador: a página fica mais larga e os ajustes ficam AO LADO da placa (placa deitada: ajustes embaixo) */
+        @media (min-width: 1200px) {
+            .avulsa, .avulsa-hist { max-width: 1480px; }
+            .avulsa { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+            .previa-lado { display: grid; grid-template-columns: minmax(240px, 330px) minmax(0, 1fr); gap: 20px; align-items: start; }
+            .previa-lado:has(.previa-deitada) { grid-template-columns: 1fr; }
+            .previa-lado:not(:has(.previa-deitada)) .ajustes-avulsa { margin-top: 0; padding: 2px 0 0 18px; border-top: 0; border-left: 1px solid var(--borda); }
+            #av-previa { max-width: 330px; width: 100%; }
+            #av-previa.previa-deitada { max-width: 100%; }
+            .ajustes-avulsa .ajuste-preco { gap: 7px; font-size: 13px; }
+            .ajustes-avulsa .ajuste-preco .rot { min-width: 72px; }
+            .ajustes-avulsa .ajuste-preco .setas { margin-left: 2px; }
+            .ajustes-avulsa .btn { min-height: 30px; min-width: 30px; font-size: 13px; }
+        }
         #av-previa .vazio { padding: 50px 10px; border: 1.5px dashed var(--borda); border-radius: 8px; }
         .avulsa-hist { max-width: 1150px; margin: 0 auto; }
         .avulsa-hist h3 { font-family: var(--fonte-titulo); color: var(--navy); font-weight: 600; margin: 0 0 10px; }
@@ -626,6 +659,7 @@
         .pl-aviso span { display: inline-block; }
         /* limite em faixa amarela (como no Canva: *Limitado a 120un por cupom.) */
         .pl-limite-faixa { left: 8.5%; width: 83%; display: flex; align-items: center; justify-content: center; text-align: center; background: #FFEA7F; border: .3cqw solid #C0392B; border-radius: 1.1cqw; color: #111; font-weight: 800; line-height: 1.15; white-space: nowrap; text-transform: none; letter-spacing: -.005em; box-sizing: border-box; padding: 0 2%; }
+        .pl-limite-faixa { transform: translate(var(--dx-faixa, 0cqw), var(--dy-faixa, 0cqw)) scale(var(--escala-faixa, 1)); transform-origin: center center; } /* tamanho e posição da faixa (só nesta placa) */
         .pl-limite-faixa span { display: inline-block; }
         .deitada .pl-limite-faixa { left: 14%; width: 72%; border-width: .22cqw; border-radius: .8cqw; }
         .estilo-cartao .pl-aviso { top: 87.4%; left: 34.9%; width: 60.5%; font-size: 2.5cqw; }
@@ -1153,6 +1187,107 @@
 
     <script type="application/json" id="sessao-inicial"><?!= sessaoJson ?></script>
     <script>
+        // ------------------------------------------------------------------
+        // ÍCONES: os emojis do código viram ícones SVG (traço, na cor do texto) na hora de aparecer na tela.
+        // Assim dá para continuar escrevendo "🖨️ Gerar placas" no código. Na placa nada muda.
+        // Em lugares que não aceitam desenho (dicas, opções de lista, caixas de confirmação) o emoji só some.
+        // ------------------------------------------------------------------
+        // DENTRO DO PORTAL: aberto numa aba do Portal de Links (a página fica várias molduras mais funda do que aberta sozinha,
+        // onde o Google usa 2) ou com ?portal=1 no endereço · MODO PAINEL: ?painel=1 (caixa da tela inicial do Portal)
+        (function () {
+            const raiz = document.documentElement;
+            const ver = p => {
+                if (!p) return;
+                if (p.painel === '1' || p.painel === 'true') raiz.classList.add('modo-painel');
+                if (p.portal === '1' || p.portal === 'true') raiz.classList.add('no-portal');
+            };
+            try { ver(Object.fromEntries(new URLSearchParams(location.search))); } catch (e) {}
+            try { if (window.google && google.script && google.script.url) google.script.url.getLocation(l => ver(l.parameter)); } catch (e) {}
+            try { let n = 0, w = window; while (w !== w.parent && n < 12) { w = w.parent; n++; } if (n > 2) raiz.classList.add('no-portal'); } catch (e) {}
+        })();
+
+        const ICONES = (function () {
+            const p = {
+                salvar: '<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>',
+                certo: '<path d="M20 6 9 17l-5-5"/>',
+                certoCirculo: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+                impressora: '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+                alerta: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+                paleta: '<path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z"/><circle cx="13.5" cy="6.5" r="1" fill="currentColor"/><circle cx="17.5" cy="10.5" r="1" fill="currentColor"/><circle cx="8.5" cy="7.5" r="1" fill="currentColor"/><circle cx="6.5" cy="12.5" r="1" fill="currentColor"/>',
+                busca: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+                jornal: '<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8z"/>',
+                ampulheta: '<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22"/><path d="M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"/>',
+                loja: '<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v1.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8"/><path d="M10 21v-5h4v5"/>',
+                lixo: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/>',
+                documento: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/>',
+                baixar: '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
+                lapis: '<path d="M21.17 6.81a2.82 2.82 0 0 0-3.98-3.98L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/>',
+                prancheta: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h6"/>',
+                grafico: '<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+                pessoas: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+                caixa: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>',
+                relogio: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+                ajustes: '<path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M2 14h4"/><path d="M10 8h4"/><path d="M18 16h4"/>',
+                proibido: '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+                brilho: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v4"/><path d="M17 5h4"/>',
+                link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+                dinheiro: '<path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+                repetir: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+                atualizar: '<path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/>',
+                estrela: '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',
+                ajuda: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+                chave: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>',
+                carrinho: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h2l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 7H5.1"/>',
+                info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+                fabrica: '<path d="M2 20V9l6 4V9l6 4V4h8v16z"/><path d="M6 17h1"/><path d="M11 17h1"/><path d="M17 17h1"/>',
+                predio: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/>'
+            };
+            const m = { '💾': 'salvar', '✔': 'certo', '☑': 'certoCirculo', '✅': 'certoCirculo', '🖨': 'impressora', '⚠': 'alerta', '🎨': 'paleta', '🔍': 'busca', '🔎': 'busca',
+                '📰': 'jornal', '⏳': 'ampulheta', '⌛': 'ampulheta', '🏪': 'loja', '🗑': 'lixo', '📝': 'documento', '📄': 'documento', '🧾': 'documento', '📥': 'baixar', '⬇': 'baixar',
+                '✏': 'lapis', '✍': 'lapis', '📋': 'prancheta', '📊': 'grafico', '👥': 'pessoas', '📦': 'caixa', '⏰': 'relogio', '🎛': 'ajustes', '⛔': 'proibido', '🎉': 'brilho',
+                '🔗': 'link', '💲': 'dinheiro', '🔁': 'repetir', '🔄': 'atualizar', '⭐': 'estrela', '❓': 'ajuda', '🔑': 'chave', '🛒': 'carrinho', '🧺': 'carrinho', 'ℹ': 'info',
+                '🏭': 'fabrica', '🏢': 'predio' };
+            const r = {};
+            Object.keys(m).forEach(e => { r[e] = '<svg class="ic ic-' + m[e] + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p[m[e]] + '</svg>'; });
+            return r;
+        })();
+        const temEmoji = t => /\p{Extended_Pictographic}|ℹ/u.test(t);
+        const tirarEmojis = t => String(t).replace(/(\p{Extended_Pictographic}|ℹ)️?\s?/gu, '');
+        function trocarEmojisEm(raiz) {
+            if (!raiz) return;
+            if (raiz.nodeType === 3) { trocarEmojiTexto(raiz); return; }
+            if (raiz.nodeType !== 1) return;
+            [raiz].concat([...raiz.querySelectorAll('[title],[placeholder],[aria-label]')]).forEach(el => {
+                ['title', 'placeholder', 'aria-label'].forEach(a => { const v = el.getAttribute && el.getAttribute(a); if (v && temEmoji(v)) el.setAttribute(a, tirarEmojis(v)); });
+            });
+            const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, { acceptNode: n => temEmoji(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+            const nos = []; while (w.nextNode()) nos.push(w.currentNode);
+            nos.forEach(trocarEmojiTexto);
+        }
+        function trocarEmojiTexto(no) {
+            const pai = no.parentNode;
+            if (!pai || !temEmoji(no.nodeValue)) return;
+            if (pai.closest && pai.closest('.placa, script, style')) return; // a placa fica como está
+            if (/^(OPTION|TEXTAREA|TITLE)$/.test(pai.nodeName)) { no.nodeValue = tirarEmojis(no.nodeValue); return; }
+            const tmp = document.createElement('span');
+            tmp.innerHTML = no.nodeValue.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])
+                .replace(/(\p{Extended_Pictographic}|ℹ)️?/gu, (t, e) => ICONES[e] || '');
+            const frag = document.createDocumentFragment();
+            while (tmp.firstChild) frag.appendChild(tmp.firstChild);
+            pai.replaceChild(frag, no);
+        }
+        // caixas do navegador (confirmar/avisar) não mostram desenho: só tiramos o emoji
+        ['confirm', 'alert', 'prompt'].forEach(f => { const orig = window[f].bind(window); window[f] = (msg, ...r) => orig(tirarEmojis(msg == null ? '' : msg), ...r); });
+        document.addEventListener('DOMContentLoaded', () => {
+            document.title = tirarEmojis(document.title);
+            trocarEmojisEm(document.body);
+            new MutationObserver(lista => lista.forEach(m => {
+                if (m.type === 'characterData') trocarEmojiTexto(m.target);
+                else if (m.type === 'attributes') trocarEmojisEm(m.target.nodeType === 1 ? m.target : null);
+                else m.addedNodes.forEach(trocarEmojisEm);
+            })).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['title', 'placeholder', 'aria-label'] });
+        });
+
         const SESSAO_INICIAL = (function () {
             try { return JSON.parse(document.getElementById('sessao-inicial').textContent); } catch (e) { return null; }
         })();
@@ -1175,15 +1310,18 @@
         // tamanho do preço de venda por placa (100 = automático), guardado neste aparelho
         // tamanho e posição do preço: o do modelo (🎨 Modelos) + o da placa (🖨️ Gerar placas), gravados na planilha
         // te/tx/ty/tl = tamanho, posição e linhas do nome (tl 0 = quebra automática)
-        const AJUSTE_NEUTRO = { escala: 100, dx: 0, dy: 0, ux: 0, uy: 0, te: 100, tx: 0, ty: 0, tl: 0, tm: 0 }; // tm = peso/litragem: 0 última linha se couber, 1 sempre embaixo, 2 junto
+        // fe/fx/fy/fl = tamanho, posição e linhas da faixa amarela (fl 0 = como foi digitado, 1 = numa linha, 2 = quebra em 2)
+        const AJUSTE_NEUTRO = { escala: 100, dx: 0, dy: 0, ux: 0, uy: 0, te: 100, tx: 0, ty: 0, tl: 0, tm: 0, fe: 100, fx: 0, fy: 0, fl: 0 }; // tm = peso/litragem: 0 última linha se couber, 1 sempre embaixo, 2 junto
         function ajusteFinal(o, modelo) {
             const a = Object.assign({}, AJUSTE_NEUTRO, o && o.ajuste), m = Object.assign({}, AJUSTE_NEUTRO, modelo && modelo.ajustePreco);
             return { escala: m.escala * a.escala / 100, dx: m.dx + a.dx, dy: m.dy + a.dy, ux: m.ux + a.ux, uy: m.uy + a.uy,
-                te: m.te * a.te / 100, tx: m.tx + a.tx, ty: m.ty + a.ty, tl: a.tl || m.tl, tm: a.tm || m.tm };
+                te: m.te * a.te / 100, tx: m.tx + a.tx, ty: m.ty + a.ty, tl: a.tl || m.tl, tm: a.tm || m.tm,
+                fe: m.fe * a.fe / 100, fx: m.fx + a.fx, fy: m.fy + a.fy, fl: a.fl || m.fl };
         }
         function cssAjuste(aj) {
             return '--escala-preco:' + (aj.escala / 100) + ';--dx-preco:' + aj.dx + 'cqw;--dy-preco:' + aj.dy + 'cqw;--dx-un:' + aj.ux + 'cqw;--dy-un:' + aj.uy + 'cqw' +
-                ';--escala-tit:' + (aj.te / 100) + ';--dx-tit:' + aj.tx + 'cqw;--dy-tit:' + aj.ty + 'cqw';
+                ';--escala-tit:' + (aj.te / 100) + ';--dx-tit:' + aj.tx + 'cqw;--dy-tit:' + aj.ty + 'cqw' +
+                ';--escala-faixa:' + (aj.fe / 100) + ';--dx-faixa:' + aj.fx + 'cqw;--dy-faixa:' + aj.fy + 'cqw';
         }
         // peso/litragem do nome: "CAFÉ PILÃO 500g TRADICIONAL" -> { base: "CAFÉ PILÃO TRADICIONAL", medida: "500g" }
         // (também "186g ou 200g", "2x500ml", "1,5L", "12un"; pega a última que aparecer no nome)
@@ -1923,7 +2061,9 @@
             // LIMITE em faixa amarela (modelo com estilo do limite = FAIXA): entre o nome e o preço; o nome fica um pouco mais baixo
             // a mesma faixa mostra a OBSERVAÇÃO da oferta (qualquer modelo) e, um embaixo do outro, o limite (modelo com limite em faixa)
             const faixaLimite = modelo && modelo.estiloLimite === 'FAIXA' && (o.limite || modelo.aviso) ? (o.limite ? '*Limitado a ' + o.limite + ({ KG: 'kg', L: (o.limite > 1 ? ' litros' : ' litro') }[o.limiteUnidade] || 'un') + ' por cupom.' : modelo.aviso) : '';
-            const linhasFaixa = String(o.obs || '').split('\n').map(s => s.trim()).filter(Boolean).slice(0, 3).concat(faixaLimite ? [faixaLimite] : []);
+            let linhasObs = String(o.obs || '').split('\n').map(s => s.trim()).filter(Boolean).slice(0, 3);
+            if (aj.fl && linhasObs.length) linhasObs = quebrarEmLinhas(linhasObs.join(' '), aj.fl); // 1 = tudo numa linha · 2 = quebra em 2 linhas parecidas
+            const linhasFaixa = linhasObs.concat(faixaLimite ? [faixaLimite] : []);
             // peso/litragem na última linha: automático = só se couber (senão fica junto, como foi digitado)
             const med = aj.tm !== 2 ? separarMedida(desc) : null;
             let nomeHtml, classeTitulo = 'pl-titulo';
@@ -2149,7 +2289,7 @@
                 (usuario.loja ? '' : '<span class="linha">Linha ' + o.linha + '</span>') + '</div>' +
                 '<div class="card-thumb" onclick="ampliar(this)">' + htmlPlaca(o, modelo) + '</div>' +
                 // ajustes logo abaixo da placa: dá para ver a placa enquanto mexe
-                (pode('ofertas') ? '<details class="ajustes-card"' + (ajustesAbertos[o.chave] ? ' open' : '') + ' ontoggle="lembrarAjustes(this)"><summary>🎛 Ajustar nome e preço na placa' +
+                (pode('ofertas') ? '<details class="ajustes-card"' + (ajustesAbertos[o.chave] ? ' open' : '') + ' ontoggle="lembrarAjustes(this)"><summary>🎛 Ajustar nome, preço e faixa na placa' +
                     '<span class="mexido' + (ajusteMexido(o.ajuste) ? '' : ' hidden') + '">ajustado</span></summary>' + htmlControleAjuste(o.ajuste || AJUSTE_NEUTRO, 'ajustarPreco(this, ') + '</details>' : '') +
                 // DE / POR / CLUBE direto na placa: só quem cuida dos usuários (permissão de acessos)
                 (pode('acessos') ? '<details class="ajustes-card precos-card"' + (ajustesAbertos['$' + o.chave] ? ' open' : '') + ' data-guardar="$" ontoggle="lembrarAjustes(this)"><summary>💲 Mudar preço DE / POR</summary>' +
@@ -2231,7 +2371,7 @@
         // − / + do tamanho do preço de venda (60% a 140%; 0 = volta ao automático)
         // controle − + ↑ ↓ ← → ↺ do preço (cartão da oferta e janela do modelo)
         // nome: − + ↑ ↓ ← → e linhas (Auto, 1 a 4) · preço: − + ↑ ↓ ← → · preço por kg/L/un: ↑ ↓ ← →
-        function ajusteMexido(a) { a = Object.assign({}, AJUSTE_NEUTRO, a); return !!(a.escala !== 100 || a.dx || a.dy || a.ux || a.uy || a.te !== 100 || a.tx || a.ty || a.tl || a.tm); }
+        function ajusteMexido(a) { a = Object.assign({}, AJUSTE_NEUTRO, a); return !!(a.escala !== 100 || a.dx || a.dy || a.ux || a.uy || a.te !== 100 || a.tx || a.ty || a.tl || a.tm || a.fe !== 100 || a.fx || a.fy || a.fl); }
         function htmlControleAjuste(a, chamada) {
             const b = (acao, rot, tit, ativo) => '<button type="button" class="btn btn-secundario btn-pequeno' + (ativo ? ' ativo' : '') + '" title="' + tit + '" onclick="' + chamada + '\'' + acao + '\')">' + rot + '</button>';
             a = Object.assign({}, AJUSTE_NEUTRO, a);
@@ -2244,14 +2384,24 @@
                 '<div class="linha-ajuste"><span class="rot" title="Peso / litragem do nome (500g, 1L, 12un...)">Peso/L</span><span class="linhas-nome">' +
                     b('m0', 'Auto', 'Na última linha quando couber; senão fica junto', a.tm === 0) + b('m1', 'Embaixo', 'Sempre na última linha', a.tm === 1) + b('m2', 'Junto', 'Junto do nome, como foi digitado', a.tm === 2) + '</span></div>' +
                 '<div class="linha-ajuste"><span class="rot">Preço</span>' + tamanho('', a.escala, 'o preço') + setas('', 'o preço') + '</div>' +
-                '<div class="linha-ajuste"><span class="rot" title="Preço por kg/L/un">R$/kg</span>' + setas('u', 'o preço por kg/L/un') +
-                    (ajusteMexido(a) ? b('zero', '↺ Zerar', 'Voltar nome e preço ao automático') : '') + '</div></div>';
+                '<div class="linha-ajuste"><span class="rot" title="Preço por kg/L/un">R$/kg</span>' + setas('u', 'o preço por kg/L/un') + '</div>' +
+                '<div class="linha-ajuste"><span class="rot" title="Faixa amarela (observação / limite)">Faixa</span>' + tamanho('f', a.fe, 'a faixa') + setas('f', 'a faixa') + '</div>' +
+                '<div class="linha-ajuste"><span class="rot" title="Em quantas linhas a observação da faixa é quebrada">Linhas faixa</span><span class="linhas-nome">' +
+                    b('k0', 'Como digitou', 'Como foi digitado (Enter = nova linha)', a.fl === 0) + b('k1', '1', 'Observação toda numa linha', a.fl === 1) + b('k2', '2', 'Observação quebrada em 2 linhas', a.fl === 2) + '</span>' +
+                    (ajusteMexido(a) ? b('zero', '↺ Zerar', 'Voltar nome, preço e faixa ao automático') : '') + '</div></div>';
         }
         function novoAjuste(a, acao) {
             a = Object.assign({}, AJUSTE_NEUTRO, a);
-            const m = /^l([0-4])$/.exec(acao), pm = /^m([0-2])$/.exec(acao);
+            const m = /^l([0-4])$/.exec(acao), pm = /^m([0-2])$/.exec(acao), fk = /^k([0-2])$/.exec(acao);
             if (m) a.tl = Number(m[1]);
             else if (pm) a.tm = Number(pm[1]);
+            else if (fk) a.fl = Number(fk[1]);
+            else if (acao === 'fmenor') a.fe = Math.max(60, a.fe - 5);
+            else if (acao === 'fmaior') a.fe = Math.min(120, a.fe + 5);
+            else if (acao === 'fcima') a.fy = Math.max(-30, a.fy - 1);
+            else if (acao === 'fbaixo') a.fy = Math.min(30, a.fy + 1);
+            else if (acao === 'fesq') a.fx = Math.max(-30, a.fx - 1);
+            else if (acao === 'fdir') a.fx = Math.min(30, a.fx + 1);
             else if (acao === 'tmenor') a.te = Math.max(50, a.te - 5);
             else if (acao === 'tmaior') a.te = Math.min(150, a.te + 5);
             else if (acao === 'tcima') a.ty = Math.max(-30, a.ty - 1);
@@ -4156,8 +4306,8 @@
                     '<div id="av-lista"></div>' +
                     '<p class="dica">A placa avulsa não vira oferta para as outras lojas: ela só é impressa e fica anotada no histórico (aba AVULSAS da planilha).</p>' +
                 '</div>' +
-                '<div class="avulsa-previa"><label class="rotulo">Prévia</label><div id="av-previa"><div class="vazio">Digite o nome e o preço para ver a placa.</div></div>' +
-                    '<div class="ajustes-avulsa"><label class="rotulo">🎛 Ajustar nome e preço nesta placa</label><div id="av-ajustes"></div></div><div id="av-msg" class="mensagem"></div></div>' +
+                '<div class="avulsa-previa"><label class="rotulo">Prévia</label><div class="previa-lado"><div id="av-previa"><div class="vazio">Digite o nome e o preço para ver a placa.</div></div>' +
+                    '<div class="ajustes-avulsa"><label class="rotulo">🎛 Ajustar nome, preço e faixa nesta placa</label><div id="av-ajustes"></div></div></div><div id="av-msg" class="mensagem"></div></div>' +
             '</div>' +
             '<section class="avulsa-hist"><h3>🧾 Histórico de placas avulsas' + (usuario.loja ? ' · ' + esc(capitalizar(usuario.loja)) : '') + '</h3><div id="av-historico"><div class="carregando">Carregando…</div></div></section>';
             ['av-nome', 'av-de', 'av-por', 'av-clube', 'av-inicio', 'av-fim', 'av-limite', 'av-obs', 'av-limite-un'].forEach(id => document.getElementById(id).addEventListener(id === 'av-limite-un' ? 'change' : 'input', agendarPreviaAvulsa));

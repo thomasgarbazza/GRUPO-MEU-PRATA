@@ -26,7 +26,7 @@ var CONFIG = {
   NIVEL_EDITAR: 6,
 
   // Aparece no rodapé do menu do portal: confira depois de publicar uma nova versão
-  VERSAO: 'Versão 26/11 (preços na placa · filtros) · gerador de placas'
+  VERSAO: 'Versão 02/12 (ajuste da faixa · avulsa lado a lado) · gerador de placas'
 };
 
 // Colunas da aba OFERTAS (0 = coluna A). As colunas K em diante são preenchidas pelo script.
