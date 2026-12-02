@@ -264,6 +264,21 @@
 
         /* ---------- Cartões das ofertas ---------- */
         .grade { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
+        /* computador largo: cartão deitado — placa maior à esquerda, nome/ajustes/avisos à direita (cabem mais informações sem rolar) */
+        @media (min-width: 1200px) {
+            .grade:has(.card-lado) { display: grid; grid-template-columns: repeat(auto-fill, minmax(430px, 1fr)); align-items: start; gap: 14px; }
+            .card-oferta:has(.card-lado) { display: grid; grid-template-columns: minmax(190px, 45%) minmax(245px, 1fr); grid-template-rows: auto 1fr; }
+            .card-oferta:has(.card-lado) .card-topo { grid-column: 1 / -1; }
+            .card-oferta:has(.card-lado) .card-thumb { align-self: stretch; display: flex; align-items: flex-start; justify-content: center; border-bottom-left-radius: var(--raio); }
+            .card-oferta:has(.card-lado) .card-thumb > .placa { width: 100%; }
+            .card-lado { min-width: 0; display: flex; flex-direction: column; border-left: 1px solid var(--borda); }
+            .card-lado .ajuste-preco { padding: 2px 6px 8px; }
+            .card-lado .ajuste-preco .linha-ajuste { flex-wrap: nowrap; gap: 2px; }
+            .card-lado .ajuste-preco .rot { min-width: 40px; margin-right: 0; font-size: 11px; }
+            .card-lado .ajuste-preco .btn { min-width: 22px; padding: 1px 4px; }
+            .card-lado .ajuste-preco .escala-valor { min-width: 32px; }
+            .card-lado .ajuste-preco .setas { margin-left: 2px; gap: 2px; }
+        }
         .card-oferta {
             flex: 0 1 270px; display: flex; flex-direction: column; background: #fff;            border: 1px solid var(--borda); border-top: 4px solid var(--steel-light); border-radius: var(--raio); box-shadow: var(--sombra);
             transition: box-shadow .2s, border-color .2s, opacity .2s;
@@ -2287,7 +2302,7 @@
                 '<div class="card-topo"><label><input type="checkbox"' + (marcada ? ' checked' : '') + ' onchange="marcar(this)"> Imprimir</label>' +
                 (o.comecaAmanha ? '<span class="chip amanha">Começa amanhã</span>' : '<span class="chip ' + sit + '">' + NOME_SITUACAO[o.situacao] + '</span>') +
                 (usuario.loja ? '' : '<span class="linha">Linha ' + o.linha + '</span>') + '</div>' +
-                '<div class="card-thumb" onclick="ampliar(this)">' + htmlPlaca(o, modelo) + '</div>' +
+                '<div class="card-thumb" onclick="ampliar(this)">' + htmlPlaca(o, modelo) + '</div><div class="card-lado">' +
                 // ajustes logo abaixo da placa: dá para ver a placa enquanto mexe
                 (pode('ofertas') ? '<details class="ajustes-card"' + (ajustesAbertos[o.chave] ? ' open' : '') + ' ontoggle="lembrarAjustes(this)"><summary>🎛 Ajustar nome, preço e faixa na placa' +
                     '<span class="mexido' + (ajusteMexido(o.ajuste) ? '' : ' hidden') + '">ajustado</span></summary>' + htmlControleAjuste(o.ajuste || AJUSTE_NEUTRO, 'ajustarPreco(this, ') + '</details>' : '') +
@@ -2318,7 +2333,7 @@
                     '<div class="card-info">' + info.join('<span>·</span>') + '</div>' + controle +
                     (falta ? '<div class="alerta aviso">⚠ Falta cadastrar o modelo <b>' + esc(falta) + '</b> em 🎨 Modelos: a placa sai com um topo simples.</div>' : '') +
                     (o.alertas.length ? '<div class="alertas">' + o.alertas.map(a => '<div class="alerta ' + a.tipo + '">' + (a.tipo === 'erro' ? '⛔ ' : '⚠ ') + esc(a.texto) + '</div>').join('') + '</div>' : '') +
-                '</div></article>';
+                '</div></div></article>';
         }
 
         // MESMO PRODUTO EM MAIS DE UMA PLACA com validade que se cruza: destaque para conferir (preço diferente, oferta repetida…)
