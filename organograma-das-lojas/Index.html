@@ -312,6 +312,33 @@
         /* ===== IMPRESSÃO (mesmo padrão do site de pedidos) ===== */
         #print-area { display: none; }
         #print-area.medindo { display: block; position: absolute; left: -99999px; top: 0; width: 1015px; }
+        /* janela "o que imprimir" */
+        .impr-opcoes { display: grid; gap: 10px; }
+        .impr-op { display: grid; grid-template-columns: 52px 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 12px; text-align: left; padding: 14px 16px; border: 1.5px solid var(--borda); border-radius: 10px; background: #fff; cursor: pointer; font: inherit; }
+        .impr-op:hover:not(:disabled) { border-color: var(--navy); box-shadow: var(--sombra); }
+        .impr-op:disabled { opacity: .5; cursor: default; }
+        .impr-op .ic { grid-row: 1 / 3; font-size: 26px; text-align: center; white-space: nowrap; letter-spacing: -6px; }
+        .impr-op b { color: var(--navy); font-size: 15.5px; }
+        .impr-op small { color: var(--steel); font-size: 12.5px; }
+        /* folha da lista de experiência */
+        .pr-lista.nova-folha { break-before: page; page-break-before: always; }
+        .pr-exp { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+        .pr-exp th { background: #0b2a66; color: #fff; text-align: left; padding: 6px 7px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .03em; vertical-align: bottom; }
+        .pr-exp th small { display: block; font-size: 9px; font-weight: 400; text-transform: none; opacity: .85; }
+        .pr-exp td { padding: 6px 7px; border-bottom: 1px solid #d5dbe3; vertical-align: middle; }
+        .pr-exp tr { break-inside: avoid; page-break-inside: avoid; }
+        .pr-exp tbody tr:nth-child(even) td { background: #f5f7fa; }
+        .pr-exp td.num { color: #6b7686; width: 26px; text-align: center; }
+        .pr-exp td.dt { white-space: nowrap; }
+        .pr-exp td.dt small { display: block; font-size: 10px; color: #5b6b82; }
+        .pr-exp td.dt.atual { font-weight: 800; color: #0b2a66; background: #fff6dd !important; }
+        .pr-exp td.dt.ok { color: #8b96a5; }
+        .pr-exp td.fase { white-space: nowrap; font-weight: 700; }
+        .pr-exp tr.f1 td.fase { color: #B45309; }
+        .pr-exp tr.f2 td.fase { color: #1d4ed8; }
+        .pr-exp td.visto { width: 190px; border-left: 1px solid #d5dbe3; }
+        .pr-exp-vazio { font-size: 14px; color: #5b6b82; padding: 20px 0; }
+        .pr-exp-nota { margin-top: 10px; font-size: 10px; color: #5b6b82; }
         .pr { font-family: 'Segoe UI', Calibri, Arial, sans-serif; color: #1f2937; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; --conector: #0b2a66; }
         .pr-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 16px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 2px solid #0b2a66; }
         .pr-titulo { font-size: 21px; font-weight: 800; color: #0b2a66; letter-spacing: -.2px; white-space: nowrap; }
@@ -1287,7 +1314,7 @@
 
         </div>
         <div class="menu-rodape">
-            <div class="versao">Versão 26/11 · seta no tempo do pisca</div>
+            <div class="versao">Versão 02/12 · imprimir lista de experiência</div>
         </div>
     </aside>
     <div class="menu-fundo" onclick="fecharMenu()"></div>
@@ -1380,6 +1407,22 @@
         </div>
     </div>
 
+    <!-- IMPRIMIR: escolher o que sai na folha -->
+    <div class="modal" id="modal-impr">
+        <div class="modal-box" style="max-width:560px">
+            <div class="modal-head">
+                <h2 id="impr-titulo">Imprimir</h2>
+                <button class="btn-sec" onclick="fecharModal('modal-impr')">Fechar</button>
+            </div>
+            <div class="modal-body">
+                <div class="impr-opcoes">
+                    <button class="impr-op" onclick="imprimirComo('org')"><span class="ic">🗂</span><b>Organograma</b><small>O quadro da unidade, como hoje (A4 deitado)</small></button>
+                    <button class="impr-op" id="impr-op-lista" onclick="imprimirComo('lista')"><span class="ic">📋</span><b>Lista de experiência</b><small id="impr-lista-sub">Funcionários em experiência, com o fim do 1º e do 2º período</small></button>
+                    <button class="impr-op" id="impr-op-dois" onclick="imprimirComo('dois')"><span class="ic">🗂📋</span><b>Os dois</b><small>Organograma e, na folha seguinte, a lista de experiência</small></button>
+                </div>
+            </div>
+        </div>
+    </div>
     <div id="print-area"></div>
 
     <!-- EDITOR DO QUADRO (RH / ESCRITÓRIO) -->
@@ -2677,15 +2720,76 @@
         ch.style.minHeight = Math.ceil(alvo.b + 22 + caixa.offsetHeight + 6) + "px";
     }
 
+    // Botão IMPRIMIR: pergunta o que imprimir (organograma, lista de experiência ou os dois)
     function imprimir() {
         if (!ESTADO) return;
-        montarImpressao();
-        var img = el("print-area").querySelector("img");
-        var ir = function () { setTimeout(function () { window.print(); }, 100); };
-        if (img.complete) ir(); else { img.onload = ir; img.onerror = ir; }
+        fecharMenu();
+        var n = pessoasEmExperiencia(ESTADO.loja).length;
+        el("impr-titulo").textContent = "Imprimir — " + nomeLoja(ESTADO.loja);
+        el("impr-lista-sub").textContent = n
+            ? n + (n === 1 ? " funcionário" : " funcionários") + " em experiência, com o fim do 1º e do 2º período"
+            : "Ninguém em período de experiência nesta unidade agora";
+        el("impr-op-lista").disabled = !n; el("impr-op-dois").disabled = !n;
+        abrirModal("modal-impr");
     }
-    // Ctrl+P também sai no formato de impressão
-    window.addEventListener("beforeprint", montarImpressao);
+    var IMPRESSAO_PRONTA = false;   // true = a folha já foi montada pelo botão (o Ctrl+P monta só o organograma)
+    function imprimirComo(modo) {
+        if (!ESTADO) return;
+        fecharModal("modal-impr");
+        if (modo === "lista") el("print-area").innerHTML = "";
+        else montarImpressao();
+        if (modo !== "org") el("print-area").insertAdjacentHTML("beforeend", montarListaExperiencia(ESTADO.loja, modo === "dois"));
+        el("print-area").querySelectorAll(".pr-logo img").forEach(function (i) { if (!i.getAttribute("src")) i.src = el("logo").src; });
+        IMPRESSAO_PRONTA = true;
+        var imgs = [].slice.call(el("print-area").querySelectorAll("img")), faltam = imgs.filter(function (i) { return !i.complete; }).length;
+        var ir = function () { setTimeout(function () { window.print(); }, 100); };
+        if (!faltam) ir();
+        else imgs.forEach(function (i) { if (!i.complete) i.onload = i.onerror = function () { if (--faltam === 0) ir(); }; });
+    }
+    // Ctrl+P também sai no formato de impressão (só o organograma)
+    window.addEventListener("beforeprint", function () { if (!IMPRESSAO_PRONTA) montarImpressao(); });
+    window.addEventListener("afterprint", function () { IMPRESSAO_PRONTA = false; });
+
+    // ---------- Lista de funcionários em período de experiência (impressão) ----------
+    function pessoasEmExperiencia(loja) {
+        return BASE.filter(function (p) { return p.loja === loja && experiencia(p); })
+            .map(function (p) { return { p: p, e: experiencia(p) }; })
+            .sort(function (a, b) { return (a.e.hoje <= a.e.p45 ? a.e.p45 : a.e.p90) - (b.e.hoje <= b.e.p45 ? b.e.p45 : b.e.p90) || a.p.nome.localeCompare(b.p.nome, "pt-BR"); });
+    }
+    function montarListaExperiencia(loja, novaFolha) {
+        var lista = pessoasEmExperiencia(loja);
+        var agora = new Date().toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+        var n = numLoja(loja), nLoja = isNaN(n) ? "" : ("0" + n).slice(-2);
+        var falta = function (d, hoje) {
+            var x = Math.round((d - hoje) / 86400000);
+            return x < 0 ? "passou" : x === 0 ? "<b>hoje</b>" : x === 1 ? "<b>amanhã</b>" : "faltam " + x + " dias";
+        };
+        var linhas = lista.map(function (x, i) {
+            var e = x.e, fase1 = e.hoje <= e.p45;
+            return '<tr class="' + (fase1 ? "f1" : "f2") + '">' +
+                '<td class="num">' + (i + 1) + '</td>' +
+                '<td><b>' + esc(x.p.nome) + '</b></td><td>' + esc(x.p.cargo) + '</td><td>' + esc(x.p.setor || "—") + '</td>' +
+                '<td class="dt">' + fmtData(x.p.adm) + '</td>' +
+                '<td class="dt' + (fase1 ? " atual" : " ok") + '">' + fmtData(e.p45) + '<small>' + (fase1 ? falta(e.p45, e.hoje) : "concluído") + '</small></td>' +
+                '<td class="dt' + (fase1 ? "" : " atual") + '">' + fmtData(e.p90) + '<small>' + falta(e.p90, e.hoje) + '</small></td>' +
+                '<td class="fase">' + (fase1 ? "1º período" : "2º período") + '</td>' +
+                '<td class="visto"></td></tr>';
+        }).join("");
+        return '<div class="pr pr-lista' + (novaFolha ? " nova-folha" : "") + '">' +
+            '<div class="pr-top">' +
+                '<div>' +
+                    '<div class="pr-titulo">FUNCIONÁRIOS EM PERÍODO DE EXPERIÊNCIA</div>' +
+                    '<div class="pr-linha">' + (nLoja ? 'LOJA: <b>' + esc(nLoja) + " - " : 'UNIDADE: <b>') + esc(nomeLoja(loja)) + '</b> | Gerado em: ' + esc(agora) + ' | <b>' + lista.length + '</b> em experiência</div>' +
+                '</div>' +
+                '<div class="pr-ass">' + (nLoja ? "ASS. GERENTE DA LOJA" : "ASS. RESPONSÁVEL") + '</div>' +
+                '<div class="pr-logo"><img alt="Meu Prata"><div class="setor">RECURSOS HUMANOS</div></div>' +
+            '</div>' +
+            (lista.length
+                ? '<table class="pr-exp"><thead><tr><th>#</th><th>Funcionário</th><th>Cargo</th><th>Setor</th><th>Admissão</th><th>Fim do 1º período<small>45º dia</small></th><th>Efetivação<small>fim do 2º período · 90º dia</small></th><th>Está no</th><th>Visto / observação</th></tr></thead><tbody>' + linhas + '</tbody></table>'
+                : '<p class="pr-exp-vazio">Ninguém em período de experiência nesta unidade.</p>') +
+            '<div class="pr-exp-nota">Os prazos contam o dia da admissão: o 1º período termina no 45º dia e a efetivação é no 90º dia. Efetivação antecipada pelo site tira a pessoa desta lista. Em destaque, o próximo prazo de cada um.</div>' +
+        '</div>';
+    }
 
     // ---------- Observações do gerente ----------
     function msgGer(t, tipo) { var m = el("ger-msg"); m.textContent = t; m.className = "mensagem " + (tipo || ""); }
