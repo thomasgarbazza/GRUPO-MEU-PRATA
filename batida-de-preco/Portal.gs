@@ -2025,17 +2025,22 @@ function registrosSemana(token) {
 // Alterações de preço da semana atual ou de uma semana já fechada (aba HISTORICO ALTERACOES), por cluster, comprador
 // e seção, as CORREÇÕES (produto que teve o preço decidido mais de uma vez na semana) e o histórico das semanas.
 
-/** Seção de cada código de item (aba COMPRADORES, coluna G) — só LEITURA; guardado 30 min. */
-function secoesPorCodigo_(ss) {
-  var c = lerCacheGrande_('secoes_cod'); if (c) return c;
+/** Divisão e seção de cada código de item (aba COMPRADORES, colunas F e G) — só LEITURA; guardado 30 min. */
+function divisaoSecaoPorCodigo_(ss) {
+  var c = lerCacheGrande_('divsec_cod'); if (c) return c;
   var mapa = {}, aba = ss.getSheetByName('COMPRADORES');
   if (aba && aba.getLastRow() > 1) {
     aba.getRange(2, 1, aba.getLastRow() - 1, 7).getValues().forEach(function (r) {
-      var k = normId_(r[0]); if (k && r[6] && !mapa[k]) mapa[k] = String(r[6]).trim();
+      var k = normId_(r[0]); if (k && !mapa[k] && (r[5] || r[6])) mapa[k] = [String(r[5] || '').trim(), String(r[6] || '').trim()];
     });
   }
-  gravarCacheGrande_('secoes_cod', mapa, 1800);
+  gravarCacheGrande_('divsec_cod', mapa, 1800);
   return mapa;
+}
+/** Nome para mostrar de quem decidiu: o comprador da coluna C da aba ACESSO (ex.: L.HUDSON -> LUCAS H.); senão o login. */
+function nomeQuemDecidiu_(usuario) {
+  try { var c = compradorNaAcesso_(usuario); if (c) return c; } catch (e) {}
+  return String(usuario || '');
 }
 
 /** Correções: decisões de pessoas (não do SISTEMA) do mesmo produto mais de uma vez, com preço diferente. */
@@ -2050,14 +2055,15 @@ function correcoesDe_(linhas) { // linhas: [data, usuário, cluster, chave, prod
   Object.keys(grupos).forEach(function (k) {
     var g = grupos[k];
     if (g.length < 2) return;
-    var passo = function (r) { return { t: r[5], preco: r[5] === 'AJ' ? numero_(r[6]) : numero_(r[7]), u: r[1], d: r[0] }; };
+    var passo = function (r) { return { t: r[5], preco: r[5] === 'AJ' ? numero_(r[6]) : numero_(r[7]), u: r[1], nome: nomeQuemDecidiu_(r[1]), d: r[0] }; };
     var passos = g.map(passo), valores = {};
     passos.forEach(function (p) { valores[p.t + '|' + p.preco] = 1; });
     if (Object.keys(valores).length < 2) return; // repetiu a mesma decisão: não é correção
     var usuarios = {};
     g.forEach(function (r) { usuarios[r[1]] = 1; });
     lista.push({ cluster: String(g[0][2]).trim(), chave: g[0][3], produto: g[g.length - 1][4], vezes: g.length,
-      primeiro: passos[0], ultimo: passos[passos.length - 1], atual: numero_(g[g.length - 1][8]), usuarios: Object.keys(usuarios) });
+      primeiro: passos[0], ultimo: passos[passos.length - 1], atual: numero_(g[g.length - 1][8]), usuarios: Object.keys(usuarios),
+      nomes: Object.keys(usuarios).map(nomeQuemDecidiu_).filter(function (n, i, a) { return a.indexOf(n) === i; }) });
   });
   lista.sort(function (a, b) { return b.vezes - a.vezes || dataBR_(b.ultimo.d) - dataBR_(a.ultimo.d); });
   return lista;
@@ -2082,18 +2088,19 @@ function getPricing(token, semana, forcar) {
     abasCluster_(ss).forEach(function (aba) {
       var r = alteracoesDoCluster_(ss, aba, c482, false);
       r.familias.forEach(function (f) {
-        familias.push({ cluster: r.nome, codFam: f.codFam, cod: f.cod, desc: f.desc, depto: f.depto, secao: f.secao, comprador: f.comprador,
+        familias.push({ cluster: r.nome, codFam: f.codFam, cod: f.cod, desc: f.desc, depto: f.depto, divisao: f.divisao, secao: f.secao, comprador: f.comprador,
           atual: f.atual, novo: f.novo, origem: f.origem, situacao: f.situacao, promo: !!f.promo, etiq: f.produtos.length, qtd: f.qtd || 0 });
       });
     });
     linhasDec = lerRegistro_(abaDecisoes_(ss, false), 12).linhas;
   } else {
-    var secoes = secoesPorCodigo_(ss), h = ss.getSheetByName('HISTORICO ALTERACOES');
+    var divsec = divisaoSecaoPorCodigo_(ss), h = ss.getSheetByName('HISTORICO ALTERACOES');
     if (h && h.getLastRow() > 1) {
       h.getRange(2, 1, h.getLastRow() - 1, 14).getDisplayValues().forEach(function (r) {
         if (r[0] !== semana) return;
+        var ds = divsec[normId_(r[4])] || divsec[normId_(r[3])] || ['', ''];
         familias.push({ cluster: String(r[2]).trim(), codFam: r[3], cod: r[4], desc: r[5], depto: r[6],
-          secao: secoes[normId_(r[4])] || secoes[normId_(r[3])] || '', comprador: r[7], atual: numero_(r[8]), novo: numero_(r[9]),
+          divisao: ds[0], secao: ds[1], comprador: r[7], atual: numero_(r[8]), novo: numero_(r[9]),
           origem: r[10], situacao: r[11], promo: !!String(r[12]).trim(), etiq: numero_(r[13]) || 1, qtd: 0 });
       });
     }
@@ -2165,7 +2172,7 @@ function alteracoesDoCluster_(ss, aba, c482, forcar) {
     if (!membros) { membros = [[normId_(o.cod), codFam, o.desc]]; tot.semCadeia++; }
     var origem = st === 'AJ' ? 'COMPRADOR (AJ)' : 'SISTEMA (simulado)';
     familias.push({
-      codFam: codFam, chave: o.chave, cod: o.cod, desc: o.desc, depto: o.depto, secao: o.secao, grupo: o.grupo, subgrupo: o.subgrupo,
+      codFam: codFam, chave: o.chave, cod: o.cod, desc: o.desc, depto: o.depto, divisao: o.divisao, secao: o.secao, grupo: o.grupo, subgrupo: o.subgrupo,
       comprador: o.comprador, atual: o.atual, novo: novo, origem: origem,
       situacao: st === 'AJ' ? 'Ajuste do comprador' : st === 'AN' ? 'Acatado pelo comprador' : 'Pendente (sugestão do sistema)',
       promo: emPromo_(o) ? (o.promo + ' ' + o.periodo).trim() : '', produtos: membros,
