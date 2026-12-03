@@ -464,6 +464,15 @@
         .pr-lado { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; align-items: start; }
         .pr-lado-lista, .pr-lado-cor { min-width: 0; }
         .pr-tab td.pr-preco { white-space: nowrap; }
+        .pr-tab td.pr-outros { min-width: 130px; max-width: 200px; }
+        #pr-lista .pr-tab th:first-child, #pr-lista .pr-tab td:first-child { width: 1%; min-width: 0; white-space: nowrap; }
+        #pr-lista .pr-tab td.pr-preco .num-sub { display: block; font-weight: 400; color: var(--texto-2, #6b7280); }
+        .pr-oc { display: inline-block; font-size: 11.5px; padding: 1px 6px; margin: 1px 3px 1px 0; border-radius: 6px; background: var(--fundo); border: 1px solid var(--borda); white-space: nowrap; }
+        .pr-oc b { color: var(--navy); } .pr-oc i { font-style: normal; font-weight: 700; margin-left: 2px; }
+        .pr-oc.pr-oc-dif { background: var(--alerta-bg); border-color: var(--alerta); } .pr-oc.pr-oc-dif b { color: var(--alerta); }
+        .pr-tab .pr-ajuste { display: flex; gap: 4px; align-items: center; margin-top: 4px; cursor: default; }
+        .pr-ajuste input { width: 76px; min-height: 28px; padding: 2px 6px; font-size: 12.5px; }
+        .pr-ajuste .btn { min-height: 28px; padding: 2px 9px; }
         .pr-lado .pr-tab .pr-prod { min-width: 170px; }
         .pr-lado-cor .pr-passo { white-space: nowrap; }
         .pr-lado-cor .tabela { max-height: 620px; overflow: auto; }
@@ -1099,7 +1108,7 @@
                 <span class="slogan">É diferente, é todo seu!</span>
             </div>
             <nav class="nav" id="nav"></nav>
-            <div class="versao-app">Versão 03/12f · gestão de acesso</div>
+            <div class="versao-app">Versão 03/12g · pricing: outros clusters e mudar preço</div>
         </aside>
         <div class="menu-fundo" onclick="fecharMenu()"></div>
 
@@ -3221,7 +3230,8 @@ ${lista ? '' : thOrdem('unit', `${unid || 'R$/un'}<small>vs grupo</small>`)}
             const meu = ++pricingPedido, sem = pricingSemana;
             if (!pricingDados || pricingDados.semana !== sem) $('painel').innerHTML = '<div class="carregando">Juntando as alterações de preço' + (sem === 'atual' ? ' de todos os clusters' : ' da semana escolhida') + '…</div>';
             const btn = $('btn-atualizar'); btn.classList.add('girando'); btn.disabled = true;
-            servidorComPrazo(180000, 'getPricing', sessao.token, sem, !!manual).then(r => {
+            const forcar = !!manual || pricingGravou; pricingGravou = false;
+            servidorComPrazo(180000, 'getPricing', sessao.token, sem, forcar).then(r => {
                 if (meu !== pricingPedido) return;
                 btn.classList.remove('girando'); btn.disabled = false;
                 pricingDados = r;
@@ -3327,15 +3337,57 @@ ${lista ? '' : thOrdem('unit', `${unid || 'R$/un'}<small>vs grupo</small>`)}
             $('pr-contagem').textContent = vis.length === total ? total.toLocaleString('pt-BR') + ' famílias' : vis.length.toLocaleString('pt-BR') + ' de ' + total.toLocaleString('pt-BR');
             if (!vis.length) { area.innerHTML = '<div class="vazio">Nenhuma alteração com esses filtros.</div>'; return; }
             const LIM = 300, mostra = pricingTudo ? vis : vis.slice(0, LIM);
+            const podeAjustar = pricingDados.semana === 'atual' && sessao && sessao.podeEditar && !sessao.externo;
             pricingMostradas = mostra;
-            area.innerHTML = `<div class="tabela pr-rolagem"><table class="mini-tabela pr-tab"><thead><tr><th>Cluster</th><th>Produto</th><th>Comprador</th><th>Divisão</th><th>Atual → Novo</th><th>Variação</th><th>Origem</th><th>Etiq.</th></tr></thead><tbody>${
+            area.innerHTML = `<div class="tabela pr-rolagem"><table class="mini-tabela pr-tab"><thead><tr><th>Cluster</th><th>Produto</th><th>Comprador</th><th>Divisão</th><th${podeAjustar ? ' title="Na caixa: digite o preço e ✔ para gravar na aba do cluster"' : ''}>Atual → Novo</th><th>Variação</th><th title="Preço que fica em cada um dos outros clusters (laranja = diferente deste)">Outros clusters</th><th>Etiq.</th></tr></thead><tbody>${
                 mostra.map((x, i) => { const v = varPct(x);
                     return `<tr class="pr-abre" onclick="abrirProdutoPricing(${i})" title="Abrir no ${esc(nomeCurtoCluster(x.cluster))}"><td>${esc(nomeCurtoCluster(x.cluster))}</td><td class="pr-prod">${esc(x.desc)} <span class="ra-abrir">abrir ›</span>${x.promo ? ' <span class="tag promo">🔥 promo</span>' : ''}<span class="num-sub">Cód ${esc(x.cod)}${x.codFam && String(x.codFam) !== String(x.cod) ? ' · família ' + esc(x.codFam) : ''}</span></td>
-                        <td>${esc(x.comprador || '—')}</td><td>${esc(x.divisao || '—')}${x.secao ? `<span class="num-sub">${esc(x.secao)}</span>` : ''}</td><td class="pr-preco">${brl(x.atual)} → <b>${brl(x.novo)}</b></td>
-                        <td class="pr-preco ${v > 0 ? 'txt-sobe' : 'txt-desce'}"><b>${v > 0 ? '+' : '−'}${pct(Math.abs(v))}</b></td>
-                        <td><span class="num-sub" style="display:inline">${/COMPRADOR/.test(x.origem) ? '✏️ comprador' : '⚙ sistema'}</span></td><td>${x.etiq || 1}</td></tr>`; }).join('')
+                        <td>${esc(x.comprador || '—')}</td><td>${esc(x.divisao || '—')}${x.secao ? `<span class="num-sub">${esc(x.secao)}</span>` : ''}</td><td class="pr-preco">${brl(x.atual)} → <b>${brl(x.novo)}</b>${podeAjustar && x.aba && x.chave ? `<div class="pr-ajuste" onclick="event.stopPropagation()"><input type="text" inputmode="decimal" id="pr-aj-${i}" placeholder="mudar" autocomplete="off" onkeydown="if(event.key==='Enter')salvarPrecoPricing(${i})"><button class="btn btn-primario btn-pequeno" onclick="salvarPrecoPricing(${i})" title="Gravar este preço na aba do ${esc(nomeCurtoCluster(x.cluster))}">✔</button></div>` : ''}</td>
+                        <td class="pr-preco ${v > 0 ? 'txt-sobe' : 'txt-desce'}"><b>${v > 0 ? '+' : '−'}${pct(Math.abs(v))}</b><span class="num-sub">${/COMPRADOR/.test(x.origem) ? '✏️ comprador' : '⚙ sistema'}</span></td>
+                        <td class="pr-outros">${htmlOutrosClusters(x)}</td>
+                        <td>${x.etiq || 1}</td>
+                        </tr>`; }).join('')
                 }</tbody></table></div>${vis.length > mostra.length ? `<div style="text-align:center;margin-top:8px"><button class="btn btn-secundario btn-pequeno" onclick="pricingTudo=true;desenharListaPricing()">Mostrar todas as ${vis.length.toLocaleString('pt-BR')}</button></div>` : ''}`;
         }
+        // preço da mesma família nos OUTROS clusters (laranja = diferente do preço novo deste cluster)
+        var pricingGravou = false;
+        function htmlOutrosClusters(x) {
+            const lista = ((pricingDados.outros || {})[x.kf] || []).filter(e => String(e[0]).trim() !== String(x.cluster).trim());
+            if (!lista.length) return '<span class="num-sub" style="display:inline">' + (pricingDados.semana === 'atual' ? 'só neste' : '—') + '</span>';
+            const valor = v => (v === null || v === undefined) ? '—' : Number(v).toFixed(2).replace('.', ',');
+            return lista.map(e => { const dif = e[2] !== null && x.novo !== null && Math.abs(e[2] - x.novo) >= 0.005, mudou = e[1] !== null && e[2] !== null && Math.abs(e[2] - e[1]) >= 0.005;
+                return `<span class="pr-oc ${dif ? 'pr-oc-dif' : ''}" title="${esc(nomeCurtoCluster(e[0]))}: atual ${brl(e[1])}${mudou ? ' → fica ' + brl(e[2]) : ' (sem mudança)'}">C${numeroCluster(e[0])} <b>${valor(e[2])}</b>${mudou ? (e[2] > e[1] ? '<i class="txt-sobe">↑</i>' : '<i class="txt-desce">↓</i>') : ''}</span>`; }).join('');
+        }
+        function precoDigitado(v) {
+            let s = String(v || '').replace(/[R\$\s]/g, '');
+            if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.');
+            const n = Number(s); return isFinite(n) ? Math.round(n * 100) / 100 : NaN;
+        }
+        // grava o preço (AJ) na aba do cluster, pelo mesmo caminho do site (mesmas regras: travado, promoção, análise finalizada)
+        function salvarPrecoPricing(i, just, conf) {
+            const x = pricingMostradas[i], inp = $('pr-aj-' + i); if (!x || !inp) return;
+            const preco = precoDigitado(inp.value);
+            if (!(preco > 0)) { aviso('Digite o preço novo (ex.: 12,90).', true); inp.focus(); return; }
+            const pedeObs = (msg, depois) => { const j = prompt(msg + '\n\nEscreva a observação:', just || ''); if (j === null) return;
+                if (j.trim().length < 5) { aviso('Observação muito curta (pelo menos 5 letras).', true); return; } depois(j.trim()); };
+            inp.disabled = true;
+            const id = 'pr' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+            servidor('salvarDecisao', sessao.token, x.aba, x.chave, 0, 'AJ', preco, just || '', !!conf, id, pricingDados.semanaAtual || '').then(r => {
+                inp.disabled = false;
+                if (r && r.sucesso) {
+                    const v = (r.aj !== null && r.aj !== undefined && r.aj !== '') ? Number(r.aj) : preco;
+                    x.novo = v; x.origem = 'COMPRADOR (AJ)'; x.situacao = 'Ajuste do comprador';
+                    ((pricingDados.outros || {})[x.kf] || []).forEach(e => { if (String(e[0]).trim() === String(x.cluster).trim()) e[2] = v; });
+                    pricingGravou = true;
+                    aviso('✔ ' + brl(v) + ' gravado no ' + nomeCurtoCluster(x.cluster) + ' (' + x.desc + ').');
+                    desenharListaPricing(); return;
+                }
+                if (r && r.precisaConfirmar) { pedeObs((r.mensagem || 'Produto em promoção.') + ' Gravar mesmo assim?', j => salvarPrecoPricing(i, j, true)); return; }
+                if (r && r.precisaObservacao) { pedeObs(r.mensagem || 'A observação é obrigatória.', j => salvarPrecoPricing(i, j, conf)); return; }
+                aviso((r && r.mensagem) || 'Não foi gravado.', true);
+            }).catch(e => { inp.disabled = false; tratarErro(e); });
+        }
+
         // clicar num produto da lista: vai para o cluster dele já buscando o produto (pela chave; nas semanas fechadas, pelo código da família)
         var pricingMostradas = [];
         function abrirProdutoPricing(i) {
@@ -3352,7 +3404,8 @@ ${lista ? '' : thOrdem('unit', `${unid || 'R$/un'}<small>vs grupo</small>`)}
             const vis = familiasPricing(), wb = X.utils.book_new();
             X.utils.book_append_sheet(wb, X.utils.json_to_sheet(vis.map(x => ({ 'Cluster': nomeCurtoCluster(x.cluster), 'Cód família': x.codFam, 'Cód item': x.cod, 'Produto': x.desc,
                 'Comprador': x.comprador, 'Divisão': x.divisao, 'Seção': x.secao, 'Preço atual': x.atual, 'Preço novo': x.novo, 'Variação %': x.atual ? Math.round((x.novo / x.atual - 1) * 10000) / 100 : '',
-                'Origem': x.origem, 'Situação': x.situacao, 'Em promoção': x.promo ? 'SIM' : '', 'Etiquetas': x.etiq }))), 'Alterações');
+                'Origem': x.origem, 'Situação': x.situacao, 'Em promoção': x.promo ? 'SIM' : '', 'Etiquetas': x.etiq,
+                'Nos outros clusters': ((pricingDados.outros || {})[x.kf] || []).filter(e => String(e[0]).trim() !== String(x.cluster).trim()).map(e => nomeCurtoCluster(e[0]) + ': ' + brl(e[2])).join(' | ') }))), 'Alterações');
             X.utils.book_append_sheet(wb, X.utils.json_to_sheet((pricingDados.correcoes || []).map(c => ({ 'Cluster': nomeCurtoCluster(c.cluster), 'Chave': c.chave, 'Produto': c.produto,
                 'Vezes': c.vezes, '1ª decisão': (c.primeiro.t === 'AJ' ? c.primeiro.preco : 'AN') , '1ª quando': c.primeiro.d, 'Última decisão': (c.ultimo.t === 'AJ' ? c.ultimo.preco : 'AN'),
                 'Última quando': c.ultimo.d, 'Quem': (c.nomes || c.usuarios).join(', ') }))), 'Correções');

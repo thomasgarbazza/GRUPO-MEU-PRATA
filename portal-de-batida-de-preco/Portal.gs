@@ -2216,11 +2216,12 @@ function getPricing(token, semana, forcar) {
     return { id: r[0], data: r[1], familias: numero_(r[3]) || 0, etiquetas: numero_(r[4]) || 0, decisoes: numero_(r[5]) || 0, ajustes: numero_(r[7]) || 0 };
   });
   if (!atual && !semanas.some(function (s) { return s.id === semana; })) throw new Error('Semana não encontrada: ' + semana);
-  var familias = [], linhasDec;
+  var familias = [], linhasDec, precosClusters = [];
   if (atual) {
     var c482 = carregar482_(ss, false);
     abasCluster_(ss).forEach(function (aba) {
       var r = alteracoesDoCluster_(ss, aba, c482, false);
+      precosClusters.push({ nome: r.nome, mapa: precosPorFamilia_(ss, aba) });
       r.familias.forEach(function (f) {
         familias.push({ cluster: r.nome, aba: r.aba, chave: f.chave, codFam: f.codFam, cod: f.cod, desc: f.desc, depto: f.depto, divisao: f.divisao, secao: f.secao, comprador: f.comprador,
           atual: f.atual, novo: f.novo, origem: f.origem, situacao: f.situacao, promo: !!f.promo, etiq: f.produtos.length, qtd: f.qtd || 0 });
@@ -2245,10 +2246,46 @@ function getPricing(token, semana, forcar) {
     }
   }
   var resultado = { sucesso: true, semana: atual ? 'atual' : semana, semanaAtual: semanaAtual_(), semanas: semanas,
-    familias: familias, correcoes: correcoesDe_(linhasDec),
+    familias: familias, outros: precosNosClusters_(familias, precosClusters, atual), correcoes: correcoesDe_(linhasDec),
     geradoEm: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm') };
   gravarCacheGrande_(chave, resultado, atual ? 300 : 3600); // semana fechada não muda mais
   return resultado;
+}
+
+/**
+ * Preço de cada família num cluster: { codFam: [atual, preço que fica] } — "preço que fica" = AJ do comprador,
+ * senão o simulado (AN), senão o atual. Usa a cópia guardada da aba (a mesma das telas dos clusters).
+ */
+function precosPorFamilia_(ss, aba) {
+  var mapa = {};
+  dadosAba_(ss, aba, false).linhas.map(objetoLinha_).forEach(function (o) {
+    var cf = normId_(String(o.chave).split('_')[1] || o.cod);
+    if (!cf || mapa[cf]) return;
+    var st = statusLinha_(o), novo = st === 'AJ' ? o.aj : o.an;
+    mapa[cf] = [o.atual, (novo === null || novo === undefined || novo === '') ? o.atual : novo];
+  });
+  return mapa;
+}
+
+/**
+ * PRICING: para cada família alterada, o preço dela em TODOS os clusters: { codFam: [[cluster, atual, fica], ...] }.
+ * Semana atual: lido das abas dos clusters (inclusive onde não mudou). Semana fechada: só os clusters em que ela
+ * foi alterada naquela semana (o histórico só guarda as alterações).
+ */
+function precosNosClusters_(familias, precosClusters, atual) {
+  var out = {};
+  if (atual) {
+    familias.forEach(function (f) {
+      var cf = normId_(f.codFam); f.kf = cf; if (!cf || out[cf]) return;
+      out[cf] = precosClusters.map(function (p) { var v = p.mapa[cf]; return v ? [p.nome, v[0], v[1]] : null; }).filter(Boolean);
+    });
+  } else {
+    familias.forEach(function (f) {
+      var cf = normId_(f.codFam); f.kf = cf; if (!cf) return;
+      (out[cf] = out[cf] || []).push([f.cluster, f.atual, f.novo]);
+    });
+  }
+  return out;
 }
 
 /** Venda média em unidades, como aparece na planilha: "4.658" = quatro mil (não 4,658) · "97,5" · 120. */
