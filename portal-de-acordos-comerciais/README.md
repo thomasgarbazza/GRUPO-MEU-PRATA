@@ -1,4 +1,4 @@
-# Acordos Comerciais
+# Portal de Acordos Comerciais
 
 Web app em **Google Apps Script** do Grupo Meu Prata para acompanhar os acordos comerciais com fornecedores, no padrão visual dos portais do grupo (azul-marinho, Inter + Lora).
 
