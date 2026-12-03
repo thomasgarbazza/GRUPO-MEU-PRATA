@@ -1,4 +1,4 @@
-# Portal de Vendas (site de pedidos das lojas)
+# Portal de Pedido de Oferta e FLV (site de pedidos das lojas)
 
 Web app em Google Apps Script ligado à planilha "01. NOVA PEDIDO DE OFERTA / FLV".
 As lojas digitam os pedidos, os compradores cadastram produtos e acompanham, e o parceiro de verduras de chão vê o pedido por um link próprio.
