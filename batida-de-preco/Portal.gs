@@ -341,6 +341,8 @@ function papelCache_(usuario) {
 }
 
 function ehAdm_(papel) { return /\bADM/.test(String(papel || '')); }
+/** Time de PRICING: ADM ou AUXILIAR na coluna B da aba ACESSO (altera mesmo depois que o comprador finalizou, com observação). */
+function ehPricing_(papel) { return ehAdm_(papel) || /\bAUXILIAR/.test(String(papel || '')); }
 
 // ---------------- TRAVA DA PLANILHA: só ADM edita direto no Google Sheets ----------------
 // Cada aba fica protegida; editores = e-mails com ADM na coluna B da aba ACESSO (+ o dono, que o Google não deixa tirar).
@@ -1186,6 +1188,24 @@ function salvarDecisao(token, nomeAba, chave, linhaInformada, tipo, preco, justi
       return { sucesso: false, definitivo: true, precisaConfirmar: true, mensagem: 'Produto em promoção no período ' + textoDe_(info[COL_AL - 1]) + '.' };
     }
 
+    // ANÁLISE JÁ FINALIZADA pelo comprador do produto: só o time de PRICING (ADM ou AUXILIAR na aba ACESSO) altera,
+    // e com OBSERVAÇÃO obrigatória. O comprador precisa reabrir a análise para mudar.
+    var compProduto = col.comprador >= 0 ? normTitulo_(info[col.comprador]) : '';
+    var finProduto = null;
+    if (compProduto) {
+      var finsCl = lerFinalizacoes_(ss)[nomeAba] || {};
+      Object.keys(finsCl).forEach(function (k) { if (normTitulo_(k) === compProduto) finProduto = finsCl[k]; });
+    }
+    var posFinal = !!(finProduto && finProduto.status === 'FINALIZADO');
+    if (posFinal) {
+      if (!ehPricing_(papelCache_(usuario)))
+        return { sucesso: false, definitivo: true, finalizado: true,
+          mensagem: 'A análise de ' + compProduto + ' neste cluster já foi finalizada (' + finProduto.d + '). Para mudar, reabra a análise (botão Reabrir).' };
+      if (String(justificativa || '').trim().length < 5)
+        return { sucesso: false, definitivo: true, precisaObservacao: true,
+          mensagem: 'A análise de ' + compProduto + ' já foi finalizada: escreva a observação da alteração.' };
+    }
+
     aba.getRange(linha, COL_AJ).setValue(valor); // SÓ a coluna AJ
     REGISTRO_MEMO_ = null; try { CacheService.getScriptCache().remove('painel'); } catch (e) {}
     var agora = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm:ss');
@@ -1193,7 +1213,8 @@ function salvarDecisao(token, nomeAba, chave, linhaInformada, tipo, preco, justi
       agora, textoSeguro_(usuario), nomeAba, textoSeguro_(chave),
       textoSeguro_(col.desc >= 0 ? textoDe_(info[col.desc]) : ''), tipo, valor,
       textoSeguro_(textoDe_(info[COL_AN - 1])), col.atual >= 0 ? info[col.atual] : '',
-      promo ? textoSeguro_(promo + ' ' + textoDe_(info[COL_AL - 1])) : '', textoSeguro_(justificativa || ''),
+      promo ? textoSeguro_(promo + ' ' + textoDe_(info[COL_AL - 1])) : '',
+      textoSeguro_((posFinal ? 'APÓS FINALIZAR (pricing): ' : '') + (justificativa || '')),
       textoSeguro_(idEnvio || '')
     ]);
     SpreadsheetApp.flush(); // garante que ficou gravado antes de responder "salvo"

@@ -425,6 +425,10 @@
         .ra-bloco { background: #FBFCFD; border: 1px solid var(--borda); border-radius: 10px; padding: 10px 12px; min-width: 0; overflow-x: auto; }
         .ra-tab { width: 100%; }
         /* PRICING */
+        /* caixinhas da Pricing fixas logo abaixo da barra de cima ao rolar */
+        .pr-cards-fixas { position: sticky; top: var(--topbar-h); z-index: 15; background: #fff; margin: 4px -16px; padding: 8px 16px; border-bottom: 1px solid var(--borda); box-shadow: 0 8px 16px -14px rgba(11,37,69,.35); }
+        @media (min-width: 1101px) { .pr-cards-fixas { grid-template-columns: repeat(6, minmax(0, 1fr)); } .pr-cards-fixas .ra-card { padding: 8px 12px; } }
+        @media (max-width: 900px) { .pr-cards-fixas { position: static; } }
         .pr-semana { min-height: 40px; padding: 6px 12px; font-size: 13px; max-width: 320px; }
         .pr-clicavel { cursor: pointer; } .pr-clicavel:hover { box-shadow: var(--sombra-hover); }
         .pr-card-sel { outline: 2px solid var(--navy); outline-offset: -2px; }
@@ -508,6 +512,8 @@
         .tag-acatar { background: #E8F5EC; color: var(--sucesso); border-color: #A9D8B8 !important; text-transform: none; letter-spacing: 0; cursor: pointer; font-weight: 700; }
         .tag-acatar:hover { background: var(--sucesso); color: #fff; }
         .dec-topo .tag-acatar { font-size: 10.5px; padding: 0 8px; }
+        .tag-fin { background: #EEF2F8; color: var(--navy); border-color: #C9D3E3 !important; text-transform: none; letter-spacing: 0; font-weight: 700; }
+        .dec-topo .tag-fin { font-size: 10.5px; padding: 0 7px; }
         .nav a .conta.conta-alerta { background: var(--ouro); color: #fff; }
         .mc-produto { background: var(--fundo); border-radius: 8px; padding: 9px 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
         .mini-abas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
@@ -1075,7 +1081,7 @@
                 <span class="slogan">É diferente, é todo seu!</span>
             </div>
             <nav class="nav" id="nav"></nav>
-            <div class="versao-app">Versão 03/12c · Pricing e chamados</div>
+            <div class="versao-app">Versão 03/12d · pricing pós-finalização</div>
         </aside>
         <div class="menu-fundo" onclick="fecharMenu()"></div>
 
@@ -1165,12 +1171,12 @@
     <div class="modal-bg" id="modal-promo">
         <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mp-titulo">
             <h2 id="mp-titulo">🔥 Produto em promoção</h2>
-            <p>Por segurança, produtos com promoção no período <b>não devem ter o preço alterado</b>.</p>
+            <p id="mp-texto">Por segurança, produtos com promoção no período <b>não devem ter o preço alterado</b>.</p>
             <div class="resumo" id="mp-resumo"></div>
-            <div class="campo"><label for="mp-just">Justificativa (obrigatória para alterar)</label><textarea id="mp-just" rows="2" placeholder="Por que alterar mesmo em promoção?"></textarea></div>
+            <div class="campo"><label for="mp-just" id="mp-just-rot">Justificativa (obrigatória para alterar)</label><textarea id="mp-just" rows="2" placeholder="Por que alterar mesmo em promoção?"></textarea></div>
             <div class="modal-rodape">
                 <button class="btn btn-secundario" onclick="fecharPromo()">Não alterar</button>
-                <button class="btn btn-perigo" onclick="confirmarPromo()">Alterar mesmo assim</button>
+                <button class="btn btn-perigo" onclick="confirmarPromo()">Gravar alteração</button>
             </div>
         </div>
     </div>
@@ -1651,7 +1657,7 @@
                 itemMenu('📊', '', 'Resumo dos clusters', "abrirVista('resumo')", estado.vista === 'resumo') +
                 itemMenu('✅', '', 'Acompanhamento', "abrirVista('acomp')", estado.vista === 'acomp') +
                 itemMenu('🔒', '', 'Preços travados', "abrirVista('travas')", estado.vista === 'travas') +
-                itemMenu('📈', '', 'Pricing', "abrirVista('pricing')", estado.vista === 'pricing') +
+                itemMenu('📈', '', 'Análise Batida Pricing', "abrirVista('pricing')", estado.vista === 'pricing') +
                 itemMenu('📰', '', 'Folhetos do concorrente', 'abrirFolhetos()', false);
             if (sessao && sessao.adm) h += itemMenu('🏷', '', 'Alterações e etiquetas', "abrirVista('alteracoes')", estado.vista === 'alteracoes');
             if (sessao && sessao.adm) h += itemMenu('🔄', '', 'Atualizar planilha', 'abrirAtualizacao()', false);
@@ -1682,6 +1688,7 @@
         }
 
         function montarCabecalho() {
+            if (estado.vista !== 'cluster') return; // outra tela aberta (Pricing, chamados…): o cluster atualizou por trás, o título fica
             const d = estado.dados;
             $('titulo').textContent = d.nome;
             $('subtitulo').textContent = d.subtitulo ? 'Lojas ' + d.subtitulo.replace(/^Lj\s*/i, '') : '';
@@ -1894,7 +1901,7 @@
             const html = estado.grupos.slice(ini, fim).map(htmlGrupo).join('');
             $('lista').insertAdjacentHTML('beforeend', html);
             estado.mostrando = fim;
-            $('mais').classList.toggle('hidden', fim >= estado.grupos.length);
+            $('mais').classList.toggle('hidden', estado.vista !== 'cluster' || fim >= estado.grupos.length);
         }
 
         // ---------------- ORDENAR PELO CABEÇALHO ----------------
@@ -2071,13 +2078,15 @@ ${lista ? '' : thOrdem('unit', `${unid || 'R$/un'}<small>vs grupo</small>`)}
                     <div class="dec-area"><input type="text" class="caixa-preco travada" value="${esc(brl(l.atual).replace('R$ ', ''))}" disabled title="🔒 ${esc(l.trava.motivo)}" aria-label="Preço travado"></div>${quem}</div>`;
             }
             // ✔ Acatar: grava AN na hora (fica no preço simulado). Sem clicar, caixa vazia também vira AN ao finalizar.
-            const acatar = (st === 'pendente' || st === 'AJ') && !naFila
+            const finL = finalizacaoDoProduto(l), finBloq = finL && !ehPricing();
+            const selFin = finL ? `<span class="tag tag-fin" title="${finBloq ? 'Análise finalizada em ' + esc(finL.d) + ': para mudar, clique em Reabrir' : 'Análise de ' + esc(l.comprador) + ' finalizada em ' + esc(finL.d) + ': alterar pede observação'}">🏁 finalizada</span>` : '';
+            const acatar = (st === 'pendente' || st === 'AJ') && !naFila && !finBloq
                 ? `<button class="tag tag-acatar" type="button" onclick="acatar(${id})" title="${st === 'AJ' ? 'Desfazer o ajuste e ficar no preço simulado (AN)' : 'Concordo com a sugestão: fica no preço simulado (AN)'}">✔ Acatar${st === 'AJ' ? ' sugestão' : ''}</button>` : '';
-            return `<div class="dec-wrap"><div class="dec-topo"><span class="status ${cls}">${rotulo}</span>${salvando}${acatar}
+            return `<div class="dec-wrap"><div class="dec-topo"><span class="status ${cls}">${rotulo}</span>${salvando}${selFin}${acatar}
                     <button class="tag tag-trava" type="button" onclick="novaTrava(${id})" title="Travar: este produto não pode ter o preço alterado">🔒 Travar</button>${htmlChamadoDoProduto(l)}</div>
                 <div class="dec-area">
                     <input type="text" class="caixa-preco" inputmode="decimal" id="aj-${id}" value="${valor}" placeholder="0,00" oninput="previa(${id})" onchange="salvarAuto(${id})" onkeydown="enterNoPreco(event, ${id})"
-                        aria-label="Preço de ajuste (AJ)" title="Digite o preço: salva sozinho ao sair da caixa (ou Enter). Vazio = fica no simulado (AN) ao finalizar.">
+                        aria-label="Preço de ajuste (AJ)" ${finBloq ? 'disabled title="Análise finalizada: para mudar, clique em Reabrir"' : 'title="Digite o preço: salva sozinho ao sair da caixa (ou Enter). Vazio = fica no simulado (AN) ao finalizar."'}>
                 </div>
                 <div class="previa" id="pv-${id}">${st === 'AJ' ? htmlPrevia(l, l.aj) : ''}</div>${quem}</div>`;
         }
@@ -2137,12 +2146,26 @@ ${lista ? '' : thOrdem('unit', `${unid || 'R$/un'}<small>vs grupo</small>`)}
         }
 
         // ---------------- DECIDIR (grava só a coluna AJ) ----------------
-        function decidir(idx, tipo) {
+        // TIME DE PRICING: ADM ou AUXILIAR na aba ACESSO (altera depois que o comprador finalizou, com observação)
+        function ehPricing() { return !!(sessao && (sessao.adm || /AUXILIAR/.test(semAcento(sessao.papel)))); }
+        // finalização do comprador DESTE produto neste cluster (ou null)
+        function finalizacaoDoProduto(l) {
+            const f = (estado.dados && estado.dados.finalizacoes) || {}, c = semAcento(l.comprador);
+            const k = Object.keys(f).find(x => semAcento(x) === c);
+            return k && f[k].status === 'FINALIZADO' ? f[k] : null;
+        }
+        function decidir(idx, tipo, precoForcado) {
             const l = estado.linhas[idx]; if (!l) return;
             if (l.trava) { aviso('🔒 Produto travado: o preço não pode ser alterado.', true); return; }
+            const fin = finalizacaoDoProduto(l);
+            if (fin && !ehPricing()) {
+                aviso('🏁 A análise de ' + l.comprador + ' neste cluster já foi finalizada (' + fin.d + '). Para mudar, clique em Reabrir.', true);
+                redesenharLinha(l, false, true); // a caixa volta ao valor salvo
+                return;
+            }
             let preco = null;
             if (tipo === 'AJ') {
-                preco = lerPreco($('aj-' + idx).value);
+                preco = precoForcado || lerPreco($('aj-' + idx).value);
                 if (!preco || preco <= 0) { aviso('Digite o preço de ajuste.', true); $('aj-' + idx).focus(); return; }
                 if (l.custo && preco < l.custo) {
                     if (l.recusado === preco) return; // já disse "não" para este valor: não pergunta de novo ao sair da caixa
@@ -2150,9 +2173,16 @@ ${lista ? '' : thOrdem('unit', `${unid || 'R$/un'}<small>vs grupo</small>`)}
                 }
                 l.recusado = null;
             }
-            if (l.promoAtiva) {
+            const exigeObs = !!(fin || l.exigeObs); // análise finalizada: o pricing altera com observação
+            if (l.promoAtiva || exigeObs) {
                 pendentePromo = { l, tipo, preco };
-                $('mp-resumo').innerHTML = `<b>${esc(l.desc)}</b><br>Promoção: ${esc(l.promo)} ${esc(l.periodo)}${l.plataforma ? ' · Plataforma: <b>' + esc(l.plataforma) + '</b>' : ''}<br>Decisão: ${tipo === 'AJ' ? 'ajuste para ' + brl(preco) : 'acatar o preço simulado (AN)'}`;
+                $('mp-titulo').textContent = exigeObs ? '🏁 Análise já finalizada' : '🔥 Produto em promoção';
+                $('mp-texto').innerHTML = exigeObs
+                    ? 'O comprador <b>' + esc(l.comprador) + '</b> já finalizou a análise deste cluster' + (fin ? ' (' + esc(fin.d) + ')' : '') + '. Para alterar depois disso, escreva a <b>observação</b>: ela fica registrada com o seu nome.' + (l.promoAtiva ? '<br>🔥 O produto também está em <b>promoção</b>.' : '')
+                    : 'Por segurança, produtos com promoção no período <b>não devem ter o preço alterado</b>.';
+                $('mp-just-rot').textContent = exigeObs ? 'Observação (obrigatória)' : 'Justificativa (obrigatória para alterar)';
+                $('mp-just').placeholder = exigeObs ? 'Por que alterar depois da finalização?' : 'Por que alterar mesmo em promoção?';
+                $('mp-resumo').innerHTML = `<b>${esc(l.desc)}</b>${l.promoAtiva ? `<br>Promoção: ${esc(l.promo)} ${esc(l.periodo)}${l.plataforma ? ' · Plataforma: <b>' + esc(l.plataforma) + '</b>' : ''}` : ''}<br>Decisão: ${tipo === 'AJ' ? 'ajuste para ' + brl(preco) : 'acatar o preço simulado (AN)'}`;
                 $('mp-just').value = '';
                 $('modal-promo').classList.add('aberto');
                 setTimeout(() => $('mp-just').focus(), 50);
@@ -2171,7 +2201,7 @@ ${lista ? '' : thOrdem('unit', `${unid || 'R$/un'}<small>vs grupo</small>`)}
         function fecharPromo() { $('modal-promo').classList.remove('aberto'); pendentePromo = null; }
         function confirmarPromo() {
             const j = $('mp-just').value.trim();
-            if (j.length < 5) { aviso('Escreva a justificativa para alterar um produto em promoção.', true); $('mp-just').focus(); return; }
+            if (j.length < 5) { aviso('Escreva a observação (pelo menos 5 letras).', true); $('mp-just').focus(); return; }
             const p = pendentePromo; fecharPromo();
             if (p) enviar(p.l, p.tipo, p.preco, j, true);
         }
@@ -2243,7 +2273,7 @@ ${lista ? '' : thOrdem('unit', `${unid || 'R$/un'}<small>vs grupo</small>`)}
                     const l = linhaDe(item);
                     if (l) { Object.assign(l, item.antes); l.status = statusDe(l); if (r.precisaConfirmar) l.promoAtiva = true; redesenharLinha(l); }
                     montarKpis(filtrosAtuais());
-                    if (r.precisaConfirmar && l) decidir(l.idx, item.tipo); else aviso((r.mensagem || 'Não foi gravado.') + ' (' + (l ? l.desc : item.chave) + ')', true);
+                    if (r.precisaObservacao && l) { l.exigeObs = true; decidir(l.idx, item.tipo, item.preco); } else if (r.precisaConfirmar && l) decidir(l.idx, item.tipo, item.preco); else aviso((r.mensagem || 'Não foi gravado.') + ' (' + (l ? l.desc : item.chave) + ')', true);
                     processarFila(); return;
                 }
                 tentarDeNovo();
@@ -2457,9 +2487,9 @@ ${lista ? '' : thOrdem('unit', `${unid || 'R$/un'}<small>vs grupo</small>`)}
                 return;
             }
             if (v === 'pricing') {
-                $('titulo').textContent = '📈 Pricing';
+                $('titulo').textContent = '📈 Análise Batida Pricing';
                 $('subtitulo').textContent = 'Alterações de preço da semana e das semanas anteriores: por cluster, comprador e divisão, e as correções';
-                $('breadcrumb').innerHTML = '<span>Batida de Preço</span><span class="sep">›</span><span class="atual">Pricing</span>';
+                $('breadcrumb').innerHTML = '<span>Batida de Preço</span><span class="sep">›</span><span class="atual">Análise Batida Pricing</span>';
                 desenharPricing();
                 carregarPricing(false);
                 return;
@@ -3119,11 +3149,11 @@ ${lista ? '' : thOrdem('unit', `${unid || 'R$/un'}<small>vs grupo</small>`)}
             const card = (cls, num, rot, sub, acao, ativo) => `<div class="ra-card ${cls} ${acao ? 'pr-clicavel' : ''} ${ativo ? 'pr-card-sel' : ''}" ${acao ? `onclick="${acao}"` : ''}><b>${num}</b><span>${rot}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
             const opcoes = [`<option value="atual" ${r.semana === 'atual' ? 'selected' : ''}>Semana atual (em andamento)</option>`]
                 .concat((r.semanas || []).map(s => `<option value="${esc(s.id)}" ${r.semana === s.id ? 'selected' : ''}>${esc(rotuloSemana(s))} · ${n(s.familias)} famílias</option>`)).join('');
-            let h = `<section class="painel-card total"><div class="pc-topo"><div><div class="pc-nome">📈 Pricing · ${r.semana === 'atual' ? 'semana atual' : esc(rotuloSemana({ id: r.semana }))}</div>
+            let h = `<section class="painel-card total"><div class="pc-topo"><div><div class="pc-nome">${r.semana === 'atual' ? 'Semana atual' : esc(rotuloSemana({ id: r.semana }))}</div>
                     <div class="pc-sub">${r.semana === 'atual' ? 'Preço novo = ajuste do comprador (AJ) ou o simulado da planilha · muda enquanto os compradores decidem' : 'Como ficou registrado no fechamento da semana'}</div></div>
                     <div class="fo-acoes"><select class="pr-semana" onchange="trocarSemanaPricing(this.value)" title="Escolha a semana">${opcoes}</select>
                     <button class="btn btn-secundario" onclick="exportarPricing()">⬇ Excel</button></div></div>
-                <div class="ra-cards">` +
+                <div class="ra-cards pr-cards-fixas">` +
                 card('etq', n(todas.length), 'famílias alteradas', n(etiq(todas)) + ' etiquetas') +
                 card('sobe', n(sobe.length), '↑ aumentos', 'média ' + pct(media(sobe)) + ' · clique para filtrar', "filtrarPricing('dir','sobe')", pricingFiltro.dir === 'sobe') +
                 card('desce', n(desce.length), '↓ reduções', 'média −' + pct(Math.abs(media(desce))) + ' · clique para filtrar', "filtrarPricing('dir','desce')", pricingFiltro.dir === 'desce') +
