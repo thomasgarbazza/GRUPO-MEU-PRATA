@@ -7,18 +7,18 @@
 // =====================================================================
 
 // ---------------- CONFIGURAÇÃO ----------------
-var ID_PLANILHA = '1M8DhlliKKak3oNFD-GTIKmHubAcIcm67ApS8K_BHyi8'; // planilha de alvarás e licenças
+var ID_PLANILHA = 'COLE_AQUI_O_ID_DA_PLANILHA_DE_ALVARAS'; // planilha de alvarás e licenças
 var ABA_BASE = 'LEGALIZAÇÃO';                                      // aba com as licenças
 
 // LOGIN: lido direto da planilha central do Portal ("01. BASE LINKS - MEU PRATA").
 // Este projeto SÓ LÊ as abas LOGIN e USUARIOS EXTERNOS de lá — nunca grava nelas.
-var ID_PLANILHA_LOGIN = '13vEMWYvJKSSylhoUSYg7KLf_bi-DQMw8ruRq7cdbJ-Y';
+var ID_PLANILHA_LOGIN = 'COLE_AQUI_O_ID_DA_PLANILHA_CENTRAL_DE_LOGIN';
 var ABA_LOGIN = 'LOGIN';
 var ABA_EXTERNOS = 'USUARIOS EXTERNOS';
 
 // ID da implantação deste projeto (o trecho do link entre /s/ e /exec, igual ao cadastrado no Portal de Links).
 // O usuário externo só entra se a coluna G (PROJETOS LIBERADOS) da aba USUARIOS EXTERNOS tiver este ID.
-var ID_IMPLANTACAO = 'AKfycbw--0Ndty-x-pSJkfD13Svl5MpsVusJKWcKpoe-x28QNpHNvop9WIs_3XHlnAgfuH69';
+var ID_IMPLANTACAO = 'COLE_AQUI_O_ID_DA_IMPLANTACAO_DESTE_PROJETO';
 
 // Memória rápida da tabela de login (para não abrir a planilha central a cada clique).
 // Desativar um usuário ou tirar o projeto de um externo passa a valer em no máximo este tempo.
@@ -94,7 +94,7 @@ function definirIcone_(pagina) {
 function conferirIcone() {
   var aceito = definirIcone_(HtmlService.createHtmlOutput('teste'));
   Logger.log(aceito ? 'Ícone aceito: ' + aceito : 'Nenhum endereço de ícone foi aceito.');
-  if (aceito === ICONE_RESERVA) Logger.log('⚠ O Google recusou a imagem do Drive e ficou o ícone antigo.');
+  if (aceito === ICONE_RESERVA) Logger.log('ATENCAO: o Google recusou a imagem do Drive e ficou o ícone antigo.');
 }
 
 // planilha de alvarás: aberta no máximo uma vez por chamada
@@ -906,7 +906,7 @@ function excluirLicenca(token, pedido) {
 // =====================================================================
 // 7. FOTO DO USUÁRIO LOGADO (círculo no topo): mesma pasta de fotos do organograma do Portal
 // =====================================================================
-var PASTA_FOTOS_ORGANOGRAMA = '1Mn7Ryv4Cf0w7BvFD4RluBbYDcFCpz2D6';
+var PASTA_FOTOS_ORGANOGRAMA = 'COLE_AQUI_O_ID_DA_PASTA_DE_FOTOS_DO_ORGANOGRAMA';
 
 function lerFotosOrganograma_() {
   var cache = CacheService.getScriptCache();
@@ -992,10 +992,10 @@ function conferirLoginCentral() {
   try {
     var planilha = planilhaLogin_();
     Logger.log('Planilha central: "' + planilha.getName() + '".');
-    Logger.log(planilha.getSheetByName(ABA_LOGIN) ? 'Aba ' + ABA_LOGIN + ' encontrada.' : '❌ Aba ' + ABA_LOGIN + ' NÃO encontrada.');
+    Logger.log(planilha.getSheetByName(ABA_LOGIN) ? 'OK: aba ' + ABA_LOGIN + ' encontrada.' : 'ERRO: aba ' + ABA_LOGIN + ' NÃO encontrada.');
     Logger.log(planilha.getSheetByName(ABA_EXTERNOS) ? 'Aba ' + ABA_EXTERNOS + ' encontrada.' : 'Aba ' + ABA_EXTERNOS + ' não existe (tudo bem: só os usuários padrão entram).');
   } catch (erro) {
-    Logger.log('❌ Não consegui abrir a planilha central de login: ' + erro.message);
+    Logger.log('ERRO: não consegui abrir a planilha central de login: ' + erro.message);
     Logger.log('   A conta que publica este projeto precisa ter acesso (pelo menos leitura) à planilha ' + ID_PLANILHA_LOGIN);
     return;
   }
@@ -1009,7 +1009,7 @@ function listarExternos() {
   var id = idDesteProjeto_();
   Logger.log('ID deste projeto: ' + (id || '(vazio — preencha ID_IMPLANTACAO no topo do código)'));
   var planilha;
-  try { planilha = planilhaLogin_(); } catch (erro) { Logger.log('❌ Planilha central não abriu: ' + erro.message); return; }
+  try { planilha = planilhaLogin_(); } catch (erro) { Logger.log('ERRO: planilha central não abriu: ' + erro.message); return; }
   var aba = planilha.getSheetByName(ABA_EXTERNOS);
   if (!aba) { Logger.log('A aba ' + ABA_EXTERNOS + ' não existe na planilha central.'); return; }
 
@@ -1030,7 +1030,7 @@ function listarExternos() {
     }
     var s = situacaoExterno_(dados[i], id);
     if (s.entra) entram++;
-    Logger.log((s.entra ? '✅ ' : '🚫 ') + login + ' · ' + nome + ' · ' + (s.entra ? 'ENTRA (só consulta, todas as lojas)' : 'NÃO entra') + ' · ' + s.motivo);
+    Logger.log((s.entra ? 'OK: ' : 'NAO: ') + login + ' · ' + nome + ' · ' + (s.entra ? 'ENTRA (só consulta, todas as lojas)' : 'NÃO entra') + ' · ' + s.motivo);
   }
   Logger.log(entram + ' de ' + total + ' externo(s) entram neste projeto.');
 }
@@ -1050,7 +1050,7 @@ function conferirAcessos() {
     var linha = buscarUsuarioLogin_(chave);
     var nivel = lerNivel_(linha.nivel);
     var lista = lojasPermitidas_(linha);
-    var ve = !lista ? 'TODAS as lojas' : (todas.filter(function (l) { return lojaPermitida_(lista, l); }).join(', ') || '⚠ NENHUMA loja da planilha bate (loja ainda sem licença cadastrada)');
+    var ve = !lista ? 'TODAS as lojas' : (todas.filter(function (l) { return lojaPermitida_(lista, l); }).join(', ') || 'ATENCAO: NENHUMA loja da planilha bate (loja ainda sem licença cadastrada)');
     Logger.log(linha.nome + ' · nível ' + nivel + (nivel === 999 ? ' (célula vazia ou não é número)' : '') +
       ' · ' + (podeEditarLinha_(linha) ? 'ALTERA' : 'só consulta') + ' · vê: ' + ve);
   });

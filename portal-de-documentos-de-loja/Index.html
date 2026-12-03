@@ -261,7 +261,7 @@
 
         /* ---------- DENTRO DO PORTAL (aberto numa aba do Portal de Links): o Portal já mostra a barra de cima e o
            rodapé dele, então os deste site somem. A busca desce para o cabeçalho da página.
-           No celular a barra de cima continua (é nela que fica o ☰ que abre o menu), só que sem a busca. ---------- */
+           No celular a barra de cima continua (é nela que fica o botão que abre o menu), só que sem a busca. ---------- */
         html.dentro-portal .rodape { display: none; }
         html.dentro-portal .aviso { bottom: 16px; }
         html.dentro-portal .page-head .search-box { width: 100%; margin-top: 12px; }
@@ -449,6 +449,56 @@
         .menu-fundo { display: none; }
         .sidebar.aberta + .menu-fundo { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(7,26,51,.35); }
 
+        /* ---------- ÍCONES SVG (padrão: nenhum emoji na tela) ---------- */
+        .ico { width: 1.15em; height: 1.15em; flex: none; display: inline-block; vertical-align: -0.2em; }
+        .nav-curto { display: inline-flex; align-items: center; justify-content: center; }
+        .nav-curto .ico { width: 18px; height: 18px; }
+        .ico.c-azul { --ic: #2563eb; } .ico.c-verde { --ic: #059669; } .ico.c-laranja { --ic: #ea580c; }
+        .ico.c-roxo { --ic: #7c3aed; } .ico.c-vermelho { --ic: #dc2626; } .ico.c-ouro { --ic: #b7791f; }
+        .ico.c-petroleo { --ic: #0d9488; } .ico.c-cinza { --ic: #475569; }
+        svg.ico[class*="c-"] { color: var(--ic); }
+        /* no menu azul-marinho a cor do ícone fica clareada; no item ativo (fundo branco) volta à cor cheia */
+        .sidebar svg.ico[class*="c-"] { color: #cbd5e1; color: color-mix(in srgb, var(--ic) 45%, white); }
+        .sidebar a.ativo svg.ico[class*="c-"] { color: var(--ic); }
+        .cartao-titulo .ico { width: 20px; height: 20px; }
+        /* ícones dos botões: pegam a cor do texto do botão */
+        .ico-b { width: 16px; height: 16px; vertical-align: -3px; }
+        [data-ico] { display: inline-flex; align-items: center; line-height: 0; }
+        .btn .ico-b { flex: none; }
+        .btn > [data-ico] + .lbl, .btn > .ico-b + .lbl { margin-left: 6px; }
+        .menu-btn { line-height: 0; }
+        .menu-btn .ico-b { width: 22px; height: 22px; }
+        /* lupa desenhada dentro do campo de busca */
+        input.com-lupa { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238B96A5' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.500-4.500'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: 12px center !important; background-size: 16px 16px !important; padding-left: 36px !important; }
+        .topbar input.com-lupa { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C3CDDB' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.500-4.500'/%3E%3C/svg%3E") !important; }
+        .topbar input.com-lupa:focus { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235B6B82' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.500-4.500'/%3E%3C/svg%3E") !important; }
+
+        /* ---------- CABEÇALHO DE CIMA AZUL-MARINHO (igual ao Portal: mesma cor do menu, textos claros) ---------- */
+        .topbar { background: var(--navy); border-bottom: 1px solid rgba(255,255,255,.10); backdrop-filter: none; -webkit-backdrop-filter: none; }
+        .topbar .menu-btn { color: #fff; }
+        .topbar .breadcrumb, .topbar .breadcrumb button { color: #C3CDDB; }
+        .topbar .breadcrumb button:hover { color: #fff; }
+        .topbar .breadcrumb .crumb-current { color: #fff; }
+        .topbar .breadcrumb .sep { color: rgba(255,255,255,.45); }
+        .topbar .btn-secundario { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.22); color: #fff; box-shadow: none; }
+        .topbar .btn-secundario:hover, .topbar .btn-secundario:focus-visible { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.4); color: #fff; }
+        .topbar .btn-sair:hover { border-color: #F2A79F; color: #fff; }
+        .topbar .search-box input { background: rgba(255,255,255,.10); border-color: rgba(255,255,255,.22); color: #fff; }
+        .topbar .search-box input::placeholder { color: #C3CDDB; opacity: 1; }
+        .topbar .search-box input:focus { background: #fff; color: var(--texto); border-color: var(--ouro); }
+        .topbar .search-box input:focus::placeholder { color: var(--steel-light); }
+        .topbar .ao-vivo, .topbar #sync-status { color: #C3CDDB; }
+        .topbar .ao-vivo.erro, .topbar .ao-vivo.erro #sync-status { color: #F2A79F; }
+        .topbar .usuario-chip .nome { color: #fff; }
+        /* cabeçalho mais baixo no computador (no celular os botões continuam grandes para o dedo) */
+        @media (min-width: 901px) {
+            :root { --topbar-h: 50px; }
+            .topbar { gap: 8px; }
+            .topbar .btn { min-height: 34px; padding: 5px 11px; font-size: 13px; }
+            .topbar .search-box input { min-height: 34px; padding-top: 5px; padding-bottom: 5px; font-size: 13.5px; }
+            .topbar .usuario-chip .avatar { width: 30px; height: 30px; font-size: 12px; }
+        }
+
         /* ---------- Celular ---------- */
         @media (max-width: 900px) {
             .sidebar { position: fixed; left: -260px; top: 0; bottom: 0; height: auto; transition: left .2s; }
@@ -539,17 +589,17 @@
                 <span class="slogan">É diferente, é todo seu!</span>
             </div>
             <nav class="nav" id="nav-setores" tabindex="-1"></nav>
-            <div class="versao-app">Versão 26/11 · layout do Portal · sem barra dentro do Portal</div>
+            <div class="versao-app">Versão 03/12 · sem emoji (ícones SVG) · barra azul · sem barra dentro do Portal</div>
         </aside>
         <div class="menu-fundo" onclick="fecharMenu()"></div>
 
         <div class="main">
             <header class="topbar">
-                <button class="menu-btn" id="menu-btn" onclick="alternarMenu()" aria-label="Menu">☰</button>
+                <button class="menu-btn" id="menu-btn" onclick="alternarMenu()" aria-label="Menu"><span data-ico="menu"></span></button>
                 <nav class="breadcrumb" id="breadcrumb"></nav>
                 <!-- CAIXA DE BUSCA (no cabeçalho de cima, como no Portal); digitar em qualquer tela leva à lista de licenças -->
                 <div class="search-box" id="search-box">
-                    <input type="text" id="searchInput" placeholder="🔍 Buscar loja, tipo, número, órgão..." oninput="aoBuscar()" autocomplete="off" maxlength="120" aria-label="Buscar licenças">
+                    <input type="text" id="searchInput" class="com-lupa" placeholder="Buscar loja, tipo, número, órgão..." oninput="aoBuscar()" autocomplete="off" maxlength="120" aria-label="Buscar licenças">
                 </div>
                 <div class="espaco"></div>
                 <span class="ao-vivo" id="ao-vivo" title="O site se atualiza sozinho a cada 10 minutos"><span class="pulso-dot"></span><span id="sync-status"></span></span>
@@ -557,7 +607,7 @@
                     <span class="icon">↻</span><span class="lbl">Atualizar</span>
                 </button>
                 <div class="usuario-chip"><div class="avatar" id="avatar-usuario">?</div><div class="nome" id="user-name-display"></div></div>
-                <button class="btn btn-secundario" id="btn-trocar-senha" onclick="abrirModal()" title="Trocar senha">🔑<span class="lbl">Trocar senha</span></button>
+                <button class="btn btn-secundario" id="btn-trocar-senha" onclick="abrirModal()" title="Trocar senha"><span data-ico="chave"></span><span class="lbl">Trocar senha</span></button>
                 <button class="btn btn-secundario btn-sair" id="btn-sair" onclick="sair()" title="Sair">Sair</button>
             </header>
 
@@ -571,7 +621,7 @@
                             <div class="header-title" id="page-title">Carregando...</div>
                             <div class="subtitle" id="page-subtitle"></div>
                         </div>
-                        <button class="btn btn-primario btn-nova hidden" id="btn-nova" onclick="abrirFicha(null)">＋ Nova licença</button>
+                        <button class="btn btn-primario btn-nova hidden" id="btn-nova" onclick="abrirFicha(null)"><span data-ico="mais"></span><span class="lbl">Nova licença</span></button>
                         <button class="btn btn-secundario btn-completo hidden" id="btn-completo" onclick="abrirCompleto()" title="Abre o site completo numa nova aba">Ver tudo ↗</button>
                     </div>
                 </div>
@@ -609,7 +659,7 @@
         <div class="modal">
             <h2>Trocar senha</h2>
             <!-- a senha é a mesma do Portal: este site não grava senha nenhuma -->
-            <div class="modal-sub">A senha deste site é a mesma do <b>Portal Grupo Meu Prata</b>.<br>Para trocá-la, use <b>🔑 Trocar senha</b> no Portal de Links. A senha nova passa a valer aqui também.</div>
+            <div class="modal-sub">A senha deste site é a mesma do <b>Portal Grupo Meu Prata</b>.<br>Para trocá-la, use <b>Trocar senha</b> no Portal de Links. A senha nova passa a valer aqui também.</div>
             <div class="modal-rodape">
                 <button class="btn btn-primario" onclick="fecharModal()">Entendi</button>
             </div>
@@ -648,11 +698,16 @@
         function molduraAcima() {
             let n = 0, w = window;
             try { while (w !== w.parent && n < 10) { w = w.parent; n++; } } catch (e) {}
+            // 2ª forma de contar (Chrome/Edge): a lista dos sites das molduras de cima
+            try { if (location.ancestorOrigins && location.ancestorOrigins.length > n) n = location.ancestorOrigins.length; } catch (e) {}
             return n;
         }
         function ligarDentroDoPortal() {
             if (MODO_PAINEL || document.documentElement.classList.contains('dentro-portal')) return;
             document.documentElement.classList.add('dentro-portal');
+            // no rodapé do menu aparece "· dentro do Portal": dá para conferir que o modo ligou
+            const versao = document.querySelector('.versao-app');
+            if (versao) versao.textContent += ' · dentro do Portal';
             // a busca desce da barra de cima (escondida) para o cabeçalho da página
             const busca = document.getElementById('search-box'), cabecalho = document.getElementById('page-head');
             if (busca && cabecalho) cabecalho.appendChild(busca);
@@ -714,9 +769,52 @@
         }, { passive: true });
 
         // Textos da planilha vão para a tela sem virar código
+        // (e sem emoji: o que vier da planilha com bolinha ou emoji no começo do status ou da análise aparece só com o texto; a planilha não muda)
         function esc(s) {
-            return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            return semEmoji(String(s === null || s === undefined ? '' : s)).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         }
+        // tira emoji e pictogramas coloridos; mantém os símbolos de texto do padrão (✓ ✕ × ▲ ▼ ↻ ↗ ← › • !)
+        function semEmoji(texto) {
+            return String(texto)
+                .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]/gu, c => (c === '✓' || c === '✕') ? c : '')
+                .replace(/^\s+|\s+$/g, '').replace(/\s{2,}/g, ' ');
+        }
+
+        // ===== ÍCONES SVG (padrão Grupo Meu Prata: nenhum emoji na tela) — desenhos do modelo do Portal =====
+        const ICONES = {
+            grafico: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+            prancheta: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6"/>',
+            loja: '<path d="M3 9l1.5-5h15L21 9M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 12v8h14v-8M10 20v-5h4v5"/>',
+            relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+            alerta: '<path d="M12 3L2 20h20z"/><path d="M12 10v4M12 17v.500"/>',
+            calendario: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+            planilha: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/>',
+            arquivo: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+            recarregar: '<path d="M20 11a8 8 0 1 0-2.300 6.300"/><path d="M20 4v7h-7"/>',
+            chave: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M13.500 9.500l2 2"/>',
+            sair: '<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4M19 12H9"/>',
+            mais: '<path d="M12 5v14M5 12h14"/>',
+            menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+            certo: '<path d="M5 12.500l4.500 4.500L19 7.500"/>',
+            fora: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>'
+        };
+        // ícone de botão/etiqueta: pega a cor do texto
+        function ib(nome, classe) {
+            return '<svg class="ico ico-b' + (classe ? ' ' + classe : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+                + (ICONES[nome] || '') + '</svg>';
+        }
+        // ícone de título/menu, com a cor do assunto (classe c-azul, c-verde…)
+        function svgIcone(nome, classe) {
+            return '<svg class="ico' + (classe ? ' ' + classe : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+                + (ICONES[nome] || ICONES.arquivo) + '</svg>';
+        }
+        // botões escritos direto na página: <span data-ico="chave"></span> vira o desenho
+        function aplicarIconesFixos(raiz) {
+            (raiz || document).querySelectorAll('[data-ico]').forEach(function(el) {
+                if (!el.firstChild) el.innerHTML = ib(el.getAttribute('data-ico'));
+            });
+        }
+        aplicarIconesFixos();
 
         // "MARIA" / "maria" -> "Maria"
         function capitalizar(texto) {
@@ -746,7 +844,7 @@
             btn.classList.add('visivel');
         }
 
-        // MENU LATERAL (no celular abre e fecha pelo ☰)
+        // MENU LATERAL (no celular abre e fecha pelo botão de menu)
         function alternarMenu() { document.getElementById('sidebar').classList.toggle('aberta'); }
         function fecharMenu() { document.getElementById('sidebar').classList.remove('aberta'); }
 
@@ -854,7 +952,7 @@
             return dias < 0 ? 'vencido' : dias <= 60 ? 'pedir' : 'vigente';
         }
 
-        // tira o emoji/bolinha do começo: "🟢 VIGENTE" -> "VIGENTE"
+        // tira a bolinha/emoji do começo do status da planilha: "(bolinha) VIGENTE" -> "VIGENTE"
         function textoLimpo(s) { return String(s || '').replace(/^[^0-9A-Za-zÀ-ÿ]+/, '').trim(); }
 
         function prepararLinhas() {
@@ -899,10 +997,10 @@
 
         // ---------- MENU LATERAL ----------
         const TELAS = [
-            { id: 'painel',    icone: '📊', nome: 'Painel' },
-            { id: 'licencas',  icone: '📋', nome: 'Licenças' },
-            { id: 'lojas',     icone: '🏬', nome: 'Por loja' },
-            { id: 'historico', icone: '🕓', nome: 'Histórico de alterações' }
+            { id: 'painel',    icone: 'grafico',   cor: 'azul',     nome: 'Painel' },
+            { id: 'licencas',  icone: 'prancheta', cor: 'petroleo', nome: 'Licenças' },
+            { id: 'lojas',     icone: 'loja',      cor: 'roxo',     nome: 'Por loja' },
+            { id: 'historico', icone: 'relogio',   cor: 'cinza',    nome: 'Histórico de alterações' }
         ];
 
         function atualizarNav() {
@@ -913,18 +1011,18 @@
                 const a = document.createElement('a');
                 a.className = estado.tela === t.id ? 'ativo' : '';
                 a.title = t.nome;
-                a.innerHTML = '<span class="nav-curto">' + t.icone + '</span><span class="nav-resto">' + esc(t.nome) + '</span>' +
+                a.innerHTML = '<span class="nav-curto">' + svgIcone(t.icone, 'c-' + t.cor) + '</span><span class="nav-resto">' + esc(t.nome) + '</span>' +
                     (t.id === 'licencas' ? '<span class="conta">' + base.linhas.length + '</span>' : '');
                 a.onclick = function() { irPara(t.id); };
                 nav.appendChild(a);
             });
             nav.insertAdjacentHTML('beforeend', '<div class="nav-group">Atalhos</div>');
-            [['vencido', '🔴', 'Vencidos'], ['pendente', '📌', 'Pendentes'], ['pedir', '🟠', 'Pedir renovação'], ['andamento', '🟡', 'Em andamento']].forEach(function(x) {
+            [['vencido', 'alerta', 'vermelho', 'Vencidos'], ['pendente', 'arquivo', 'vermelho', 'Pendentes'], ['pedir', 'calendario', 'laranja', 'Pedir renovação'], ['andamento', 'recarregar', 'ouro', 'Em andamento']].forEach(function(x) {
                 const a = document.createElement('a');
                 a.className = estado.tela === 'licencas-' + x[0] ? 'ativo' : '';
                 const n = contar(x[0]);
-                a.title = x[2];
-                a.innerHTML = '<span class="nav-curto">' + x[1] + '</span><span class="nav-resto">' + x[2] + '</span><span class="conta' + (n && (x[0] === 'vencido' || x[0] === 'pendente') ? ' alerta' : '') + '">' + n + '</span>';
+                a.title = x[3];
+                a.innerHTML = '<span class="nav-curto">' + svgIcone(x[1], 'c-' + x[2]) + '</span><span class="nav-resto">' + x[3] + '</span><span class="conta' + (n && (x[0] === 'vencido' || x[0] === 'pendente') ? ' alerta' : '') + '">' + n + '</span>';
                 a.onclick = function() { abrirLicencas({ status: x[0] }); };
                 nav.appendChild(a);
             });
@@ -933,7 +1031,7 @@
                 const a = document.createElement('a');
                 a.href = base.urlPlanilha; a.target = '_blank'; a.rel = 'noopener';
                 a.title = 'Abrir a planilha';
-                a.innerHTML = '<span class="nav-curto">📄</span><span class="nav-resto">Abrir a planilha ↗</span>';
+                a.innerHTML = '<span class="nav-curto">' + svgIcone('planilha', 'c-verde') + '</span><span class="nav-resto">Abrir a planilha ↗</span>';
                 nav.appendChild(a);
             }
         }
@@ -1011,11 +1109,11 @@
             // precisa de atenção: tudo que não está vigente, do mais grave para o menos
             const atencao = base.linhas.filter(r => r.st !== 'vigente')
                 .sort((a, b) => situacao(a.st).peso - situacao(b.st).peso || (a.dias === null ? 1e9 : a.dias) - (b.dias === null ? 1e9 : b.dias) || ordemNatural(a.loja, b.loja));
-            colunas.appendChild(criarLista('vermelho', '⚠️ Precisa de atenção', atencao.length + (atencao.length === 1 ? ' licença' : ' licenças'), atencao, 'Tudo em dia. Nenhuma licença vencida, pendente ou em renovação.'));
+            colunas.appendChild(criarLista('vermelho', ['alerta', 'c-vermelho', 'Precisa de atenção'], atencao.length + (atencao.length === 1 ? ' licença' : ' licenças'), atencao, 'Tudo em dia. Nenhuma licença vencida, pendente ou em renovação.'));
 
             // próximos vencimentos entre as vigentes
             const proximos = base.linhas.filter(r => r.st === 'vigente' && r.fim).sort((a, b) => a.fim - b.fim).slice(0, 12);
-            colunas.appendChild(criarLista('ouro', '📅 Próximos vencimentos', 'licenças vigentes', proximos, 'Nenhuma licença vigente com data de término.'));
+            colunas.appendChild(criarLista('ouro', ['calendario', 'c-ouro', 'Próximos vencimentos'], 'licenças vigentes', proximos, 'Nenhuma licença vigente com data de término.'));
 
             menuContainer.appendChild(colunas);
         }
@@ -1038,7 +1136,7 @@
         function criarLista(cor, titulo, resumo, linhas, textoVazio) {
             const cartao = document.createElement('section');
             cartao.className = 'cartao ' + cor;
-            cartao.innerHTML = '<div class="cartao-titulo">' + esc(titulo) + '<small>' + esc(resumo) + '</small></div>';
+            cartao.innerHTML = '<div class="cartao-titulo">' + svgIcone(titulo[0], titulo[1]) + esc(titulo[2]) + '<small>' + esc(resumo) + '</small></div>';
             if (!linhas.length) { cartao.insertAdjacentHTML('beforeend', '<p class="vazio">' + esc(textoVazio) + '</p>'); return cartao; }
             linhas.forEach(function(r) {
                 const b = document.createElement('button');
@@ -1504,7 +1602,7 @@
             userData.token = sessao.token || "";
             userData.foto = sessao.foto || "";
             userData.saudacao = sessao.saudacao || "";
-            avisoLoginUnico = sessao.tokenErro ? "⚠ Login único desligado: " + sessao.tokenErro : "";
+            avisoLoginUnico = sessao.tokenErro ? "Login único desligado: " + sessao.tokenErro : "";
             iniciarCarregamentoPortal();
         }
 

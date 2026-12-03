@@ -11,12 +11,24 @@ de legalização das lojas: alvarás de funcionamento, alvarás sanitários e AV
 - **Incluir, alterar e excluir** licenças direto na aba `LEGALIZAÇÃO`. Colunas com fórmula (alerta, término,
   status, análise) nunca são sobrescritas. Toda alteração fica na aba `HISTORICO DE ALTERACOES`.
 - **Modo painel** (`?painel=1`): só o resumo, para uma caixa da tela inicial do Portal de Links.
-  Aberto numa aba do Portal, a barra de cima e o rodapé deste site somem.
+- **Dentro do Portal** (numa aba do Portal de Links): a barra de cima e o rodapé deste site somem e a busca desce
+  para o cabeçalho. Liga sozinho (o site percebe as molduras do Portal) ou com `?portal=1` no link.
+- Visual no padrão: barra de cima azul-marinho, menu recolhido com ícones, **ícones SVG e nenhum emoji na tela**.
 
 ## Acesso
 - Login lido (só leitura) da aba `LOGIN` da planilha central do Portal, com login único (SSO) entre os portais.
 - Usuários externos lidos da aba `USUARIOS EXTERNOS` (entram só consultando, quando o projeto está liberado para eles).
 - Altera quem tem nível até `NIVEL_MAXIMO_PARA_EDITAR` (hoje: 0 e 1). Usuário de loja (`LOJA1…`) vê só a própria loja.
+
+## Onde colar os IDs (o repositório é público: os IDs reais não ficam aqui)
+No topo do `Codigo.gs`, troque cada `COLE_AQUI_...`:
+
+| Constante | O que colar |
+|---|---|
+| `ID_PLANILHA` | ID da planilha de alvarás (o trecho do link entre `/d/` e `/edit`) |
+| `ID_PLANILHA_LOGIN` | ID da planilha central de login do Portal |
+| `ID_IMPLANTACAO` | ID da implantação deste projeto (o trecho do link do app entre `/s/` e `/exec`) |
+| `PASTA_FOTOS_ORGANOGRAMA` | ID da pasta de fotos do organograma (o trecho do link entre `/folders/` e o fim) |
 
 ## Arquivos
 | Arquivo | O que é |
@@ -24,10 +36,11 @@ de legalização das lojas: alvarás de funcionamento, alvarás sanitários e AV
 | `Codigo.gs` | servidor (Apps Script) |
 | `Index.html` | a página (HTML + CSS + JavaScript) |
 | `appsscript.json` | manifesto: fuso horário, permissões e publicação como app da Web |
+| `VERSOES.md` | histórico das versões (cada uma com sua marca no Git) |
 
 ## Como publicar
-1. Na planilha de alvarás: **Extensões › Apps Script**; cole `Codigo.gs` e crie o arquivo HTML `Index` com o `Index.html`.
+1. Na planilha de alvarás: **Extensões › Apps Script**; cole `Codigo.gs` (com os IDs) e crie o arquivo HTML `Index` com o `Index.html`.
 2. **Configurações do projeto › Propriedades do script**: crie `SSO_CHAVE` com a mesma chave do Portal
    (o valor da chave **não** fica no código nem neste repositório).
-3. Rode `configurarPortalAlvaras` uma vez no editor (autoriza e confere as planilhas).
-4. **Implantar › Nova implantação › App da Web** (executar como você; acesso: qualquer pessoa).
+3. Rode `configurarPortalAlvaras` uma vez no editor (autoriza e confere as planilhas); depois `listarExternos`.
+4. **Implantar › Gerenciar implantações › Nova versão** e Ctrl+F5; confira o rótulo "Versão dd/mm · …" no rodapé do menu.
