@@ -19,6 +19,7 @@ Cada projeto fica em sua própria pasta e é uma página HTML autônoma: basta a
 | [`portal-de-perdas`](portal-de-perdas/README.md) | Portal de Perdas (Google Apps Script): perdas por loja, produto e divisão lidas da BASE PERDAS, comparação com a venda por loja, valores para conferir com parâmetros da diretoria, importação do relatório por e-mail e acesso de usuários externos só para consulta. |
 | [`portal-de-documentos-de-loja`](portal-de-documentos-de-loja/README.md) | Portal de Documentos de Loja (Google Apps Script): alvarás de funcionamento, sanitários e AVCB de cada loja, com painel de vencimentos, consulta por loja (a loja vê só a dela), inclusão e alteração na planilha com histórico, e acesso de usuários externos só para consulta. |
 | [`portal-pedido-de-suprimentos`](portal-pedido-de-suprimentos/README.md) | Portal Pedido de Suprimentos (Google Apps Script): pedido semanal de limpeza e embalagens das lojas, com sugestão pelo consumo, painel da semana, chamados de pedidos atrasados, consolidado e envio em PDF ao fornecedor, rotinas automáticas e acesso de usuários externos só para consulta. |
+| [`portal-controle-de-promotores`](portal-controle-de-promotores/README.md) | Portal Controle de Promotores (Google Apps Script): registro de entrada e saída de promotores nas lojas com cadastro e termo de aceite, código de presença, painel e resumo da loja e do administrador, gestão de visitas e promotores e acesso de usuários externos só para consulta. |
 
 ## Como usar
 
