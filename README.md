@@ -14,6 +14,7 @@ Cada projeto fica em sua própria pasta e é uma página HTML autônoma: basta a
 | [`batida-de-preco`](batida-de-preco/README.md) | Site dos compradores (Google Apps Script) para a batida de preço semanal: revisar o preço simulado de cada produto por cluster, acatar ou ajustar, travar preços, ver promoções e pesquisa BH, finalizar a análise e gerar as alterações e etiquetas. |
 | [`portal-grupo-meu-prata`](portal-grupo-meu-prata/README.md) | Portal interno (Google Apps Script) que reúne os links de cada setor, abre planilhas e outros portais em abas dentro dele e controla quem vê o quê por perfil. |
 | [`folheto-portal-de-promocoes`](folheto-portal-de-promocoes/README.md) | Folheto - Portal de Promoções (Google Apps Script): montagem das ações promocionais, com lançamento pelos compradores, aprovação do gerente, conflitos, boneca do folheto e fotos dos produtos. |
+| [`portal-de-pontuacao-bees`](portal-de-pontuacao-bees/README.md) | Portal de Pontuação BEES (Google Apps Script): pontos BEES disponíveis por loja, evolução nas últimas datas, última nota de entrada e situação de cada loja, com exportação do painel em imagem. |
 
 ## Como usar
 
