@@ -15,6 +15,7 @@ Cada projeto fica em sua própria pasta e é uma página HTML autônoma: basta a
 | [`portal-grupo-meu-prata`](portal-grupo-meu-prata/README.md) | Portal interno (Google Apps Script) que reúne os links de cada setor, abre planilhas e outros portais em abas dentro dele e controla quem vê o quê por perfil. |
 | [`folheto-portal-de-promocoes`](folheto-portal-de-promocoes/README.md) | Folheto - Portal de Promoções (Google Apps Script): montagem das ações promocionais, com lançamento pelos compradores, aprovação do gerente, conflitos, boneca do folheto e fotos dos produtos. |
 | [`portal-de-pontuacao-bees`](portal-de-pontuacao-bees/README.md) | Portal de Pontuação BEES (Google Apps Script): pontos BEES disponíveis por loja, evolução nas últimas datas, última nota de entrada e situação de cada loja, com exportação do painel em imagem. |
+| [`portal-de-inventarios`](portal-de-inventarios/README.md) | Portal de Inventários (Google Apps Script): resultado da Mercearia por loja, gráficos, programação e fechamento dos inventários, análise dos relatórios do sistema, perecíveis (açougue, padaria e FLV) com lançamento mensal e acesso de usuários externos só para consulta. |
 
 ## Como usar
 
