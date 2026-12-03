@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Perdas - Grupo Meu Prata</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Lora:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --navy: #0B2545;
+            --navy-deep: #071A33;
+            --steel: #5B6B82;
+            --steel-light: #8B96A5;
+            --ouro: #B8934A;
+            --sucesso: #1E7145;  --sucesso-bg: #E8F4EC;
+            --perigo: #A3241C;   --perigo-bg: #FBEAE8;
+            --alerta-bg: #FBF4E6;
+            --info-bg: #E9EEF5;
+            --padaria: #285AA6;
+            --fundo: #F5F6F8;
+            --superficie: #FFFFFF;
+            --texto: #1C2733;
+            --texto-suave: #5B6B82;
+            --borda: #E3E6EB;
+            --raio: 10px;
+            --fonte: 'Inter', -apple-system, 'Segoe UI', sans-serif;
+            --fonte-titulo: 'Lora', Georgia, serif;
+            --sombra: 0 1px 2px rgba(11,37,69,.04), 0 8px 24px -12px rgba(11,37,69,.12);
+            --topbar-h: 64px;
+        }
+
+        * { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; color: var(--texto); font-family: var(--fonte); font-size: 15px; line-height: 1.5; overflow-anchor: none; }
+        /* espaço da barra de rolagem sempre reservado: trocar de tela não faz a página "pular" para o lado */
+        html { scrollbar-gutter: stable; }
+        body {
+            background: var(--fundo);
+            background-image: radial-gradient(circle at 100% 0%, rgba(11,37,69,.04), transparent 40%), radial-gradient(circle at 0% 100%, rgba(139,150,165,.08), transparent 40%);
+            background-attachment: fixed;
+        }
+        button, input, select { font: inherit; }
+        .hidden { display: none !important; }
+        :focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+
+        /* ---------- Botões ---------- */
+        .btn {
+            border: 0; border-radius: 8px; padding: 10px 18px; cursor: pointer; font-weight: 700;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px;
+            white-space: nowrap; flex-shrink: 0; transition: background .2s, border-color .2s, transform .1s;
+        }
+        .btn:active { transform: translateY(1px); }
+        .btn-primario { background: var(--navy); color: #fff; box-shadow: 0 4px 14px -4px rgba(11,37,69,.4); }
+        .btn-primario:hover { background: var(--navy-deep); }
+        .btn-secundario { background: var(--superficie); color: var(--navy); border: 1.5px solid var(--borda); }
+        .btn-secundario:hover { border-color: var(--navy); }
+        .btn-sair:hover { border-color: var(--perigo); color: var(--perigo); }
+        .btn:disabled { background: #B3BAC5; color: #fff; box-shadow: none; cursor: not-allowed; border-color: transparent; }
+        .btn-peq { min-height: 34px; padding: 6px 12px; font-size: 12.5px; }
+        .btn-refresh.girando .icon { display: inline-block; animation: girar .9s linear infinite; }
+        @keyframes girar { to { transform: rotate(360deg); } }
+
+        /* ---------- Login ---------- */
+        .login-bg {
+            min-height: 100vh; display: flex; align-items: center; justify-content: center; gap: 40px; padding: 24px 16px;
+            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-deep) 100%);
+        }
+        .login-mascote { max-height: 360px; max-width: 38vw; object-fit: contain; filter: drop-shadow(0 12px 24px rgba(0,0,0,.35)); }
+        .login-box { width: 100%; max-width: 400px; background: #fff; border-radius: var(--raio); padding: 32px; box-shadow: 0 20px 50px -20px rgba(0,0,0,.5); }
+        .login-logo { display: block; max-width: 220px; max-height: 90px; margin: 0 auto 10px; object-fit: contain; }
+        .login-titulo { text-align: center; font-family: var(--fonte-titulo); font-weight: 600; font-size: 24px; color: var(--navy); margin: 4px 0 18px; }
+        .verificando { text-align: center; color: var(--steel); font-size: 14px; font-weight: 500; padding: 6px 0 4px; }
+        .verificando::before { content: ''; display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; border: 2px solid var(--borda); border-top-color: var(--navy); border-radius: 50%; animation: girar .8s linear infinite; }
+        .login-box .btn { width: 100%; }
+        .campo { margin-bottom: 16px; }
+        label { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin: 0 0 7px; color: var(--steel); }
+        .form-parametros { max-width: 520px; margin: 0 auto 16px; }
+        .filtro-lojas { max-width: 280px; margin: 0 auto 14px; }
+        input[type=text], input[type=password], input[type=date], input[type=number] {
+            width: 100%; padding: 11px 14px; border: 1.5px solid var(--borda); border-radius: 8px; background: var(--fundo);
+            color: var(--texto); min-height: 44px; transition: border-color .15s, background .15s;
+        }
+        input:focus { outline: none; border-color: var(--navy); background: #fff; }
+        input[readonly] { color: var(--steel); }
+        label.manter-conectado {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: -4px 0 16px; cursor: pointer;
+            font-size: 13.5px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--texto);
+        }
+        label.manter-conectado input { width: 16px; height: 16px; accent-color: var(--navy); }
+        label.manter-conectado small { color: var(--texto-suave); font-size: 12px; }
+        .mensagem { margin-top: 14px; font-size: 13.5px; font-weight: 600; text-align: center; min-height: 18px; }
+        .msg-sucesso { color: var(--sucesso); }
+        .msg-erro { color: var(--perigo); }
+
+        /* ---------- Estrutura ---------- */
+        .shell { display: flex; min-height: 100vh; max-width: 100%; overflow-x: clip; }
+        .sidebar {
+            width: 250px; flex-shrink: 0; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh;
+            background: linear-gradient(180deg, var(--navy) 0%, var(--navy-deep) 100%); color: #fff; z-index: 40;
+        }
+        .brand { padding: 22px 16px 18px; border-bottom: 1px solid rgba(255,255,255,.1); text-align: center; }
+        .brand-logo { display: block; max-width: 170px; max-height: 60px; margin: 0 auto; object-fit: contain; background: #fff; border-radius: 8px; padding: 6px 10px; }
+        .brand small { display: block; font-weight: 600; color: var(--steel-light); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; margin-top: 10px; }
+        .slogan { display: block; margin-top: 6px; font-family: 'Caveat', cursive; font-weight: 600; font-size: 21px; line-height: 1.1; color: #D4AC5E; transform: rotate(-2deg); }
+        .slogan-login { text-align: center; margin: -14px 0 22px; font-family: 'Caveat', cursive; font-weight: 600; font-size: 25px; line-height: 1.1; color: var(--ouro); transform: rotate(-2deg); }
+        .nav { padding: 10px; overflow-y: auto; flex: 1; }
+
+        /* Barras de rolagem finas: o espaço reservado é sempre 12px; só a borda transparente muda */
+        ::-webkit-scrollbar { width: 12px; height: 12px; }
+        ::-webkit-scrollbar-button { display: none; }
+        ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+        ::-webkit-scrollbar-thumb {
+            background-color: rgba(11, 37, 69, .28); border-radius: 99px;
+            border: 4px solid transparent; background-clip: content-box;
+        }
+        ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background-color: rgba(11, 37, 69, .55); border-width: 2px; }
+        .sidebar ::-webkit-scrollbar-thumb { background-color: rgba(255, 255, 255, .28); }
+        .sidebar ::-webkit-scrollbar-thumb:hover, .sidebar ::-webkit-scrollbar-thumb:active { background-color: rgba(255, 255, 255, .6); }
+        @supports not selector(::-webkit-scrollbar) {
+            * { scrollbar-width: thin; scrollbar-color: rgba(11, 37, 69, .35) transparent; }
+            .sidebar, .sidebar * { scrollbar-color: rgba(255, 255, 255, .4) transparent; }
+        }
+
+        .nav-group { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--steel-light); padding: 16px 10px 6px; font-weight: 600; }
+        .nav a {
+            display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 8px; color: #C7D0DE; text-decoration: none;
+            margin-bottom: 2px; cursor: pointer; font-weight: 500; min-height: 44px;
+        }
+        .nav a:hover { background: rgba(255,255,255,.07); color: #fff; }
+        .nav a.ativo { background: #fff; color: var(--navy); font-weight: 700; }
+        .nav a .contagem { margin-left: auto; font-size: 11px; font-weight: 700; opacity: .75; }
+        .versao-app { padding: 10px 16px 14px; font-size: 10.5px; color: var(--steel-light); text-align: center; border-top: 1px solid rgba(255,255,255,.08); }
+        .menu-fundo { display: none; }
+        .sidebar.aberta + .menu-fundo { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(7,26,51,.35); }
+        .nav-curto { flex: 0 0 auto; }
+        .avatar-menu, .ola-menu { display: none; }
+
+        /* ---------- Menu lateral RECOLHIDO no computador (padrão Meu Prata) ----------
+           76px mostrando só o ícone de cada item; passando o mouse abre por cima da página (250px),
+           sem empurrar o conteúdo. Foto circular e "Olá, Nome" fixos no alto, na mesma altura nos dois estados.
+           Cada item tem sempre o mesmo formato ([ícone][nome]): a largura só revela o nome, nada pula. */
+        @media (min-width: 901px) {
+            .sidebar {
+                width: 76px; overflow: hidden;
+                transition: width .2s ease .06s, margin-right .2s ease .06s, box-shadow .2s ease .06s;
+            }
+            .sidebar:hover, .sidebar:focus-within { width: 250px; margin-right: -174px; box-shadow: 6px 0 28px rgba(0,0,0,.35); }
+            .brand {
+                height: 198px; flex-shrink: 0; padding: 16px 0 0; width: 100%; overflow: hidden;
+                display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
+            }
+            .sidebar .avatar-menu {
+                display: flex; width: 50px; height: 50px; font-size: 17px; flex-shrink: 0;
+                background: var(--navy-deep); border: 2px solid rgba(255,255,255,.55); transition: width .2s, height .2s;
+            }
+            .sidebar .ola-menu {
+                display: block; max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+                font-size: 11px; font-weight: 600; color: #fff;
+            }
+            .brand-logo { max-width: 58px; max-height: 40px; padding: 3px 4px; border-radius: 6px; }
+            .brand small, .brand .slogan { display: none; }
+            .sidebar:hover .avatar-menu, .sidebar:focus-within .avatar-menu { width: 64px; height: 64px; font-size: 21px; }
+            .sidebar:hover .ola-menu, .sidebar:focus-within .ola-menu { max-width: 220px; font-size: 14px; }
+            .sidebar:hover .brand-logo, .sidebar:focus-within .brand-logo { max-width: 150px; max-height: 34px; }
+            .sidebar:hover .brand small, .sidebar:focus-within .brand small { display: block; margin-top: 0; }
+            .sidebar:hover .brand .slogan, .sidebar:focus-within .brand .slogan { display: block; margin-top: -2px; font-size: 19px; }
+
+            .nav { padding: 10px 8px; overflow-x: hidden; }
+            .nav a { width: 234px; white-space: nowrap; padding: 10px 6px; gap: 8px; position: relative; }
+            .nav-curto { flex: 0 0 48px; text-align: center; font-size: 18px; }
+            .nav-resto { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+            /* recolhido: o destaque branco do item ativo cobre só a parte visível; grupos viram linha fina;
+               o contador vira bolinha vermelha no canto do ícone */
+            .sidebar:not(:hover):not(:focus-within) .nav a.ativo { background: linear-gradient(to right, #fff 60px, transparent 60px); }
+            .nav-group { position: relative; white-space: nowrap; }
+            .sidebar:not(:hover):not(:focus-within) .nav-group { color: transparent; } /* mesma altura: os itens não descem ao abrir */
+            .sidebar:not(:hover):not(:focus-within) .nav-group::after {
+                content: ''; position: absolute; left: 8px; width: 44px; bottom: 12px; border-top: 1px solid rgba(255,255,255,.18);
+            }
+            .sidebar:not(:hover):not(:focus-within) .nav a .contagem {
+                position: absolute; top: 6px; left: 42px; width: 9px; height: 9px; padding: 0; border-radius: 50%;
+                font-size: 0; background: var(--perigo); opacity: 1;
+            }
+            .versao-app { width: 250px; white-space: nowrap; }
+            .sidebar:not(:hover):not(:focus-within) .versao-app { visibility: hidden; }
+
+            /* no computador a foto e o "Olá" ficam no menu; saem da barra de cima */
+            .topbar .usuario-chip { display: none; }
+        }
+
+        .main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+        .topbar {
+            height: var(--topbar-h); position: sticky; top: 0; z-index: 30;
+            display: flex; align-items: center; gap: 10px; padding: 0 20px;
+            background: rgba(255,255,255,.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--borda);
+        }
+        .topbar .espaco { flex: 1; }
+        .menu-btn { display: none; background: none; border: 0; font-size: 22px; cursor: pointer; padding: 6px; color: var(--navy); min-height: 44px; }
+        .breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--steel); overflow: hidden; white-space: nowrap; min-width: 0; }
+        .breadcrumb button { all: unset; cursor: pointer; color: var(--steel); padding: 4px 2px; border-radius: 4px; }
+        .breadcrumb button:hover { color: var(--navy); text-decoration: underline; }
+        .breadcrumb .crumb-current { color: var(--navy); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+        .breadcrumb .sep { color: var(--steel-light); }
+        .ao-vivo { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--steel); white-space: nowrap; }
+        .pulso-dot { width: 8px; height: 8px; border-radius: 50%; background: #2E7D32; animation: pulso 2s infinite; flex-shrink: 0; }
+        @keyframes pulso { 0% { box-shadow: 0 0 0 0 rgba(46,125,50,.5); } 70% { box-shadow: 0 0 0 10px rgba(46,125,50,0); } 100% { box-shadow: 0 0 0 0 rgba(46,125,50,0); } }
+        .ao-vivo.erro { color: var(--perigo); }
+        .ao-vivo.erro .pulso-dot { background: var(--perigo); animation: none; }
+        .usuario-chip { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; min-width: 0; }
+        .usuario-chip .nome { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .avatar {
+            width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; background: var(--navy); color: #fff;
+            display: flex; align-items: center; justify-content: center; font-weight: 700; font-family: var(--fonte-titulo);
+            position: relative; overflow: hidden;
+        }
+        .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+        .content { padding: 0 24px 40px; width: 100%; flex: 1; }
+        .rodape {
+            position: sticky; bottom: 0; z-index: 25;
+            margin-top: auto; flex-shrink: 0; height: 38px; padding: 0 24px; overflow: hidden; white-space: nowrap;
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            background: var(--navy-deep); color: #C7D0DE; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+        }
+        .rodape-frase { font-family: 'Caveat', cursive; font-size: 19px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #D4AC5E; }
+
+        /* ---------- Busca de produto na barra de cima ---------- */
+        .busca-topo { flex: 1 1 260px; max-width: 420px; min-width: 140px; }
+        .busca-topo input { min-height: 38px; padding: 7px 12px; background: #fff; font-size: 13.5px; }
+        .busca-topo input.ativo { border-color: var(--navy); background: var(--info-bg); font-weight: 600; }
+
+        /* ---------- MODO PAINEL (?painel=1): numa caixa da tela inicial do Portal de Links ----------
+           barra de cima e rodapé ficam invisíveis MAS mantêm o espaço (o portal corta exatamente essas faixas);
+           o menu lateral some. */
+        html.modo-painel .topbar, html.modo-painel .rodape { visibility: hidden; }
+        html.modo-painel .sidebar, html.modo-painel .menu-fundo, html.modo-painel .saudacao-mascote { display: none !important; }
+        /* numa caixa estreita a barra continua com 64px (é o que o portal corta), mesmo abaixo de 900px */
+        html.modo-painel body { --topbar-h: 64px !important; }
+        html.modo-painel .topbar { flex-wrap: nowrap !important; }
+        html.modo-painel .topbar .busca-topo { display: none; }
+
+        /* ---------- Aberto pelo portal: o portal já tem barra de cima e rodapé; fica só o "Atualizar dados" ---------- */
+        .head-acoes { display: none; }
+        body.embutido { --topbar-h: 0px; }
+        body.embutido .topbar, body.embutido .rodape { display: none; }
+        body.embutido .head-acoes { grid-column: 3; justify-self: end; display: flex; gap: 8px; }
+        .menu-btn-embutido { display: none; }
+        body.embutido .head-acoes .busca-topo { flex: 0 1 300px; min-width: 160px; }
+        @media (max-width: 900px) {
+            body.embutido .head-acoes { grid-column: 1; justify-self: stretch; flex-wrap: wrap; }
+            body.embutido .head-acoes .btn-refresh { flex: 1; }
+            body.embutido .head-acoes .busca-topo { flex: 1 1 100%; max-width: none; order: 5; }
+            body.embutido .menu-btn-embutido { display: inline-flex; }
+            /* celular: a busca vai para uma 2ª linha da barra de cima */
+            body:not(.embutido) { --topbar-h: 112px; }
+            .topbar { flex-wrap: wrap; align-content: center; row-gap: 6px; padding-top: 6px; padding-bottom: 6px; }
+            .topbar .busca-topo { order: 10; flex: 1 1 100%; max-width: none; }
+        }
+
+        /* ---------- Cabeçalho fixo ---------- */
+        .page-head {
+            position: sticky; top: var(--topbar-h); z-index: 20;
+            margin: 0 -24px 16px; padding: 20px 24px 14px;
+            display: flex; flex-direction: column; align-items: center;
+            background: rgba(245,246,248,.94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            border-bottom: 1px solid transparent; transition: box-shadow .2s ease, border-color .2s ease;
+        }
+        .page-head.compacto { padding-top: 8px; padding-bottom: 8px; border-bottom-color: var(--borda); box-shadow: 0 8px 20px -14px rgba(11,37,69,.35); }
+        .saudacao-mascote { height: 84px; width: auto; object-fit: contain; margin-bottom: 4px; filter: drop-shadow(0 6px 12px rgba(11,37,69,.18)); }
+        .page-head.compacto .saudacao-mascote { display: none; }
+        .head-row { width: 100%; display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; align-items: center; gap: 12px; }
+        .btn-voltar { grid-column: 1; justify-self: start; display: none; }
+        .btn-voltar.visivel { display: inline-flex; }
+        .btn-voltar:hover { transform: translateX(-2px); }
+        .head-titles { grid-column: 2; text-align: center; min-width: 0; }
+        .header-title { font-family: var(--fonte-titulo); color: var(--navy); font-weight: 600; letter-spacing: -.01em; font-size: 28px; margin: 0 0 2px; }
+        .subtitle { font-size: 14px; color: var(--texto-suave); margin: 0 auto; }
+        .page-head.compacto .header-title { font-size: 19px; margin-bottom: 0; }
+        .page-head.compacto .subtitle { display: none; }
+
+        /* ---------- Filtros ---------- */
+        .painel-filtros { background: #fff; border: 1px solid var(--borda); border-top: 4px solid var(--ouro); border-radius: var(--raio); box-shadow: var(--sombra); padding: 14px 16px; margin-bottom: 16px; }
+        .filtros-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+        .filtros-topo h2 { font-family: var(--fonte-titulo); font-weight: 600; font-size: 17px; color: var(--navy); margin: 0; }
+        .filtros-topo small { color: var(--texto-suave); font-size: 12.5px; margin-left: 8px; font-weight: 500; font-family: var(--fonte); }
+        .filtros-grade { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+        .filtro label { font-size: 10.5px; margin-bottom: 4px; }
+        .filtro select, .filtro input[type=text] { width: 100%; min-width: 0; height: 38px; min-height: 38px; padding: 6px 10px; border: 1.5px solid var(--borda); border-radius: 8px; background: #fff; color: var(--texto); font-size: 13px; }
+        .filtro select.ativo, .filtro input.ativo { border-color: var(--navy); background: var(--info-bg); font-weight: 600; }
+
+        /* ---------- Cartões de indicadores ---------- */
+        .aviso-dados { background: var(--alerta-bg); border: 1px solid #EAD9B5; border-left: 5px solid var(--ouro); border-radius: var(--raio); padding: 12px 16px; margin-bottom: 16px; font-size: 13.5px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+        .aviso-dados.erro { background: var(--perigo-bg); border-color: #F1C9C5; border-left-color: var(--perigo); color: var(--perigo); white-space: pre-wrap; }
+        .grade { display: grid; gap: 14px; margin-bottom: 16px; }
+        .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .g5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .g-graf { grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); }
+        .cartao { min-width: 0; background: #fff; border: 1px solid var(--borda); border-top: 4px solid var(--navy); border-radius: var(--raio); box-shadow: var(--sombra); padding: 14px 16px; }
+        .cartao h3 { font-family: var(--fonte-titulo); font-weight: 600; font-size: 16.5px; color: var(--navy); margin: 0 0 2px; }
+        .cartao .ajuda { font-size: 12.5px; color: var(--texto-suave); margin: 0 0 12px; }
+        .kpi-rotulo { font-size: 11px; font-weight: 700; color: var(--steel); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+        .kpi-valor { font-size: 24px; font-weight: 800; color: var(--navy); line-height: 1.2; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+        .kpi-valor.texto { font-size: 16px; font-weight: 700; }
+        .g4 .kpi-valor:not(.texto), .g5 .kpi-valor { font-size: clamp(17px, 1.45vw, 23px); white-space: nowrap; overflow-wrap: normal; }
+        .kpi-det { font-size: 12px; color: var(--texto-suave); margin-top: 6px; overflow-wrap: anywhere; }
+        button.cartao { text-align: left; cursor: pointer; font: inherit; transition: box-shadow .2s, transform .1s; }
+        button.cartao:hover { box-shadow: 0 10px 28px -12px rgba(11,37,69,.3); transform: translateY(-1px); }
+        .d-MERCEARIA { border-top-color: var(--steel); } .d-FLV { border-top-color: var(--sucesso); }
+        .d-ACOUGUE { border-top-color: var(--perigo); } .d-PADARIA { border-top-color: var(--padaria); }
+        .grafico-area { position: relative; height: 310px; }
+
+        /* Informações sempre centralizadas nas caixas (as colunas das tabelas mantêm o alinhamento para comparar números) */
+        .cartao, button.cartao, .aviso-dados, .rank-item > div:nth-child(2), .filtro label { text-align: center; }
+        .aviso-dados, .tabela-topo, .filtros-topo, .paginacao { justify-content: center; }
+        .filtro select, .filtro input[type=text] { text-align: center; }
+        .rank-pos { justify-self: center; }
+        .form-parametros input { text-align: center; }
+
+        /* Rankings */
+        .ranking { display: flex; flex-direction: column; gap: 8px; }
+        .rank-item { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 10px; background: #F7F8FA; border: 1px solid #EDF0F3; border-radius: 8px; }
+        .rank-pos { width: 26px; height: 26px; border-radius: 7px; background: var(--info-bg); color: var(--navy); font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+        .rank-nome { font-size: 12.5px; font-weight: 700; color: var(--navy); overflow-wrap: anywhere; }
+        .rank-det { font-size: 11px; color: var(--texto-suave); margin-top: 1px; }
+        .rank-valor { font-size: 12.5px; font-weight: 800; color: var(--perigo); white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .barra { height: 4px; background: #E5EAF0; border-radius: 99px; overflow: hidden; margin-top: 5px; }
+        .barra > i { display: block; height: 100%; background: var(--navy); border-radius: 99px; }
+
+        /* Tabelas */
+        .tabela-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+        .tabela-topo .acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+        .tabela-resumo { font-size: 12.5px; color: var(--texto-suave); }
+        .tabela-resumo b { color: var(--navy); }
+        .tabela-wrap { overflow: auto; max-height: 560px; border: 1px solid var(--borda); border-radius: 8px; }
+        table.tabela { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
+        .tabela th { position: sticky; top: 0; z-index: 2; background: #F5F6F8; text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--steel); font-weight: 800; padding: 9px 10px; border-bottom: 1px solid var(--borda); white-space: nowrap; cursor: pointer; user-select: none; }
+        .tabela th:hover { background: var(--info-bg); color: var(--navy); }
+        .tabela td { padding: 8px 10px; border-bottom: 1px solid var(--borda); white-space: nowrap; }
+        .tabela tr:last-child td { border-bottom: 0; }
+        .tabela tbody tr:hover td { background: #FAFBFC; }
+        .tabela .num { text-align: right; font-variant-numeric: tabular-nums; }
+        .tabela .forte { font-weight: 700; color: var(--navy); }
+        .tabela tr.suspeita td { background: var(--alerta-bg); }
+        .paginacao { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding-top: 10px; font-size: 12px; color: var(--texto-suave); }
+        .vazio { padding: 36px; text-align: center; color: var(--texto-suave); }
+
+        /* Janela de senha */
+        .modal-bg { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(7,26,51,.55); justify-content: center; align-items: center; padding: 20px 12px; }
+        .modal { background: #fff; border-radius: var(--raio); width: 100%; max-width: 420px; padding: 24px 28px; box-shadow: 0 20px 50px -20px rgba(0,0,0,.5); }
+        .modal h2 { font-family: var(--fonte-titulo); color: var(--navy); font-weight: 600; font-size: 19px; margin: 0 0 4px; text-align: center; }
+        .modal .modal-sub { font-size: 13px; color: var(--texto-suave); margin-bottom: 18px; text-align: center; }
+        .modal-rodape { display: flex; gap: 10px; justify-content: center; margin-top: 8px; }
+        .aviso-flutuante { position: fixed; left: 50%; bottom: 56px; transform: translate(-50%, 20px); z-index: 3000; background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 22px; font-size: 13.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+        .aviso-flutuante.visivel { opacity: 1; transform: translate(-50%, 0); }
+        .aviso-flutuante.erro { background: var(--perigo); }
+
+        @media (max-width: 1300px) { .g5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .g-graf { grid-template-columns: minmax(0, 1fr); } }
+        @media (max-width: 1100px) { .filtros-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); } .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 900px) {
+            .sidebar { position: fixed; left: -260px; top: 0; bottom: 0; height: auto; transition: left .2s; }
+            .sidebar.aberta { left: 0; box-shadow: 4px 0 20px rgba(0,0,0,.3); }
+            .menu-btn { display: block; }
+            .breadcrumb { display: none; }
+            .topbar { padding: 0 10px; gap: 6px; }
+            .usuario-chip .nome, .ao-vivo, .btn .lbl { display: none; }
+            .topbar .btn { padding: 10px 12px; }
+            .content { padding: 0 14px 30px; }
+            .page-head { margin: 0 -14px 12px; padding: 12px 14px 10px; }
+            .saudacao-mascote { display: none; }
+            .head-row { grid-template-columns: 1fr; gap: 8px; }
+            .btn-voltar, .head-titles { grid-column: 1; }
+            .btn-voltar { justify-self: stretch; }
+            .btn-voltar .lbl { display: inline; }
+            .header-title { font-size: 23px; }
+            .g2 { grid-template-columns: minmax(0, 1fr); }
+        }
+        @media (max-width: 760px) {
+            .login-bg { padding: 16px; }
+            .login-mascote { display: none; }
+            .login-box { max-width: none; padding: 24px 20px; }
+            .filtros-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .g5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .kpi-valor { font-size: 20px; }
+            .grafico-area { height: 260px; }
+        }
+        @media (max-width: 600px) {
+            .rodape { padding: 0 12px; font-size: 10px; letter-spacing: .04em; }
+            .rodape-frase { font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TELA DE LOGIN -->
+    <div class="login-bg" id="tela-login">
+        <img class="login-mascote" src="https://lh3.googleusercontent.com/d/1HWB28t0fo-9uF91zHACVNs20h51x_h-T" alt="Mascote Meu Prata" onerror="this.style.display='none'">
+        <div class="login-box">
+            <img class="login-logo" src="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=768,fit=crop/A3QEzL24VrhovZWw/logo-colorida-dOqlRrGy4rUyV32P.png" alt="Grupo Meu Prata">
+            <h1 class="login-titulo">Painel de Perdas</h1>
+            <div class="slogan-login">É diferente, é todo seu!</div>
+            <!-- primeiro só a conferência; depois aparece o formulário ou o portal, nunca os dois -->
+            <div class="verificando" id="verificando">Verificando seu acesso…</div>
+            <div class="hidden" id="form-login">
+                <div class="campo"><label for="loginUsuario">Usuário</label><input type="text" id="loginUsuario" autocomplete="username"></div>
+                <div class="campo"><label for="loginSenha">Senha</label><input type="password" id="loginSenha" autocomplete="current-password"></div>
+                <label class="manter-conectado" title="Com esta opção marcada, o portal pede usuário e senha só uma vez por dia neste aparelho">
+                    <input type="checkbox" id="manterConectado"> Manter conectado neste aparelho <small>(pede a senha 1 vez por dia)</small>
+                </label>
+                <button class="btn btn-primario" id="btnEntrar" onclick="fazerLogin()">Entrar</button>
+                <div id="msgLogin" class="mensagem"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PORTAL -->
+    <div class="shell hidden" id="shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="brand">
+                <div class="avatar avatar-menu" id="avatar-menu">?</div>
+                <div class="ola-menu" id="ola-menu"></div>
+                <img class="brand-logo" src="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=768,fit=crop/A3QEzL24VrhovZWw/logo-colorida-dOqlRrGy4rUyV32P.png" alt="Grupo Meu Prata">
+                <small>Portal Grupo Meu Prata</small>
+                <span class="slogan">É diferente, é todo seu!</span>
+            </div>
+            <nav class="nav" id="nav"></nav>
+            <div class="versao-app">Versão 26/11 · layout padrão</div>
+        </aside>
+        <div class="menu-fundo" onclick="fecharMenu()"></div>
+
+        <div class="main">
+            <header class="topbar">
+                <button class="menu-btn" onclick="alternarMenu()" aria-label="Menu">☰</button>
+                <nav class="breadcrumb" id="breadcrumb"></nav>
+                <div class="busca-topo" id="busca-topo"><input type="text" id="f-busca" placeholder="🔍 Buscar produto ou código" aria-label="Buscar produto ou código"></div>
+                <div class="espaco"></div>
+                <span class="ao-vivo" id="ao-vivo" title="O portal confere a base a cada 10 minutos"><span class="pulso-dot"></span><span id="sync-status"></span></span>
+                <button class="btn btn-secundario btn-refresh" id="btn-atualizar" onclick="carregarBase(true)" title="Ler a planilha de novo">
+                    <span class="icon">↻</span><span class="lbl">Atualizar</span>
+                </button>
+                <div class="usuario-chip"><div class="avatar" id="avatar-usuario">?</div><div class="nome" id="user-name-display"></div></div>
+                <button class="btn btn-secundario btn-sair" onclick="sair()" title="Sair do portal">Sair</button>
+            </header>
+
+            <main class="content">
+                <div class="page-head" id="page-head">
+                    <img class="saudacao-mascote hidden" id="mascote-head" loading="lazy" src="https://lh3.googleusercontent.com/d/1HWB28t0fo-9uF91zHACVNs20h51x_h-T" alt="Mascote Meu Prata" onerror="this.style.display='none'">
+                    <div class="head-row">
+                        <button class="btn btn-primario btn-voltar" id="btn-voltar" onclick="irPara('geral')"><span>←</span><span class="lbl">Voltar à visão geral</span></button>
+                        <div class="head-titles">
+                            <div class="header-title" id="page-title">Carregando...</div>
+                            <div class="subtitle" id="page-subtitle"></div>
+                        </div>
+                        <!-- só aparece aberto pelo portal, no lugar da barra de cima -->
+                        <div class="head-acoes">
+                            <button class="btn btn-secundario menu-btn-embutido" onclick="alternarMenu()" aria-label="Menu">☰</button>
+                            <button class="btn btn-secundario btn-refresh" id="btn-atualizar-embutido" onclick="carregarBase(true)" title="Ler a planilha de novo"><span class="icon">↻</span> Atualizar dados</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="erro" class="aviso-dados erro hidden"></div>
+
+                <section class="painel-filtros hidden" id="painel-filtros">
+                    <div class="filtros-topo">
+                        <h2>Filtros <small id="filtros-resumo"></small></h2>
+                        <button class="btn btn-secundario btn-peq" onclick="limparFiltros()">Limpar filtros</button>
+                    </div>
+                    <div class="filtros-grade" id="filtros"></div>
+                </section>
+
+                <div id="conteudo"></div>
+            </main>
+
+            <footer class="rodape">
+                <span>Portal Grupo Meu Prata</span>
+                <span class="rodape-frase">É diferente, é todo seu!</span>
+            </footer>
+        </div>
+    </div>
+
+    <div class="aviso-flutuante" id="aviso-flutuante" role="status" aria-live="polite"></div>
+
+    <script type="application/json" id="sessao-inicial"><?!= sessaoJson ?></script>
+    <script type="application/json" id="modo-pagina"><?!= modoJson ?></script>
+    <script>
+        // Como a página foi aberta. O servidor lê os parâmetros do link (?painel=1 e ?embutido=1).
+        const MODO = (function() {
+            try { return JSON.parse(document.getElementById('modo-pagina').textContent) || {}; }
+            catch (e) { return {}; }
+        })();
+
+        // MODO PAINEL (?painel=1): numa caixa da tela inicial do Portal de Links. Vale por cima do modo "aberto pelo portal".
+        function aplicarModoPainel() {
+            document.documentElement.classList.add('modo-painel');
+            document.body.classList.remove('embutido');
+        }
+
+        // ABERTO PELO PORTAL (numa aba): sozinho, o Apps Script põe a página 2 molduras abaixo da janela;
+        // dentro de uma aba do portal ela fica mais funda. Também vale o link com ?embutido=1.
+        const EMBUTIDO = (function() {
+            try {
+                let w = window, nivel = 0;
+                while (w !== window.top && nivel < 10) { w = w.parent; nivel++; }
+                return nivel > 2 || MODO.embutido === true;
+            } catch (e) { return false; }
+        })();
+        if (MODO.painel === true || /[?&]painel=1(&|$)/.test(location.search)) aplicarModoPainel();
+        else if (EMBUTIDO) document.body.classList.add('embutido');
+        // reserva: o Google também informa os parâmetros do link por aqui
+        try {
+            google.script.url.getLocation(function(loc) {
+                if (loc && loc.parameter && loc.parameter.painel === '1') aplicarModoPainel();
+            });
+        } catch (e) {}
+        // aberto pelo portal: a barra de cima some, então a busca vai para junto do "Atualizar dados"
+        if (document.body.classList.contains('embutido')) {
+            document.querySelector('.head-acoes').prepend(document.getElementById('busca-topo'));
+        }
+
+        const SESSAO_INICIAL = (function() {
+            try { return JSON.parse(document.getElementById('sessao-inicial').textContent); }
+            catch (e) { return null; }
+        })();
+
+        // Índices de cada linha da base compacta (ver montarPacote_ no Codigo.gs)
+        const L_LOJA = 0, L_DATA = 1, L_PROD = 2, L_USER = 3, L_QTD = 4, L_UNIT = 5, L_TOTAL = 6;
+        const P_COD = 0, P_DESC = 1, P_SECAO = 2, P_DIV = 3, P_GRUPO = 4, P_SUB = 5, P_CHAVE = 6;
+
+        // Vêm do servidor (a diretoria edita na tela de Parâmetros):
+        // inicio = valores para conferir antes desta data ficam fora do painel; qtd, unit, total = limites para conferir
+        let parametros = { inicio: '2026-10-01', qtd: 1000, unit: 1000, total: 5000 };
+        let podeEditar = false;
+        const LIMITE_PNG = 800; // uma imagem maior que isso passa do tamanho que o navegador aceita
+        const POR_PAGINA = 100;
+        const INTERVALO_MS = 10 * 60 * 1000;
+
+        const DIVISOES = [
+            { k: 'MERCEARIA', nome: 'Mercearia', cor: '#5B6B82' },
+            { k: 'FLV', nome: 'FLV', cor: '#1E7145' },
+            { k: 'ACOUGUE', nome: 'Açougue', cor: '#A3241C' },
+            { k: 'PADARIA', nome: 'Padaria', cor: '#285AA6' }
+        ];
+        const nomeDivisao = k => (DIVISOES.find(d => d.k === k) || { nome: k }).nome;
+
+        const CAMPOS = [
+            { k: 'LOJA', rotulo: 'Loja', todos: 'Todas as lojas', pega: l => base.lojas[l[L_LOJA]] },
+            { k: 'ANO', rotulo: 'Ano', todos: 'Todos os anos', pega: l => periodos[l[L_DATA]].ano, rotuloDe: v => v },
+            { k: 'MES', rotulo: 'Mês', todos: 'Todos os meses', pega: l => periodos[l[L_DATA]].mes, rotuloDe: v => v ? v.slice(5) + '/' + v.slice(0, 4) : '' },
+            { k: 'SEMANA', rotulo: 'Semana', todos: 'Todas as semanas', pega: l => periodos[l[L_DATA]].semana, rotuloDe: v => rotuloSemana[v] || v },
+            { k: 'USUARIO', rotulo: 'Usuário', todos: 'Todos os usuários', pega: l => base.usuarios[l[L_USER]] },
+            { k: 'SECAO', rotulo: 'Seção', todos: 'Todas as seções', pega: l => base.produtos[l[L_PROD]][P_SECAO] },
+            { k: 'GRUPO', rotulo: 'Grupo', todos: 'Todos os grupos', pega: l => base.produtos[l[L_PROD]][P_GRUPO] },
+            { k: 'SUBGRUPO', rotulo: 'Subgrupo', todos: 'Todos os subgrupos', pega: l => base.produtos[l[L_PROD]][P_SUB] }
+        ];
+
+        let base = null, periodos = [], rotuloSemana = {}, textoProduto = [];
+        let filtros = {}, buscaProduto = '', filtradas = [];
+        let visao = 'geral', grafico = null, atualizando = false, timerVersao = null;
+        const estadoTabela = {};
+        let userData = { nome: '', token: '' };
+
+        const $ = id => document.getElementById(id);
+        const conteudo = $('conteudo');
+        const pageHead = $('page-head');
+
+        function esc(s) {
+            return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+        const moeda = v => (v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        const qtd = v => (v || 0).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
+        const inteiro = v => (v || 0).toLocaleString('pt-BR');
+        const dataBR = iso => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : '';
+        const normal = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+        function avisar(texto, erro) {
+            const el = $('aviso-flutuante');
+            el.textContent = texto;
+            el.classList.toggle('erro', !!erro);
+            el.classList.add('visivel');
+            setTimeout(() => el.classList.remove('visivel'), erro ? 4500 : 2500);
+        }
+
+        // CABEÇALHO FIXO: reduz ao rolar (entra em 60px, só volta perto do topo).
+        // A altura que ele perde vira margem embaixo: o conteúdo não sai do lugar, e a página não pula
+        // de volta para o topo (era isso que fazia a tela tremer).
+        function ajustarCabecalho(compacto) {
+            if (pageHead.classList.contains('compacto') === compacto) return;
+            pageHead.style.marginBottom = '';
+            if (compacto) {
+                const cheia = pageHead.offsetHeight;
+                const margem = parseFloat(getComputedStyle(pageHead).marginBottom) || 0;
+                pageHead.style.marginBottom = (margem + cheia) + 'px'; // sobra antes de medir: a página nunca encolhe
+                pageHead.classList.add('compacto');
+                pageHead.style.marginBottom = (margem + cheia - pageHead.offsetHeight) + 'px';
+            } else {
+                pageHead.classList.remove('compacto');
+            }
+        }
+        window.addEventListener('scroll', function() {
+            const y = window.scrollY;
+            if (y > 60) ajustarCabecalho(true);
+            else if (y < 10) ajustarCabecalho(false);
+        }, { passive: true });
+
+        function alternarMenu() { $('sidebar').classList.toggle('aberta'); }
+        function fecharMenu() { $('sidebar').classList.remove('aberta'); }
+
+        // ===== LOGIN =====
+        $('loginUsuario').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('loginSenha').focus(); } });
+        $('loginSenha').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fazerLogin(); } });
+
+        function guardarLocal(c, v) { try { localStorage.setItem(c, v); } catch (e) {} }
+        function lerLocal(c) { try { return localStorage.getItem(c); } catch (e) { return null; } }
+        function apagarLocal(c) { try { localStorage.removeItem(c); } catch (e) {} }
+
+        function fazerLogin() {
+            const usuario = $('loginUsuario').value, senha = $('loginSenha').value;
+            const msg = $('msgLogin'), btn = $('btnEntrar');
+            if (!usuario || !senha) { msg.className = 'mensagem msg-erro'; msg.innerText = 'Preencha usuário e senha.'; return; }
+            btn.innerText = 'Verificando...'; btn.disabled = true; msg.innerText = '';
+            const falha = t => { btn.innerText = 'Entrar'; btn.disabled = false; msg.className = 'mensagem msg-erro'; msg.innerText = t; };
+            google.script.run
+                .withSuccessHandler(function(r) {
+                    if (!r.sucesso) return falha(r.mensagem);
+                    const manter = $('manterConectado').checked;
+                    guardarLocal('pl_manter', manter ? '1' : '0');
+                    if (manter && r.tokenDia) guardarLocal('pl_passe_dia', r.tokenDia); else apagarLocal('pl_passe_dia');
+                    entrarComSessao(r);
+                })
+                .withFailureHandler(e => falha('Erro no servidor: ' + (e && e.message ? e.message : e)))
+                .realizarLogin(usuario, senha);
+        }
+
+        // Fim da conferência sem sessão: a mensagem "Verificando…" dá lugar ao formulário.
+        function mostrarFormulario(mensagem) {
+            $('verificando').classList.add('hidden');
+            $('form-login').classList.remove('hidden');
+            const msg = $('msgLogin');
+            msg.className = 'mensagem';
+            msg.innerText = mensagem || '';
+            $('btnEntrar').innerText = 'Entrar';
+            $('btnEntrar').disabled = false;
+        }
+
+        // Se a conferência passar de 20 s sem resposta, o formulário é liberado (a tela nunca fica presa).
+        // Resposta que chegar depois disso é ignorada, para não aparecerem o formulário e o painel juntos.
+        function retomarSessaoGuardada() {
+            const passe = lerLocal('pl_passe_dia');
+            if (!passe) return mostrarFormulario();
+            let respondeu = false;
+            const limite = setTimeout(function() {
+                if (respondeu) return;
+                respondeu = true;
+                mostrarFormulario('A conferência demorou. Entre com usuário e senha.');
+            }, 20000);
+            const voltar = t => { apagarLocal('pl_passe_dia'); mostrarFormulario(t); };
+            google.script.run
+                .withSuccessHandler(function(r) {
+                    if (respondeu) return;
+                    respondeu = true; clearTimeout(limite);
+                    if (r && r.sucesso) { if (r.tokenDia) guardarLocal('pl_passe_dia', r.tokenDia); entrarComSessao(r); }
+                    else voltar('Sua conexão de hoje expirou. Entre novamente.');
+                })
+                .withFailureHandler(function() {
+                    if (respondeu) return;
+                    respondeu = true; clearTimeout(limite);
+                    mostrarFormulario('Não foi possível conferir seu acesso agora. Entre com usuário e senha.');
+                })
+                .retomarSessao(passe);
+        }
+
+        function capitalizar(t) { return String(t || '').toLowerCase().replace(/(^|\s)(\S)/g, (m, e, l) => e + l.toUpperCase()); }
+        function iniciais(n) { return String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase(); }
+
+        function entrarComSessao(s) {
+            userData = { nome: s.usuario, token: s.token || '' };
+            podeEditar = !!s.podeEditar;
+            if (s.parametros) parametros = s.parametros;
+            $('tela-login').classList.add('hidden');
+            $('shell').classList.remove('hidden');
+            // externo: o nome vem da coluna C da aba USUARIOS EXTERNOS; padrão: tirado do login, como antes
+            const nomeVisivel = (s.nomeExibicao || s.usuario).trim();
+            const ola = 'Olá, ' + capitalizar(nomeVisivel.split(/[\s.@_]+/)[0]);
+            $('user-name-display').innerText = ola;
+            $('ola-menu').innerText = ola;
+            $('ola-menu').title = nomeVisivel;
+            // círculo com as iniciais em dois lugares: no alto do menu (computador) e na barra de cima (celular)
+            const avatares = [$('avatar-usuario'), $('avatar-menu')];
+            avatares.forEach(a => { a.innerText = iniciais(capitalizar(nomeVisivel.replace(/[.@_]+/g, ' '))); });
+            if (!userData.token) {
+                mostrarErro('O painel não conseguiu gerar sua sessão: ' + (s.tokenErro || 'erro desconhecido') + '\nConfigure a propriedade SSO_CHAVE no projeto.');
+                $('page-title').innerText = 'Painel de Perdas';
+                return;
+            }
+            iniciarBase();
+            timerVersao = setInterval(verificarVersao, INTERVALO_MS);
+            // uma chamada só, em paralelo com a base: grava o histórico de acesso e traz a foto
+            google.script.run
+                .withSuccessHandler(function(r) {
+                    const url = r && r.foto;
+                    if (!url || !userData.nome) return;
+                    avatares.forEach(a => {
+                        const img = document.createElement('img');
+                        img.alt = ''; img.referrerPolicy = 'no-referrer'; img.loading = 'lazy';
+                        img.onerror = () => img.remove(); // sem foto, as iniciais continuam aparecendo
+                        img.src = url;
+                        a.appendChild(img);
+                    });
+                })
+                .withFailureHandler(function() {})
+                .aoEntrar(userData.token);
+        }
+
+        function sair() {
+            apagarLocal('pl_passe_dia');
+            apagarBaseLocal(); // os dados não ficam no aparelho depois de sair
+            clearInterval(timerVersao);
+            if (grafico) { grafico.destroy(); grafico = null; }
+            base = null; filtros = {}; buscaProduto = ''; filtradas = []; visao = 'geral';
+            vendas = null; vendasErro = ''; lojasDivisao = '';
+            userData = { nome: '', token: '' };
+            fecharMenu();
+            conteudo.innerHTML = '';
+            $('avatar-usuario').innerText = '?';
+            $('avatar-menu').innerText = '?';
+            $('ola-menu').innerText = '';
+            $('f-busca').value = '';
+            $('painel-filtros').classList.add('hidden');
+            $('erro').classList.add('hidden');
+            $('shell').classList.add('hidden');
+            $('tela-login').classList.remove('hidden');
+            $('loginSenha').value = '';
+            mostrarFormulario();
+        }
+
+        // Se o servidor disser que a pessoa não pode mais entrar (saiu da LOGIN, externo desativado ou sem este
+        // painel liberado, ou passe vencido), volta para a tela de entrada com o aviso. Devolve true se tratou.
+        function sessaoEncerrada(e) {
+            const texto = e && e.message ? e.message : String(e || '');
+            if (texto.indexOf('SESSAO_ENCERRADA') === -1) return false;
+            if (!userData.nome) return true;
+            sair();
+            $('msgLogin').className = 'mensagem msg-erro';
+            $('msgLogin').innerText = texto.replace(/^.*SESSAO_ENCERRADA:\s*/, '');
+            return true;
+        }
+
+        // ===== DADOS =====
+        // Aviso vermelho no alto; com "acao", ganha o botão "↻ Tentar de novo" (a tela nunca fica presa).
+        function mostrarErro(texto, acao) {
+            const e = $('erro');
+            e.innerHTML = '<span>' + esc(texto) + '</span>';
+            if (acao) {
+                const b = document.createElement('button');
+                b.className = 'btn btn-secundario btn-peq';
+                b.textContent = '↻ Tentar de novo';
+                b.onclick = function() { e.classList.add('hidden'); acao(); };
+                e.appendChild(b);
+            }
+            e.classList.remove('hidden');
+        }
+
+        function marcarHorario(erro) {
+            $('ao-vivo').classList.toggle('erro', !!erro);
+            $('sync-status').innerText = erro || 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        // ===== CÓPIA DA BASE NO NAVEGADOR: da segunda abertura em diante a tela aparece na hora =====
+        const CHAVE_LOCAL = 'atual-v2'; // muda junto com o "v2" do Codigo.gs: cópias de formato antigo são ignoradas
+        function abrirBanco() {
+            return new Promise((ok, erro) => {
+                const r = indexedDB.open('perdas', 1);
+                r.onupgradeneeded = () => r.result.createObjectStore('base');
+                r.onsuccess = () => ok(r.result);
+                r.onerror = () => erro(r.error);
+            });
+        }
+        // Se o navegador não permitir guardar, o portal só baixa a base toda vez.
+        async function lerBaseLocal(chave = CHAVE_LOCAL) {
+            try {
+                const banco = await abrirBanco();
+                return await new Promise(ok => {
+                    const q = banco.transaction('base').objectStore('base').get(chave);
+                    q.onsuccess = () => ok(q.result || null);
+                    q.onerror = () => ok(null);
+                });
+            } catch (e) { return null; }
+        }
+        async function gravarBaseLocal(valor, chave = CHAVE_LOCAL) {
+            try {
+                const banco = await abrirBanco();
+                banco.transaction('base', 'readwrite').objectStore('base').put(valor, chave);
+            } catch (e) {}
+        }
+        async function apagarBaseLocal() {
+            try {
+                const banco = await abrirBanco();
+                banco.transaction('base', 'readwrite').objectStore('base').clear();
+            } catch (e) {}
+        }
+
+        // ===== VENDA (carrega depois da perda, sem atrasar a abertura do painel) =====
+        const CHAVE_VENDAS = 'vendas-v1';
+        let vendas = null, vendasCarregando = false, vendasErro = '', periodosVenda = [];
+
+        function aplicarVendas(pacote) {
+            vendas = pacote;
+            vendasErro = '';
+            periodosVenda = pacote.datas.map(infoPeriodo);
+            if (base && visao === 'lojas') renderizar();
+        }
+
+        async function iniciarVendas() {
+            const local = await lerBaseLocal(CHAVE_VENDAS);
+            if (!userData.nome) return;
+            if (local) {
+                try { aplicarVendas(await abrirPacote(local)); return; } catch (e) {}
+            }
+            carregarVendas(false);
+        }
+
+        function tentarVendasDeNovo() {
+            vendasErro = '';
+            carregarVendas(false);
+            renderizar(); // mostra "Carregando a venda…" enquanto espera
+        }
+
+        function carregarVendas(forcar) {
+            if (vendasCarregando || !userData.token) return;
+            vendasCarregando = true;
+            const sabeAbrir = typeof DecompressionStream !== 'undefined';
+            const falhou = function(e) {
+                vendasCarregando = false;
+                if (sessaoEncerrada(e)) return;
+                vendasErro = e && e.message ? e.message : 'Erro ao consultar a planilha de vendas.';
+                if (base && visao === 'lojas') renderizar();
+            };
+            google.script.run
+                .withSuccessHandler(async function(resposta) {
+                    if (!userData.nome) { vendasCarregando = false; return; }
+                    try {
+                        aplicarVendas(sabeAbrir ? await abrirPacote(resposta) : JSON.parse(resposta));
+                        if (sabeAbrir) gravarBaseLocal(resposta, CHAVE_VENDAS);
+                        vendasCarregando = false;
+                    } catch (e) { falhou(e); }
+                })
+                .withFailureHandler(falhou)
+                .obterVendas(userData.token, !!forcar, !sabeAbrir);
+        }
+
+        async function abrirPacote(compactado) {
+            const bin = atob(compactado), bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            const fluxo = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+            return JSON.parse(await new Response(fluxo).text());
+        }
+
+        function aplicarBase(pacote) {
+            prepararBase(pacote);
+            marcarHorario();
+            montarFiltros();
+            renderizar();
+            if (!vendas && !vendasCarregando) iniciarVendas();
+        }
+
+        // Mostra a cópia guardada e confere em seguida se a planilha tem novidade.
+        async function iniciarBase() {
+            const local = await lerBaseLocal();
+            if (!userData.nome) return;
+            if (local) {
+                try {
+                    aplicarBase(await abrirPacote(local));
+                    verificarVersao(true);
+                    return;
+                } catch (e) { apagarBaseLocal(); }
+            }
+            carregarBase(false);
+        }
+
+        // Falha ao buscar a base: tenta de novo sozinho mais 2 vezes (2 s e 4 s depois); se continuar, mostra o botão.
+        function carregarBase(forcar, tentativa = 0) {
+            if (atualizando || !userData.token) return;
+            atualizando = true;
+            if (forcar) carregarVendas(true);
+            const btns = [$('btn-atualizar'), $('btn-atualizar-embutido')];
+            btns.forEach(b => { b.classList.add('girando'); b.disabled = true; });
+            $('erro').classList.add('hidden');
+            if (!base) { $('page-title').innerText = 'Carregando...'; $('page-subtitle').innerText = 'Lendo a base de perdas. A primeira leitura pode levar até 1 minuto.'; }
+            const fim = () => { atualizando = false; btns.forEach(b => { b.classList.remove('girando'); b.disabled = false; }); };
+            const sabeAbrir = typeof DecompressionStream !== 'undefined';
+            const falhou = function(e) {
+                fim();
+                if (sessaoEncerrada(e)) return;
+                if (tentativa < 2) {
+                    if (!base) $('page-subtitle').innerText = 'A planilha demorou a responder. Tentando de novo…';
+                    setTimeout(() => carregarBase(forcar, tentativa + 1), 2000 * (tentativa + 1));
+                    return;
+                }
+                marcarHorario('Falha ao atualizar');
+                mostrarErro('Não foi possível carregar a base de perdas. ' + (e && e.message ? e.message.replace(/^Exception:\s*/, '') : ''), () => carregarBase(forcar));
+                if (!base) { $('page-title').innerText = 'Painel de Perdas'; $('page-subtitle').innerText = ''; }
+            };
+            google.script.run
+                .withSuccessHandler(async function(resposta) {
+                    if (!userData.nome) return fim();
+                    try {
+                        aplicarBase(sabeAbrir ? await abrirPacote(resposta) : JSON.parse(resposta));
+                        if (sabeAbrir) gravarBaseLocal(resposta);
+                        fim();
+                    } catch (e) { falhou(e); }
+                })
+                .withFailureHandler(falhou)
+                .obterDadosPerdas(userData.token, !!forcar, !sabeAbrir);
+        }
+
+        // Só baixa a base de novo se ela mudou; também renova o passe de quem deixa o portal aberto.
+        function verificarVersao(mesmoEscondida) {
+            if ((mesmoEscondida !== true && document.visibilityState !== 'visible') || !userData.token || atualizando) return;
+            google.script.run
+                .withSuccessHandler(function(r) {
+                    if (r.token) userData.token = r.token;
+                    if (r.vendasVersao && vendas && r.vendasVersao !== vendas.versao) carregarVendas(false);
+                    const mudou = r.parametros && JSON.stringify(r.parametros) !== JSON.stringify(parametros);
+                    if (mudou) parametros = r.parametros;
+                    if (base && r.versao !== base.versao) { if (mudou) aplicarParametros(); carregarBase(false); return; }
+                    marcarHorario();
+                    if (mudou && base) { aplicarParametros(); if (visao !== 'parametros') renderizar(); }
+                })
+                .withFailureHandler(e => { if (!sessaoEncerrada(e)) marcarHorario('Falha ao atualizar'); })
+                .verificarVersao(userData.token);
+        }
+
+        // Semana ISO: segunda a domingo
+        function infoPeriodo(iso) {
+            if (!iso) return { ano: '', mes: '', semana: '' };
+            const [a, m, d] = iso.split('-').map(Number);
+            const ini = new Date(a, m - 1, d);
+            ini.setDate(ini.getDate() - ((ini.getDay() + 6) % 7));
+            const fimS = new Date(ini); fimS.setDate(fimS.getDate() + 6);
+            const quinta = new Date(ini); quinta.setDate(quinta.getDate() + 3);
+            const ref = new Date(quinta.getFullYear(), 0, 4);
+            ref.setDate(ref.getDate() - ((ref.getDay() + 6) % 7));
+            const n = Math.round((ini - ref) / 86400000 / 7) + 1;
+            const dia = x => String(x.getDate()).padStart(2, '0') + '/' + String(x.getMonth() + 1).padStart(2, '0');
+            const semana = quinta.getFullYear() + '-S' + String(n).padStart(2, '0');
+            rotuloSemana[semana] = 'Sem. ' + String(n).padStart(2, '0') + ' · ' + dia(ini) + ' a ' + dia(fimS) + '/' + fimS.getFullYear();
+            return { ano: String(a), mes: iso.slice(0, 7), semana: semana };
+        }
+
+        function prepararBase(b) {
+            b.todas = b.linhas;
+            base = b;
+            aplicarParametros();
+            rotuloSemana = {};
+            periodos = b.datas.map(infoPeriodo);
+            textoProduto = b.produtos.map(p => normal(p[P_COD] + ' ' + p[P_DESC]));
+        }
+
+        const suspeita = l => Math.abs(l[L_QTD]) >= parametros.qtd || Math.abs(l[L_UNIT]) >= parametros.unit || Math.abs(l[L_TOTAL]) >= parametros.total;
+
+        // Valor para conferir com data antes do início fica fora do painel (linhas sem data continuam).
+        function aplicarParametros() {
+            base.linhas = base.todas.filter(l => {
+                const iso = base.datas[l[L_DATA]];
+                return !(iso && iso < parametros.inicio && suspeita(l));
+            });
+        }
+
+        // ===== FILTROS (cada lista mostra só o que existe dentro dos outros filtros) =====
+        function ordenarOpcoes(a, b) { return String(a).localeCompare(String(b), 'pt-BR', { numeric: true, sensitivity: 'base' }); }
+
+        function montarFiltros() {
+            const caixa = $('filtros');
+            $('painel-filtros').classList.remove('hidden');
+            caixa.innerHTML = CAMPOS.map(c =>
+                `<div class="filtro"><label for="f-${c.k}">${c.rotulo}</label><select id="f-${c.k}" data-k="${c.k}"></select></div>`).join('');
+            caixa.querySelectorAll('select').forEach(s => s.onchange = function() {
+                if (s.value) filtros[s.dataset.k] = s.value; else delete filtros[s.dataset.k];
+                renderizar();
+            });
+            // a busca de produto fica na barra de cima (padrão Meu Prata) e continua filtrando igual; Esc limpa
+            const busca = $('f-busca');
+            busca.value = buscaProduto;
+            let t = null;
+            busca.oninput = function() { clearTimeout(t); t = setTimeout(() => { buscaProduto = busca.value; renderizar(); }, 250); };
+            busca.onkeydown = function(e) {
+                if (e.key !== 'Escape' || !busca.value) return;
+                busca.value = ''; buscaProduto = ''; renderizar();
+            };
+        }
+
+        function limparFiltros() {
+            filtros = {}; buscaProduto = '';
+            $('f-busca').value = '';
+            renderizar();
+        }
+
+        function aplicarFiltros() {
+            // Numa divisão, as listas mostram só o que é dela; seção, grupo ou subgrupo de outra divisão é limpo.
+            const divAtiva = DIVISOES.some(d => d.k === visao);
+            if (divAtiva) {
+                [['SECAO', P_SECAO], ['GRUPO', P_GRUPO], ['SUBGRUPO', P_SUB]].forEach(([k, indice]) => {
+                    if (filtros[k] && !base.produtos.some(p => p[P_CHAVE] === visao && p[indice] === filtros[k])) delete filtros[k];
+                });
+            }
+            const ativos = CAMPOS.filter(c => filtros[c.k]);
+            const termo = normal(buscaProduto).trim();
+            const opcoes = {};
+            CAMPOS.forEach(c => opcoes[c.k] = new Set());
+            const resultado = [];
+            let contagem = 0;
+            for (const l of base.linhas) {
+                if (termo && !textoProduto[l[L_PROD]].includes(termo)) continue;
+                const naDivisao = !divAtiva || base.produtos[l[L_PROD]][P_CHAVE] === visao;
+                let falhas = 0, campoFalho = null;
+                for (const c of ativos) {
+                    if (c.pega(l) !== filtros[c.k]) { falhas++; campoFalho = c; if (falhas > 1) break; }
+                }
+                if (falhas === 0) {
+                    resultado.push(l);
+                    if (naDivisao) {
+                        contagem++;
+                        for (const c of CAMPOS) opcoes[c.k].add(c.pega(l));
+                    }
+                } else if (falhas === 1 && naDivisao) {
+                    opcoes[campoFalho.k].add(campoFalho.pega(l)); // a lista do filtro em uso continua mostrando as alternativas
+                }
+            }
+            filtradas = resultado;
+            CAMPOS.forEach(c => {
+                const s = $('f-' + c.k);
+                const valores = Array.from(opcoes[c.k]).filter(v => v !== '').sort(ordenarOpcoes);
+                if (filtros[c.k] && !valores.includes(filtros[c.k])) valores.unshift(filtros[c.k]);
+                s.innerHTML = `<option value="">${c.todos}</option>` + valores.map(v => `<option value="${esc(v)}">${esc(c.rotuloDe ? c.rotuloDe(v) : v)}</option>`).join('');
+                s.value = filtros[c.k] || '';
+                s.classList.toggle('ativo', !!filtros[c.k]);
+            });
+            $('f-busca').classList.toggle('ativo', !!termo);
+            const n = ativos.length + (termo ? 1 : 0);
+            $('filtros-resumo').textContent = inteiro(contagem) + ' registros' + (n ? ' · ' + n + (n > 1 ? ' filtros ativos' : ' filtro ativo') : '');
+        }
+
+        function somar(linhas) {
+            let valor = 0, quantidade = 0;
+            for (const l of linhas) { valor += l[L_TOTAL]; quantidade += l[L_QTD]; }
+            return { valor, quantidade, registros: linhas.length };
+        }
+
+        function agrupar(linhas, chaveDe, criar) {
+            const mapa = new Map();
+            for (const l of linhas) {
+                const k = chaveDe(l);
+                let g = mapa.get(k);
+                if (!g) { g = Object.assign({ valor: 0, quantidade: 0, registros: 0 }, criar(l)); mapa.set(k, g); }
+                g.valor += l[L_TOTAL]; g.quantidade += l[L_QTD]; g.registros++;
+            }
+            return Array.from(mapa.values());
+        }
+        const porLoja = linhas => agrupar(linhas, l => l[L_LOJA], l => ({ loja: base.lojas[l[L_LOJA]] }));
+        const porProduto = linhas => agrupar(linhas, l => base.produtos[l[L_PROD]][P_COD], l => {
+            const p = base.produtos[l[L_PROD]];
+            return { codigo: p[P_COD], produto: p[P_DESC], secao: p[P_SECAO], divisao: nomeDivisao(p[P_CHAVE]) };
+        });
+        const daDivisao = (linhas, k) => linhas.filter(l => base.produtos[l[L_PROD]][P_CHAVE] === k);
+
+        // ===== NAVEGAÇÃO =====
+        const VISOES = {
+            geral: { titulo: 'Painel de Perdas', sub: 'Perdas por loja, produto e divisão.' },
+            lojas: { titulo: 'Perdas por loja', sub: 'Comparativo de todas as lojas nos filtros atuais.' },
+            produtos: { titulo: 'Perdas por produto', sub: 'Produtos somados, do maior para o menor valor.' },
+            conferir: { titulo: 'Valores para conferir', sub: 'Linhas com quantidade ou valor fora do normal.' },
+            parametros: { titulo: 'Parâmetros', sub: 'Regras dos valores para conferir, para todos os usuários.' }
+        };
+        DIVISOES.forEach(d => VISOES[d.k] = { titulo: 'Perdas · ' + d.nome, sub: 'Registros da divisão ' + d.nome + ' nos filtros atuais.' });
+
+        function irPara(v) {
+            visao = v;
+            fecharMenu();
+            window.scrollTo(0, 0);
+            ajustarCabecalho(false);
+            renderizar();
+        }
+
+        function desenharNav() {
+            // [ícone][nome]: recolhido aparece só o ícone; o nome vai no title (aparece ao parar o mouse)
+            const item = (v, icone, nome, extra) => `<a data-v="${v}" class="${visao === v ? 'ativo' : ''}" title="${esc(nome)}"><span class="nav-curto">${icone}</span><span class="nav-resto">${esc(nome)}</span>${extra ? `<span class="contagem">${extra}</span>` : ''}</a>`;
+            const icones = { MERCEARIA: '📦', FLV: '🥦', ACOUGUE: '🥩', PADARIA: '🥖' };
+            const nSuspeitas = filtradas.filter(suspeita).length;
+            const nav = $('nav');
+            nav.innerHTML = '<div class="nav-group">Painel</div>' +
+                item('geral', '📊', 'Visão geral') + item('lojas', '🏬', 'Lojas') + item('produtos', '🏷️', 'Produtos') +
+                '<div class="nav-group">Divisões</div>' +
+                DIVISOES.map(d => item(d.k, icones[d.k], d.nome)).join('') +
+                '<div class="nav-group">Qualidade</div>' +
+                item('conferir', '⚠️', 'Valores para conferir', nSuspeitas ? inteiro(nSuspeitas) : '') +
+                (podeEditar ? '<div class="nav-group">Diretoria</div>' + item('parametros', '⚙️', 'Parâmetros') : '');
+            nav.querySelectorAll('a').forEach(a => a.onclick = () => irPara(a.dataset.v));
+        }
+
+        function renderizar() {
+            if (!base) return;
+            if (!VISOES[visao] || (visao === 'parametros' && !podeEditar)) visao = 'geral';
+            $('painel-filtros').classList.toggle('hidden', visao === 'parametros');
+            aplicarFiltros();
+            desenharNav();
+            const v = VISOES[visao];
+            $('page-title').innerText = v.titulo;
+            $('page-subtitle').innerText = v.sub;
+            $('mascote-head').classList.toggle('hidden', visao !== 'geral');
+            $('btn-voltar').classList.toggle('visivel', visao !== 'geral');
+            const bc = $('breadcrumb');
+            bc.innerHTML = visao === 'geral'
+                ? '<span class="crumb-current">Painel de Perdas</span>'
+                : `<button onclick="irPara('geral')">Painel de Perdas</button><span class="sep">›</span><span class="crumb-current">${esc(v.titulo)}</span>`;
+
+            if (grafico) { grafico.destroy(); grafico = null; }
+            if (visao === 'geral') renderGeral();
+            else if (visao === 'lojas') renderLojas();
+            else if (visao === 'produtos') renderProdutos();
+            else if (visao === 'conferir') renderConferir();
+            else if (visao === 'parametros') renderParametros();
+            else renderDivisao(visao);
+        }
+
+        // ===== VISÃO GERAL =====
+        function kpi(rotulo, valor, det, classe, comoTexto) {
+            return `<div class="cartao ${classe || ''}"><div class="kpi-rotulo">${esc(rotulo)}</div><div class="kpi-valor ${comoTexto ? 'texto' : ''}">${esc(valor)}</div><div class="kpi-det">${esc(det)}</div></div>`;
+        }
+
+        function htmlRanking(lista, nomeDe, detDe) {
+            if (!lista.length) return '<p class="vazio">Nada encontrado nos filtros atuais.</p>';
+            const maior = Math.max(...lista.map(i => Math.abs(i.valor))) || 1;
+            return '<div class="ranking">' + lista.map((i, n) => `<div class="rank-item"><div class="rank-pos">${n + 1}</div>
+                <div><div class="rank-nome">${esc(nomeDe(i))}</div><div class="rank-det">${esc(detDe(i))}</div><div class="barra"><i style="width:${Math.abs(i.valor) / maior * 100}%"></i></div></div>
+                <div class="rank-valor">${moeda(i.valor)}</div></div>`).join('') + '</div>';
+        }
+
+        function renderGeral() {
+            const t = somar(filtradas);
+            const divs = DIVISOES.map(d => Object.assign({ d }, somar(daDivisao(filtradas, d.k))));
+            const maiorDiv = divs.slice().sort((a, b) => b.valor - a.valor)[0];
+            const produtos = porProduto(filtradas).sort((a, b) => b.valor - a.valor);
+            const lojas = porLoja(filtradas).sort((a, b) => b.valor - a.valor);
+            const susp = somar(filtradas.filter(suspeita));
+
+            let h = '';
+            if (susp.registros) {
+                h += `<div class="aviso-dados"><span>⚠️ <b>${inteiro(susp.registros)} registros</b> têm quantidade ou valor fora do normal e somam <b>${moeda(susp.valor)}</b> dos ${moeda(t.valor)} exibidos. Sem eles, o total é <b>${moeda(t.valor - susp.valor)}</b>.</span>
+                    <button class="btn btn-secundario btn-peq" onclick="irPara('conferir')">Ver registros</button></div>`;
+            }
+            h += '<div class="grade g4">' +
+                kpi('Valor total das perdas', moeda(t.valor), inteiro(t.registros) + ' registros', 'd-ACOUGUE') +
+                kpi('Quantidade perdida', qtd(t.quantidade), 'Soma das quantidades') +
+                kpi('Divisão com maior perda', maiorDiv && maiorDiv.valor > 0 ? maiorDiv.d.nome : 'Sem dados', maiorDiv && maiorDiv.valor > 0 ? moeda(maiorDiv.valor) : '', '', true) +
+                kpi('Produto com maior perda', produtos[0] ? produtos[0].produto : 'Sem dados', produtos[0] ? 'Código ' + produtos[0].codigo + ' · ' + moeda(produtos[0].valor) : '', '', true) +
+                '</div>';
+
+            h += '<div class="grade g4">' + divs.map(x =>
+                `<button class="cartao d-${x.d.k}" onclick="irPara('${x.d.k}')"><div class="kpi-rotulo">${x.d.nome}</div><div class="kpi-valor">${moeda(x.valor)}</div><div class="kpi-det">${t.valor ? (x.valor / t.valor * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) : 0}% do total · ${inteiro(x.registros)} registros</div></button>`).join('') + '</div>';
+
+            h += `<div class="grade g-graf">
+                <div class="cartao"><h3>Evolução das perdas por divisão</h3><p class="ajuda" id="grafico-ajuda"></p><div class="grafico-area"><canvas id="grafico"></canvas></div></div>
+                <div class="cartao"><h3>Top 5 produtos</h3><p class="ajuda">Maior valor perdido.</p>${htmlRanking(produtos.slice(0, 5), i => i.produto, i => 'Código ' + i.codigo + ' · Qtd. ' + qtd(i.quantidade))}</div>
+            </div>
+            <div class="grade g2">
+                <div class="cartao"><h3>5 lojas com maior perda</h3><p class="ajuda">Maior valor total.</p>${htmlRanking(lojas.slice(0, 5), i => 'Loja ' + i.loja, i => inteiro(i.registros) + ' registros')}</div>
+                <div class="cartao"><h3>5 lojas com menor perda</h3><p class="ajuda">Menor valor total.</p>${htmlRanking(lojas.slice().reverse().slice(0, 5), i => 'Loja ' + i.loja, i => inteiro(i.registros) + ' registros')}</div>
+            </div>`;
+            conteudo.innerHTML = h;
+            desenharGrafico();
+        }
+
+        // Escolhe dia, semana ou mês conforme o tamanho do período, para o gráfico continuar legível.
+        function desenharGrafico() {
+            const canvas = $('grafico');
+            if (typeof Chart === 'undefined') { canvas.parentNode.innerHTML = '<p class="vazio">Não foi possível carregar o gráfico. Confira a internet.</p>'; return; }
+            const datasUsadas = new Set();
+            for (const l of filtradas) if (base.datas[l[L_DATA]]) datasUsadas.add(l[L_DATA]);
+            const nDias = datasUsadas.size;
+            const escala = nDias > 180 ? 'mes' : nDias > 45 ? 'semana' : 'dia';
+            $('grafico-ajuda').textContent = 'Valor em R$ por ' + (escala === 'mes' ? 'mês' : escala === 'semana' ? 'semana' : 'dia') + '.';
+            const chaveDe = i => escala === 'mes' ? periodos[i].mes : escala === 'semana' ? periodos[i].semana : base.datas[i];
+            const rotulo = k => escala === 'mes' ? k.slice(5) + '/' + k.slice(0, 4) : escala === 'semana' ? (rotuloSemana[k] || k).split(' · ')[1].split(' a ')[0] : dataBR(k).slice(0, 5);
+
+            const mapa = new Map(), usadas = new Set();
+            for (const l of filtradas) {
+                if (!base.datas[l[L_DATA]]) continue;
+                const k = chaveDe(l[L_DATA]), d = base.produtos[l[L_PROD]][P_CHAVE];
+                usadas.add(k);
+                const c = k + '|' + d;
+                mapa.set(c, (mapa.get(c) || 0) + l[L_TOTAL]);
+            }
+            const eixo = Array.from(usadas).sort();
+            const series = DIVISOES.map(d => ({
+                label: d.nome,
+                data: eixo.map(k => mapa.get(k + '|' + d.k) || 0),
+                borderColor: d.cor, backgroundColor: d.cor,
+                borderWidth: 2, pointRadius: eixo.length > 25 ? 0 : 3, pointHoverRadius: 5, tension: .25, fill: false
+            })).filter(s => s.data.some(v => v !== 0));
+
+            grafico = new Chart(canvas, {
+                type: 'line',
+                data: { labels: eixo.map(rotulo), datasets: series },
+                options: {
+                    responsive: true, maintainAspectRatio: false, animation: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, padding: 14, font: { family: 'Inter', size: 11 } } },
+                        tooltip: { callbacks: { label: c => c.dataset.label + ': ' + moeda(c.parsed.y) } }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 12, font: { size: 10 } } },
+                        y: { beginAtZero: true, grid: { color: '#EDF0F3' }, ticks: { font: { size: 10 }, callback: v => Number(v).toLocaleString('pt-BR', { notation: 'compact', maximumFractionDigits: 1 }) } }
+                    }
+                }
+            });
+        }
+
+        // ===== TABELA (ordenação, paginação, CSV e PNG) =====
+        // cols: [{ t: título, v: função do valor, f: formato, num: número?, forte: destaque? }]
+        function desenharTabela(idVisao, caixa, cols, itens, opcoes) {
+            const est = estadoTabela[idVisao] || (estadoTabela[idVisao] = { col: opcoes.colInicial, dir: -1, pag: 1 });
+            const col = cols[est.col] || cols[0];
+            const ord = itens.slice().sort((a, b) => {
+                const x = col.v(a), y = col.v(b);
+                if (x === null || y === null) return (x === null) - (y === null); // sem valor fica sempre no fim
+                return (typeof x === 'number' ? x - y : ordenarOpcoes(x, y)) * est.dir;
+            });
+            const totalPag = Math.max(1, Math.ceil(ord.length / POR_PAGINA));
+            est.pag = Math.min(est.pag, totalPag);
+            const ini = (est.pag - 1) * POR_PAGINA;
+            const pagina = ord.slice(ini, ini + POR_PAGINA);
+            const celula = (c, i) => `<td class="${c.num ? 'num' : ''} ${c.forte ? 'forte' : ''}">${esc(c.f ? c.f(c.v(i)) : c.v(i))}</td>`;
+
+            caixa.innerHTML = `<div class="cartao">
+                <div class="tabela-topo"><div class="tabela-resumo">${opcoes.resumo}</div>
+                    <div class="acoes"><button class="btn btn-secundario btn-peq" data-csv>Baixar planilha (CSV)</button>${opcoes.png ? '<button class="btn btn-secundario btn-peq" data-png>Baixar imagem (PNG)</button>' : ''}</div></div>
+                ${ord.length ? `<div class="tabela-wrap"><table class="tabela"><thead><tr>${cols.map((c, n) => `<th class="${c.num ? 'num' : ''}" data-c="${n}" tabindex="0" aria-sort="${n === est.col ? (est.dir < 0 ? 'descending' : 'ascending') : 'none'}">${esc(c.t)}${n === est.col ? (est.dir < 0 ? ' ↓' : ' ↑') : ''}</th>`).join('')}</tr></thead>
+                <tbody>${pagina.map(i => `<tr class="${opcoes.marca && opcoes.marca(i) ? 'suspeita' : ''}">${cols.map(c => celula(c, i)).join('')}</tr>`).join('')}</tbody></table></div>
+                <div class="paginacao"><span>${inteiro(ini + 1)}–${inteiro(ini + pagina.length)} de ${inteiro(ord.length)}</span>
+                    <button class="btn btn-secundario btn-peq" data-ant ${est.pag <= 1 ? 'disabled' : ''}>Anterior</button><span>Página ${est.pag} de ${totalPag}</span><button class="btn btn-secundario btn-peq" data-prox ${est.pag >= totalPag ? 'disabled' : ''}>Próxima</button></div>`
+                : '<p class="vazio">Nenhum registro encontrado com esses filtros.</p>'}</div>`;
+
+            const redesenhar = () => desenharTabela(idVisao, caixa, cols, itens, opcoes);
+            caixa.querySelectorAll('th').forEach(th => {
+                const ordenar = () => {
+                    const n = Number(th.dataset.c);
+                    if (est.col === n) est.dir = -est.dir; else { est.col = n; est.dir = cols[n].num ? -1 : 1; }
+                    est.pag = 1;
+                    redesenhar();
+                };
+                th.onclick = ordenar;
+                th.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ordenar(); } };
+            });
+            const ant = caixa.querySelector('[data-ant]'), prox = caixa.querySelector('[data-prox]');
+            if (ant) ant.onclick = () => { est.pag--; redesenhar(); };
+            if (prox) prox.onclick = () => { est.pag++; redesenhar(); };
+            caixa.querySelector('[data-csv]').onclick = () => baixarCSV(opcoes.arquivo, cols, ord);
+            const png = caixa.querySelector('[data-png]');
+            if (png) png.onclick = () => baixarPNG(opcoes.arquivo, opcoes.tituloPNG, cols, ord, png);
+        }
+
+        function salvarArquivo(blob, nome) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = nome;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+        const nomeArquivo = nome => 'perdas-' + nome + '-' + new Date().toISOString().slice(0, 10);
+
+        // Separador ";" e vírgula decimal: abre direto no Excel em português.
+        function baixarCSV(nome, cols, itens) {
+            const campo = (c, i) => {
+                const v = c.v(i);
+                if (v === null) return '';
+                if (typeof v === 'number') return String(v).replace('.', ',');
+                let s = String(c.f ? c.f(v) : v);
+                if (/^[=+\-@]/.test(s)) s = "'" + s; // não deixa texto virar fórmula
+                return '"' + s.replace(/"/g, '""') + '"';
+            };
+            const linhas = [cols.map(c => '"' + c.t + '"').join(';')].concat(itens.map(i => cols.map(c => campo(c, i)).join(';')));
+            salvarArquivo(new Blob(['﻿' + linhas.join('\r\n')], { type: 'text/csv;charset=utf-8' }), nomeArquivo(nome) + '.csv');
+        }
+
+        function filtrosTexto() {
+            const ativos = CAMPOS.filter(c => filtros[c.k]).map(c => c.rotulo + ': ' + (c.rotuloDe ? c.rotuloDe(filtros[c.k]) : filtros[c.k]));
+            if (buscaProduto.trim()) ativos.push('Produto: ' + buscaProduto.trim());
+            return ativos.length ? ativos.join(' | ') : 'nenhum';
+        }
+
+        // O gerador de imagem só é baixado quando alguém pede um PNG.
+        function carregarGeradorImagem() {
+            return new Promise((ok, erro) => {
+                if (typeof html2canvas === 'function') return ok();
+                const s = document.createElement('script');
+                s.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+                s.onload = ok;
+                s.onerror = erro;
+                document.head.appendChild(s);
+            });
+        }
+
+        async function baixarPNG(nome, titulo, cols, itens, botao) {
+            try { await carregarGeradorImagem(); }
+            catch (e) { return avisar('Não foi possível carregar o gerador de imagem. Confira a internet.', true); }
+            if (itens.length > LIMITE_PNG) return avisar('A imagem aceita até ' + inteiro(LIMITE_PNG) + ' linhas (agora são ' + inteiro(itens.length) + '). Use os filtros ou baixe o CSV.', true);
+            const textoBotao = botao.textContent;
+            botao.disabled = true; botao.textContent = 'Gerando...';
+            const area = document.createElement('div');
+            area.style.cssText = 'position:fixed;left:0;top:0;z-index:-1;width:1800px;padding:32px;background:#fff;color:#1C2733;font-family:Inter,sans-serif';
+            area.innerHTML = `<div style="font:600 28px Lora,serif;color:#0B2545">${esc(titulo)}</div>
+                <div style="font-size:13px;color:#5B6B82;margin:6px 0 16px">Grupo Meu Prata · Gerado em ${new Date().toLocaleString('pt-BR')} · Filtros: ${esc(filtrosTexto())}</div>
+                <table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr>${cols.map(c => `<th style="padding:10px 8px;background:#0B2545;color:#fff;text-align:${c.num ? 'right' : 'left'};white-space:nowrap">${esc(c.t)}</th>`).join('')}</tr></thead>
+                <tbody>${itens.map((i, n) => `<tr>${cols.map(c => `<td style="padding:7px 8px;border:1px solid #E3E6EB;white-space:nowrap;text-align:${c.num ? 'right' : 'left'};background:${n % 2 ? '#F5F6F8' : '#fff'}">${esc(c.f ? c.f(c.v(i)) : c.v(i))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+            document.body.appendChild(area);
+            try {
+                if (document.fonts && document.fonts.ready) await document.fonts.ready;
+                const canvas = await html2canvas(area, { backgroundColor: '#fff', scale: 1.5, useCORS: true, logging: false, windowWidth: 1900, scrollX: 0, scrollY: 0 });
+                const blob = await new Promise((ok, erro) => canvas.toBlob(b => b ? ok(b) : erro(new Error('sem imagem')), 'image/png'));
+                salvarArquivo(blob, nomeArquivo(nome) + '.png');
+            } catch (e) {
+                avisar('Não foi possível gerar a imagem. Tente com menos linhas.', true);
+            } finally {
+                area.remove();
+                botao.disabled = false; botao.textContent = textoBotao;
+            }
+        }
+
+        // Colunas dos registros individuais
+        const COLS_REGISTRO = [
+            { t: 'Loja', v: l => Number(base.lojas[l[L_LOJA]]), forte: true },
+            { t: 'Data', v: l => base.datas[l[L_DATA]], f: dataBR },
+            { t: 'Código', v: l => base.produtos[l[L_PROD]][P_COD] },
+            { t: 'Produto', v: l => base.produtos[l[L_PROD]][P_DESC], forte: true },
+            { t: 'Seção', v: l => base.produtos[l[L_PROD]][P_SECAO] },
+            { t: 'Grupo', v: l => base.produtos[l[L_PROD]][P_GRUPO] },
+            { t: 'Subgrupo', v: l => base.produtos[l[L_PROD]][P_SUB] },
+            { t: 'Quantidade', v: l => l[L_QTD], f: qtd, num: true },
+            { t: 'Valor unitário', v: l => l[L_UNIT], f: moeda, num: true },
+            { t: 'Valor total', v: l => l[L_TOTAL], f: moeda, num: true },
+            { t: 'Usuário', v: l => base.usuarios[l[L_USER]] }
+        ];
+        const COL_TOTAL = 9;
+        const resumoDe = s => `<b>${inteiro(s.registros)}</b> registros · Qtd. <b>${qtd(s.quantidade)}</b> · Total <b>${moeda(s.valor)}</b>`;
+
+        function renderDivisao(k) {
+            const itens = daDivisao(filtradas, k);
+            conteudo.innerHTML = '<div id="tab"></div>';
+            desenharTabela(k, $('tab'), COLS_REGISTRO, itens, {
+                colInicial: COL_TOTAL, resumo: resumoDe(somar(itens)), marca: suspeita, png: true,
+                arquivo: normal(nomeDivisao(k)), tituloPNG: 'Painel de Perdas · ' + nomeDivisao(k)
+            });
+        }
+
+        function renderConferir() {
+            const itens = filtradas.filter(suspeita);
+            conteudo.innerHTML = `<div class="aviso-dados"><span>Entram aqui as linhas com quantidade a partir de ${inteiro(parametros.qtd)}, valor unitário a partir de ${moeda(parametros.unit)} ou valor total a partir de ${moeda(parametros.total)}. Uma linha aqui não é necessariamente um erro: é um valor para conferir com a loja ou com o relatório original.</span></div><div id="tab"></div>`;
+            desenharTabela('conferir', $('tab'), COLS_REGISTRO, itens, {
+                colInicial: COL_TOTAL, resumo: resumoDe(somar(itens)), png: true,
+                arquivo: 'para-conferir', tituloPNG: 'Painel de Perdas · Valores para conferir'
+            });
+        }
+
+        // ===== PARÂMETROS (só diretoria; o servidor confere de novo ao salvar) =====
+        function renderParametros() {
+            const p = parametros;
+            conteudo.innerHTML = `<div class="cartao form-parametros">
+                <h3>Valores para conferir</h3>
+                <p class="ajuda">Linhas que atingem um dos limites são valores para conferir. As que têm data antes do início ficam fora de todo o painel, mas continuam na planilha.</p>
+                <div class="campo"><label for="p-inicio">Considerar a partir de</label><input type="date" id="p-inicio" value="${esc(p.inicio)}"></div>
+                <div class="campo"><label for="p-qtd">Quantidade a partir de</label><input type="number" id="p-qtd" min="0" step="any" value="${esc(p.qtd)}"></div>
+                <div class="campo"><label for="p-unit">Valor unitário a partir de (R$)</label><input type="number" id="p-unit" min="0" step="any" value="${esc(p.unit)}"></div>
+                <div class="campo"><label for="p-total">Valor total a partir de (R$)</label><input type="number" id="p-total" min="0" step="any" value="${esc(p.total)}"></div>
+                <button class="btn btn-primario" id="p-salvar" onclick="salvarParametrosTela()">Salvar para todos</button>
+                ${p.alteradoPor ? `<p class="ajuda" style="margin:12px 0 0">Última alteração: ${esc(p.alteradoPor)}, em ${esc(p.alteradoEm)}.</p>` : ''}
+            </div>`;
+        }
+
+        function salvarParametrosTela() {
+            const btn = $('p-salvar');
+            btn.disabled = true; btn.innerText = 'Salvando...';
+            const fim = () => { btn.disabled = false; btn.innerText = 'Salvar para todos'; };
+            google.script.run
+                .withSuccessHandler(function(r) {
+                    fim();
+                    if (!r.sucesso) return avisar(r.mensagem, true);
+                    parametros = r.parametros;
+                    aplicarParametros();
+                    renderizar();
+                    avisar('Parâmetros salvos. Quem está com o painel aberto recebe em até 10 minutos.');
+                })
+                .withFailureHandler(function(e) { fim(); if (!sessaoEncerrada(e)) avisar(e && e.message ? e.message : 'Não foi possível salvar.', true); })
+                .salvarParametros(userData.token, { inicio: $('p-inicio').value, qtd: $('p-qtd').value, unit: $('p-unit').value, total: $('p-total').value });
+        }
+
+        // A venda só vai até loja, período e divisão: com filtro de produto, seção, grupo, subgrupo ou usuário não há como comparar.
+        let lojasDivisao = '';
+        const vendaComparavel = () => !['USUARIO', 'SECAO', 'GRUPO', 'SUBGRUPO'].some(k => filtros[k]) && !buscaProduto.trim();
+
+        // Soma a venda por loja nos filtros atuais, só dentro do período que a base de perdas cobre.
+        function vendaPorLoja() {
+            const datasPerda = base.datas.filter(Boolean).sort();
+            const inicio = datasPerda[0], fim = datasPerda[datasPerda.length - 1];
+            const resultado = new Map();
+            let primeira = '', ultima = '';
+            for (const l of vendas.linhas) {
+                const iso = vendas.datas[l[1]], p = periodosVenda[l[1]];
+                if (iso < inicio || iso > fim) continue;
+                if (lojasDivisao && vendas.divisoes[l[2]] !== lojasDivisao) continue;
+                if (filtros.LOJA && vendas.lojas[l[0]] !== filtros.LOJA) continue;
+                if ((filtros.ANO && p.ano !== filtros.ANO) || (filtros.MES && p.mes !== filtros.MES) || (filtros.SEMANA && p.semana !== filtros.SEMANA)) continue;
+                const loja = vendas.lojas[l[0]];
+                resultado.set(loja, (resultado.get(loja) || 0) + l[3]);
+                if (!primeira || iso < primeira) primeira = iso;
+                if (!ultima || iso > ultima) ultima = iso;
+            }
+            return { porLoja: resultado, primeira, ultima };
+        }
+
+        function renderLojas() {
+            const linhasPerda = lojasDivisao ? daDivisao(filtradas, lojasDivisao) : filtradas;
+            const lojas = porLoja(linhasPerda);
+            const total = somar(linhasPerda);
+            const comparar = !!vendas && vendaComparavel();
+            const venda = comparar ? vendaPorLoja() : null;
+
+            if (comparar) {
+                // loja que vendeu e não teve perda registrada também aparece
+                venda.porLoja.forEach((v, loja) => {
+                    if (!lojas.some(i => i.loja === loja)) lojas.push({ loja, valor: 0, quantidade: 0, registros: 0 });
+                });
+                lojas.forEach(i => { i.venda = venda.porLoja.has(i.loja) ? venda.porLoja.get(i.loja) : null; });
+            }
+            const vendaDe = i => comparar ? i.venda : null;
+            const percentual = v => v === null ? '—' : v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+            const vendaTotal = comparar ? Array.from(venda.porLoja.values()).reduce((s, v) => s + v, 0) : 0;
+
+            let aviso = '';
+            if (vendasErro) aviso = 'Venda indisponível: ' + vendasErro.replace(/^Exception:\s*/, '');
+            else if (!vendas) aviso = 'Carregando a venda das lojas. As colunas aparecem sozinhas quando terminar.';
+            else if (!comparar) aviso = 'A venda vem por loja, período e divisão. Limpe os filtros de usuário, seção, grupo, subgrupo e produto para comparar.';
+            else if (venda.primeira) aviso = 'Venda de ' + dataBR(venda.primeira) + ' a ' + dataBR(venda.ultima) + ', dentro do período da base de perdas.';
+
+            conteudo.innerHTML = `<div class="filtro filtro-lojas"><label for="lojas-div">Divisão para comparar</label><select id="lojas-div"><option value="">Todas as divisões</option>${DIVISOES.map(d => `<option value="${d.k}" ${d.k === lojasDivisao ? 'selected' : ''}>${d.nome}</option>`).join('')}</select></div>` +
+                (aviso ? `<div class="aviso-dados"><span>${esc(aviso)}</span>${vendasErro ? '<button class="btn btn-secundario btn-peq" onclick="tentarVendasDeNovo()">↻ Tentar de novo</button>' : ''}</div>` : '') + '<div id="tab"></div>';
+            $('lojas-div').onchange = function() { lojasDivisao = this.value; renderizar(); };
+
+            desenharTabela('lojas', $('tab'), [
+                { t: 'Loja', v: i => Number(i.loja), forte: true },
+                { t: 'Venda', v: vendaDe, f: v => v === null ? '—' : moeda(v), num: true },
+                { t: 'Perda', v: i => i.valor, f: moeda, num: true },
+                { t: 'Perda sobre a venda', v: i => { const v = vendaDe(i); return v ? i.valor / v * 100 : null; }, f: percentual, num: true, forte: true },
+                { t: '% do total da perda', v: i => total.valor ? i.valor / total.valor * 100 : 0, f: v => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%', num: true },
+                { t: 'Quantidade', v: i => i.quantidade, f: qtd, num: true },
+                { t: 'Registros', v: i => i.registros, f: inteiro, num: true }
+            ], lojas, {
+                colInicial: 2,
+                resumo: `<b>${inteiro(lojas.length)}</b> lojas · Perda <b>${moeda(total.valor)}</b>` + (comparar && vendaTotal ? ` · Venda <b>${moeda(vendaTotal)}</b> · Perda sobre a venda <b>${percentual(total.valor / vendaTotal * 100)}</b>` : ''),
+                png: true, arquivo: 'lojas', tituloPNG: 'Painel de Perdas · Lojas'
+            });
+        }
+
+        function renderProdutos() {
+            const produtos = porProduto(filtradas);
+            const total = somar(filtradas);
+            conteudo.innerHTML = '<div id="tab"></div>';
+            desenharTabela('produtos', $('tab'), [
+                { t: 'Código', v: i => i.codigo },
+                { t: 'Produto', v: i => i.produto, forte: true },
+                { t: 'Seção', v: i => i.secao },
+                { t: 'Divisão', v: i => i.divisao },
+                { t: 'Valor total', v: i => i.valor, f: moeda, num: true },
+                { t: '% do total', v: i => total.valor ? i.valor / total.valor * 100 : 0, f: v => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%', num: true },
+                { t: 'Quantidade', v: i => i.quantidade, f: qtd, num: true },
+                { t: 'Registros', v: i => i.registros, f: inteiro, num: true }
+            ], produtos, { colInicial: 4, resumo: `<b>${inteiro(produtos.length)}</b> produtos · Total <b>${moeda(total.valor)}</b>`, png: true, arquivo: 'produtos', tituloPNG: 'Painel de Perdas · Produtos' });
+        }
+
+        // ===== ENTRADA =====
+        if (SESSAO_INICIAL && SESSAO_INICIAL.sucesso) {
+            try { google.script.history.replace(null, {}, ''); } catch (e) {} // tira o ?token= da barra de endereço
+            entrarComSessao(SESSAO_INICIAL);
+        } else {
+            $('manterConectado').checked = lerLocal('pl_manter') === '1';
+            retomarSessaoGuardada();
+        }
+    </script>
+</body>
+</html>
