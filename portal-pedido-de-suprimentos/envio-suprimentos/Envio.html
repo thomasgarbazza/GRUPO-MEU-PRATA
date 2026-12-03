@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --navy: #0B2545; --navy-deep: #071A33; --ouro: #B8934A; --steel: #5B6B82; --borda: #E3E6EB; --fundo: #F4F6F9;
+    --sucesso: #1E7B4A; --sucesso-fundo: #E5F4EC; --perigo: #B42318; --perigo-fundo: #FDECEA; --aviso: #8A5A00; --aviso-fundo: #FFF4D6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Inter', Arial, sans-serif; background: var(--fundo); color: #111; min-height: 100vh; display: flex; flex-direction: column; }
+  .topo { background: #fff; border-bottom: 1px solid var(--borda); padding: 12px 20px; display: flex; align-items: center; gap: 12px; }
+  .topo img { height: 34px; }
+  .topo .t { font-size: 11px; letter-spacing: 1.4px; font-weight: 700; color: var(--navy); }
+  .caixa { max-width: 640px; width: calc(100% - 28px); margin: 26px auto; background: #fff; border: 1px solid var(--borda); border-radius: 14px; box-shadow: 0 1px 2px rgba(11,37,69,.06), 0 10px 30px -18px rgba(11,37,69,.35); overflow: hidden; }
+  .faixa { height: 6px; background: var(--navy); }
+  .corpo { padding: 22px 24px; }
+  h1 { font-family: 'Lora', serif; color: var(--navy); font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--steel); font-size: 13.5px; margin: 0 0 16px; }
+  dl { display: grid; grid-template-columns: 120px 1fr; gap: 8px 12px; margin: 0 0 16px; font-size: 13.5px; }
+  dt { color: var(--steel); font-weight: 600; }
+  dd { margin: 0; word-break: break-word; }
+  .msg { white-space: pre-wrap; background: var(--fundo); border: 1px solid var(--borda); border-radius: 10px; padding: 12px 14px; font-size: 13px; color: #333; max-height: 200px; overflow: auto; }
+  .aviso { display: flex; gap: 10px; align-items: flex-start; border-radius: 10px; padding: 12px 14px; font-size: 13.5px; line-height: 1.5; margin: 0 0 16px; }
+  .aviso.info { background: #EAF1FB; color: var(--navy); }
+  .aviso.ok { background: var(--sucesso-fundo); color: var(--sucesso); }
+  .aviso.erro { background: var(--perigo-fundo); color: var(--perigo); }
+  .aviso.amarelo { background: var(--aviso-fundo); color: var(--aviso); }
+  .acoes { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+  .btn { border: 0; border-radius: 10px; padding: 11px 18px; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .btn-verde { background: var(--sucesso); color: #fff; }
+  .btn-verde:disabled { opacity: .6; cursor: default; }
+  .btn-linha { background: #fff; color: var(--navy); border: 1px solid var(--borda); }
+  .grande { font-size: 46px; text-align: center; margin: 4px 0 8px; }
+  .carregando { text-align: center; color: var(--steel); padding: 30px 0; }
+  .rodape { margin-top: auto; background: var(--navy-deep); color: rgba(255,255,255,.85); font-size: 11px; letter-spacing: 1.4px; font-weight: 600; padding: 12px 22px; display: flex; justify-content: space-between; }
+  .rodape i { font-family: 'Lora', serif; font-style: italic; letter-spacing: 0; font-size: 15px; color: var(--ouro); }
+  @media (max-width: 560px) { dl { grid-template-columns: 1fr; gap: 2px; } dt { margin-top: 6px; } .corpo { padding: 18px; } }
+</style>
+</head>
+<body>
+<div class="topo"><img src="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=768,fit=crop/A3QEzL24VrhovZWw/logo-colorida-dOqlRrGy4rUyV32P.png" alt="Grupo Meu Prata"><span class="t">SUPRIMENTOS · ENVIO AO FORNECEDOR</span></div>
+<div class="caixa"><div class="faixa"></div><div class="corpo" id="corpo"><div class="carregando">Carregando o pedido...</div></div></div>
+<div class="rodape"><span>PORTAL GRUPO MEU PRATA · v<span id="versao"><?= versao ?></span></span><i>É diferente, é todo seu!</i></div>
+<div id="token" data-t="<?= token ?>" hidden></div>
+<script>
+  const T = document.getElementById('token').dataset.t;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const chamar = (fn, ...a) => new Promise((ok, falha) => google.script.run.withSuccessHandler(ok).withFailureHandler(e => falha(e && e.message ? e : new Error(String(e))))[fn](...a));
+  const dataBr = iso => { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? m[3] + '/' + m[2] + '/' + m[1] : (iso || 'a combinar'); };
+
+  function tela(html) { $('corpo').innerHTML = html; }
+  // fecha a janela de envio (no Apps Script a página roda num quadro: fecha a janela de fora)
+  function fechar() { try { window.top.close(); } catch (e) {} try { window.close(); } catch (e) {} }
+
+  async function iniciar() {
+    // sem o código do envio: quase sempre é a 1ª vez — depois do "Permitir", o Google recarrega o app sem o código do link
+    if (!T) return tela('<div class="grande">🔓</div><h1 style="text-align:center">Permissão concedida</h1>'
+      + '<p class="sub" style="text-align:center">Este app já pode enviar os pedidos pela sua conta. Na primeira vez o Google abre esta página sem o pedido.</p>'
+      + '<div class="aviso info"><span>👉</span><span><b>Volte ao Pedido de Suprimentos</b> e clique de novo no botão verde <b>"🔐 Abrir a janela de envio ›"</b> '
+      + '(se a janela do envio já foi fechada, abra o envio e clique em <b>"📧 Enviar pelo e-mail de Suprimentos"</b>). Agora o pedido abre direto aqui para você enviar.</span></div>'
+      + '<div class="acoes"><button class="btn btn-linha" onclick="fechar()">Fechar esta janela</button></div>');
+    let r;
+    try { r = await chamar('resumoEnvio', T); }
+    catch (e) { return tela('<div class="aviso erro"><span>⚠️</span><span>' + esc(e.message) + '</span></div>'); }
+    if (r.erro) return tela('<div class="grande">' + (r.jaEnviado ? '✅' : '⏱️') + '</div><div class="aviso ' + (r.jaEnviado ? 'ok' : 'amarelo') + '"><span></span><span>' + esc(r.erro) + '</span></div>');
+    let h = '<h1>Enviar pedido ' + esc(r.forn) + '</h1><p class="sub">' + r.pedidos + ' pedido(s) de ' + r.lojas + ' loja(s) · preparado por ' + esc(r.por) + '</p>';
+    if (!r.contaCerta) h += '<div class="aviso amarelo"><span>🔐</span><span>Você está conectado como <b>' + esc(r.eu || 'conta desconhecida') + '</b>. O envio deve sair da conta <b>' + esc(r.remetente) + '</b>. Troque de conta no Google (canto superior direito do Gmail) e abra este link de novo.</span></div>';
+    else h += '<div class="aviso info"><span>✉️</span><span>O e-mail vai sair da <b>sua caixa (' + esc(r.eu) + ')</b>, com o PDF do pedido anexado. Na primeira vez, o Google pede a sua <b>permissão</b> para este app enviar e-mail por você — clique em <b>Permitir</b>.</span></div>';
+    h += '<dl><dt>Para</dt><dd>' + esc(r.para) + '</dd>' + (r.cc ? '<dt>Cópia</dt><dd>' + esc(r.cc) + '</dd>' : '')
+      + '<dt>Assunto</dt><dd>' + esc(r.assunto) + '</dd><dt>Anexo</dt><dd>📎 ' + esc(r.pdfNome) + '</dd><dt>Entrega até</dt><dd>' + esc(dataBr(r.entrega)) + '</dd></dl>'
+      + '<div class="msg">' + esc(r.corpo) + '</div>'
+      + '<div class="acoes"><button class="btn btn-linha" onclick="fechar()">Fechar</button><button class="btn btn-verde" id="enviar"' + (r.contaCerta ? '' : ' disabled') + '>📧 Enviar ao fornecedor</button></div>';
+    tela(h);
+    if ($('enviar')) $('enviar').onclick = enviar;
+  }
+
+  async function enviar() {
+    const b = $('enviar'); b.disabled = true; b.textContent = 'Enviando...';
+    try {
+      const r = await chamar('enviarAgora', T);
+      tela('<div class="grande">✅</div><h1 style="text-align:center">Pedido enviado!</h1><p class="sub" style="text-align:center">O pedido ' + esc(r.forn) + ' foi enviado para <b>' + esc(r.para) + '</b> com o PDF anexado.</p>'
+        + (r.registrado ? '<div class="aviso ok"><span>✔</span><span>O Pedido de Suprimentos já marcou os pedidos como enviados ao fornecedor. Pode fechar esta janela.</span></div>'
+          : '<div class="aviso amarelo"><span>⚠️</span><span>O e-mail saiu, mas o sistema não confirmou a marcação. No Pedido de Suprimentos, use "Já enviei — marcar como enviado".</span></div>')
+        + '<p class="sub" style="text-align:center;margin-top:10px" id="fecha-em">Esta janela fecha sozinha em 5 segundos.</p>'
+        + '<div class="acoes"><button class="btn btn-linha" onclick="fechar()">Fechar agora</button></div>');
+      let s = 5; const tm = setInterval(() => { s--; if ($('fecha-em')) $('fecha-em').textContent = 'Esta janela fecha sozinha em ' + s + ' segundo(s).'; if (s <= 0) { clearInterval(tm); fechar(); } }, 1000);
+    } catch (e) {
+      b.disabled = false; b.textContent = '📧 Enviar ao fornecedor';
+      const a = document.createElement('div'); a.className = 'aviso erro'; a.innerHTML = '<span>⚠️</span><span>' + esc(e.message) + '</span>';
+      $('corpo').insertBefore(a, $('corpo').firstChild);
+    }
+  }
+  iniciar();
+</script>
+</body>
+</html>

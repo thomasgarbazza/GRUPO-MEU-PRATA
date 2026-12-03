@@ -18,6 +18,7 @@ Cada projeto fica em sua própria pasta e é uma página HTML autônoma: basta a
 | [`portal-de-inventarios`](portal-de-inventarios/README.md) | Portal de Inventários (Google Apps Script): resultado da Mercearia por loja, gráficos, programação e fechamento dos inventários, análise dos relatórios do sistema, perecíveis (açougue, padaria e FLV) com lançamento mensal e acesso de usuários externos só para consulta. |
 | [`portal-de-perdas`](portal-de-perdas/README.md) | Portal de Perdas (Google Apps Script): perdas por loja, produto e divisão lidas da BASE PERDAS, comparação com a venda por loja, valores para conferir com parâmetros da diretoria, importação do relatório por e-mail e acesso de usuários externos só para consulta. |
 | [`portal-de-documentos-de-loja`](portal-de-documentos-de-loja/README.md) | Portal de Documentos de Loja (Google Apps Script): alvarás de funcionamento, sanitários e AVCB de cada loja, com painel de vencimentos, consulta por loja (a loja vê só a dela), inclusão e alteração na planilha com histórico, e acesso de usuários externos só para consulta. |
+| [`portal-pedido-de-suprimentos`](portal-pedido-de-suprimentos/README.md) | Portal Pedido de Suprimentos (Google Apps Script): pedido semanal de limpeza e embalagens das lojas, com sugestão pelo consumo, painel da semana, chamados de pedidos atrasados, consolidado e envio em PDF ao fornecedor, rotinas automáticas e acesso de usuários externos só para consulta. |
 
 ## Como usar
 
