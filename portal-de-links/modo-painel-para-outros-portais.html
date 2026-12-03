@@ -1,0 +1,27 @@
+<!--
+  MODO PAINEL — colar no Index.html de cada portal que aparece numa caixa da tela inicial (ex.: Jurídico).
+
+  PARTE 1 (CSS): colar dentro do <style>, no final, logo antes de </style>.
+-->
+<style>
+        /* ---------- MODO PAINEL (?painel=1): aberto dentro de uma caixa da tela inicial do Portal de Links.
+           A caixa de fora corta 64px em cima e 38px embaixo; aqui a barra de cima e o rodapé ficam invisíveis
+           mantendo o espaço (o corte não come os dados) e o menu lateral some. ---------- */
+        html.modo-painel body { --topbar-h: 64px; }
+        html.modo-painel .topbar, html.modo-painel .rodape { visibility: hidden; }
+        html.modo-painel .sidebar, html.modo-painel .menu-fundo,
+        html.modo-painel .abas, html.modo-painel .saudacao-mascote { display: none !important; }
+        html.modo-painel body.com-visor .visor { left: 0; }
+</style>
+
+<!--
+  PARTE 2 (JavaScript): colar logo DEPOIS da linha <script> principal (a primeira linha dentro dele).
+-->
+<script>
+        // MODO PAINEL: aberto dentro de uma caixa da tela inicial de outro portal (endereço com ?painel=1)
+        (function() {
+            const ligar = p => { if (p && (p.painel === '1' || p.painel === 'true')) document.documentElement.classList.add('modo-painel'); };
+            try { ligar(Object.fromEntries(new URLSearchParams(location.search))); } catch (e) {}
+            try { if (window.google && google.script && google.script.url) google.script.url.getLocation(l => ligar(l.parameter)); } catch (e) {}
+        })();
+</script>

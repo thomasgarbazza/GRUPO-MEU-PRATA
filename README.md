@@ -12,6 +12,7 @@ Cada projeto fica em sua própria pasta e é uma página HTML autônoma: basta a
 | [`autonotas/antes-e-agora`](autonotas/antes-e-agora/index.html) | Comparação interativa do robô Autonotas e do painel antes e depois das mudanças de 26 e 27/11: tempo por tela, começo de cada nota, tributação e comunicação com o painel. |
 | [`curva-abc`](curva-abc/index.html) | Recebe as exportações de venda e a cadeia de preço e gera a curva ABC da lista de pesquisa, dos clusters CL 01–04 e por categoria (FICA/SAI), com download em Excel. |
 | [`batida-de-preco`](batida-de-preco/README.md) | Site dos compradores (Google Apps Script) para a batida de preço semanal: revisar o preço simulado de cada produto por cluster, acatar ou ajustar, travar preços, ver promoções e pesquisa BH, finalizar a análise e gerar as alterações e etiquetas. |
+| [`portal-de-links`](portal-de-links/README.md) | Portal interno (Google Apps Script) que reúne os links de cada setor, abre planilhas e outros portais em abas dentro dele e controla quem vê o quê por perfil. |
 
 ## Como usar
 
