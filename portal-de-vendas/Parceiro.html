@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pedido Verduras de Chão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0B2545; --navy-deep: #071A33; --steel: #5B6B82; --steel-light: #8B96A5; --ouro: #B8934A;
+    --sucesso: #1E7145; --perigo: #A3241C; --fundo: #F5F6F8; --superficie: #FFF; --texto: #1C2733; --borda: #E3E6EB; --raio: 10px;
+    --sombra: 0 1px 2px rgba(11,37,69,.04), 0 8px 24px -12px rgba(11,37,69,.12);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--fundo); color: var(--texto); font-family: Inter, system-ui, sans-serif; font-size: 14px; }
+  .topo { background: linear-gradient(135deg, var(--navy-deep), var(--navy)); color: #fff; padding: 14px 16px; display: flex; align-items: center; gap: 14px; }
+  .topo img { height: 34px; background: #fff; border-radius: 8px; padding: 3px 6px; }
+  .topo h1 { font-family: Lora, serif; font-size: 19px; margin: 0; font-weight: 700; }
+  .topo .sub { font-size: 12px; color: #C9D3E0; }
+  .topo .sair { margin-left: auto; background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.4); border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; }
+  main { padding: 16px; max-width: none; }
+  .cartao { background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio); box-shadow: var(--sombra); padding: 16px; }
+  .entrar { max-width: 380px; margin: 40px auto; text-align: center; }
+  .entrar h2 { font-family: Lora, serif; color: var(--navy); margin: 4px 0 6px; }
+  .entrar p { color: var(--steel); margin: 0 0 14px; }
+  input[type=email] { width: 100%; padding: 11px 12px; border: 1px solid var(--borda); border-radius: 8px; font: inherit; font-size: 15px; }
+  input[type=email]:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .lembrar { display: flex; gap: 8px; align-items: center; justify-content: center; margin: 10px 0; color: var(--steel); font-size: 13px; }
+  .btn { border: 0; border-radius: 8px; padding: 10px 16px; font: inherit; font-weight: 600; cursor: pointer; background: var(--navy); color: #fff; }
+  .btn:disabled { opacity: .6; cursor: wait; }
+  .btn.claro { background: #fff; color: var(--navy); border: 1px solid var(--borda); }
+  .btn.verde { background: var(--sucesso); }
+  .msg { margin-top: 10px; font-size: 13px; min-height: 18px; }
+  .msg.erro { color: var(--perigo); }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .chip { border: 1px solid var(--borda); background: #fff; color: var(--navy); border-radius: 999px; padding: 8px 16px; font: inherit; font-weight: 600; cursor: pointer; }
+  .chip.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .chip small { font-weight: 500; opacity: .75; margin-left: 4px; }
+  .info { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .info h2 { font-family: Lora, serif; color: var(--navy); margin: 0 0 4px; font-size: 18px; }
+  .info .det { color: var(--steel); font-size: 13px; line-height: 1.5; }
+  .acoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .acoes select { padding: 9px 10px; border: 1px solid var(--borda); border-radius: 8px; font: inherit; background: #fff; }
+  .conf { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-weight: 600; font-size: 13px; }
+  .conf.ok { background: #E3F1E8; color: var(--sucesso); }
+  .conf.pend { background: #FBF1DE; color: #8A6420; }
+  .tabela-caixa { overflow: auto; max-height: calc(100vh - 230px); border: 1px solid var(--borda); border-radius: var(--raio); background: #fff; }
+  table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; }
+  th, td { border-bottom: 1px solid var(--borda); border-right: 1px solid var(--borda); padding: 7px 10px; white-space: nowrap; }
+  thead th { position: sticky; top: 0; background: var(--navy); color: #fff; font-size: 12px; z-index: 2; text-align: center; vertical-align: bottom; }
+  thead th small { display: block; font-weight: 500; color: #C9D3E0; font-size: 10.5px; max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+  th.prod, td.prod { position: sticky; left: 0; text-align: left; z-index: 1; background: #fff; min-width: 220px; white-space: normal; }
+  thead th.prod { z-index: 3; background: var(--navy); }
+  td.num { text-align: center; font-weight: 600; }
+  td.vazio { background: #FAFBFC; }
+  td.tot, th.tot { background: #EEF2F7; font-weight: 700; text-align: center; }
+  thead th.tot { background: var(--navy-deep); color: #fff; }
+  tbody tr:hover td { background: #F3F6FA; }
+  tbody tr:hover td.prod { background: #F3F6FA; }
+  .cod { color: var(--steel-light); font-size: 11px; }
+  .vazio-msg { text-align: center; color: var(--steel); padding: 40px 10px; }
+  .oculto { display: none !important; }
+  .giro { display: inline-block; width: 13px; height: 13px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: girar .7s linear infinite; vertical-align: -2px; margin-right: 6px; }
+  @keyframes girar { to { transform: rotate(360deg); } }
+  .sync { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--steel); }
+  .sync .bola { width: 8px; height: 8px; border-radius: 50%; background: var(--sucesso); box-shadow: 0 0 0 3px rgba(30,113,69,.15); }
+  .sync.on .bola { background: var(--ouro); animation: pulsar 1s ease-in-out infinite; }
+  .sync.erro .bola { background: var(--perigo); }
+  .sync.erro { color: var(--perigo); }
+  @keyframes pulsar { 50% { opacity: .3; } }
+  .faixa-atu { height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, var(--ouro), transparent); background-size: 200% 100%; animation: correr 1s linear infinite; margin: -4px 0 10px; }
+  @keyframes correr { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  td.mudou { animation: mudou 4s ease-out; }
+  @keyframes mudou { 0%, 40% { background: #FCE9B8; } 100% { background: transparent; } }
+  .aviso-mud { font-size: 12.5px; color: #8A6420; margin-bottom: 8px; }
+  @media (max-width: 640px) {
+    .topo h1 { font-size: 16px; }
+    th.prod, td.prod { min-width: 150px; }
+    .tabela-caixa { max-height: none; }
+  }
+</style>
+</head>
+<body>
+<div class="topo">
+  <img src="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=768,fit=crop/A3QEzL24VrhovZWw/logo-colorida-dOqlRrGy4rUyV32P.png" alt="" onerror="this.style.display='none'">
+  <div><h1>Pedido · Verduras de Chão</h1><div class="sub">Grupo Meu Prata / Redefruti · somente consulta</div></div>
+  <button id="btn-sair" class="sair oculto" onclick="sair()">Sair</button>
+</div>
+
+<main>
+  <div id="tela-entrar" class="cartao entrar">
+    <h2>Acesso do parceiro</h2>
+    <p>Digite o e-mail cadastrado para ver o pedido.</p>
+    <input id="email" type="email" placeholder="seu e-mail" autocomplete="email" onkeydown="if (event.key === 'Enter') entrar()">
+    <label class="lembrar"><input type="checkbox" id="lembrar" checked> Lembrar neste aparelho</label>
+    <button id="btn-entrar" class="btn" style="width:100%" onclick="entrar()">Ver pedido</button>
+    <div id="msg-entrar" class="msg"></div>
+  </div>
+
+  <div id="tela-pedido" class="oculto">
+    <div class="chips" id="chips">
+      <button class="chip on" data-t="diario" onclick="escolher('diario')">Pedido normal (diário)</button>
+      <button class="chip" data-t="segunda" onclick="escolher('segunda')">Pedido de segunda</button>
+    </div>
+    <div class="cartao">
+      <div class="info">
+        <div>
+          <h2 id="p-titulo">—</h2>
+          <div class="det" id="p-det"></div>
+        </div>
+        <div class="acoes">
+          <span id="p-conf"></span>
+          <button id="btn-conf" class="btn verde oculto" onclick="confirmar()">✅ Confirmar que peguei o pedido</button>
+        </div>
+      </div>
+      <div class="acoes" style="margin-bottom:12px">
+        <button class="btn claro" onclick="baixarExcel()">⬇ Baixar Excel</button>
+        <select id="pdf-orient" aria-label="Orientação do PDF">
+          <option value="p">PDF em retrato</option>
+          <option value="l">PDF em paisagem</option>
+        </select>
+        <button class="btn claro" onclick="baixarPdf()">⬇ Baixar PDF</button>
+        <button id="btn-atu" class="btn claro" onclick="carregar()">↻ Atualizar</button>
+        <span id="p-sync" class="sync"><span class="bola"></span><span class="t"></span></span>
+      </div>
+      <div id="p-faixa" class="faixa-atu oculto"></div>
+      <div id="p-mud" class="aviso-mud oculto"></div>
+      <div id="p-tabela"></div>
+    </div>
+  </div>
+</main>
+
+<script type="application/json" id="chave-json"><?!= chaveJson ?></script>
+<script>
+  const EM_APPS_SCRIPT = typeof google !== 'undefined' && google.script && google.script.run;
+  let CHAVE = '';
+  try { CHAVE = JSON.parse(document.getElementById('chave-json').textContent); } catch (e) { CHAVE = 'demo'; }
+  let email = '', dados = null, tipo = 'diario';
+  const $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function guardar(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function ler(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  // ---------- servidor (ou demonstração fora do Apps Script) ----------
+  const DEMO = {
+    parceiroAbrir: function (ch, em) {
+      if (em !== 'hortijr.hortalicas@gmail.com') return Promise.reject(new Error('E-mail não autorizado. Confira o e-mail digitado.'));
+      const lojas = [['1', 'RAFAEL 01 MANACÁS'], ['3', 'JOSÉ 03 CENTRO'], ['8', 'LUCAS 08 CARLOS PRATES'], ['12', 'ANA 12 PAMPULHA'], ['101', 'REDEFRUTI 101']].map(function (l) { return { loja: l[0], nome: l[1] }; });
+      const it = function (d, e, q) { let t = 0; q.forEach(function (v) { t += Number(String(v).replace(',', '.')) || 0; }); return { cod: '', descricao: d, emb: e, qtd: q, total: t }; };
+      DEMO.n = (DEMO.n || 0) + 1;   // demonstração: a cada atualização, uma loja muda a quantidade
+      const extra = String(6 + DEMO.n);
+      return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return {
+        diario: { assinatura: 'a1', atualizadoEm: '24/11/2026 15:12', pedido: '🟢FLV - VERDURAS DE CHÃO (15h)', confirmadoEm: '', confirmadoPor: '', mudouDepois: false,
+          dados: { pedido: '🟢FLV - VERDURAS DE CHÃO (15h)', oferta: 'PEDIDO FLV', periodo: 'ENTREGA 25/11', lojas: lojas, itens: [
+            it('ALFACE CRESPA MAÇO', 'MAÇO', ['10', extra, '', '8', '4']), it('COUVE MANTEIGA MAÇO', 'MAÇO', ['5', '', '3', '', '2']),
+            it('CHEIRO VERDE MAÇO', 'MAÇO', ['12', '8', '6', '10', '']), it('RÚCULA MAÇO', 'MAÇO', ['', '4', '', '', '3']) ] } },
+        segunda: { assinatura: 'b1', atualizadoEm: '24/11/2026 15:12', pedido: '🟢FLV - VERDURAS DE CHÃO (15h) SEGUNDA', confirmadoEm: '', mudouDepois: false,
+          dados: { pedido: '🟢FLV - VERDURAS DE CHÃO (15h) SEGUNDA', oferta: '', periodo: '', lojas: [], itens: [] } }
+      }; });
+    },
+    parceiroConfirmar: function () { return Promise.resolve({ confirmadoEm: new Date().toLocaleString('pt-BR').slice(0, 16), confirmadoPor: email }); }
+  };
+  function chamar(fn) {
+    const args = Array.prototype.slice.call(arguments, 1);
+    if (!EM_APPS_SCRIPT) return DEMO[fn].apply(null, args);
+    return new Promise(function (ok, falha) {
+      const r = google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) { falha(e && e.message ? e : new Error(String(e))); });
+      if (typeof r[fn] !== 'function') { falha(new Error('Site desatualizado: falta o arquivo Parceiro.gs no projeto.')); return; }
+      r[fn].apply(r, args);
+    });
+  }
+
+  // ---------- entrar ----------
+  async function entrar(automatico) {
+    const em = $('email').value.trim().toLowerCase();
+    if (!em) { $('msg-entrar').textContent = 'Digite o e-mail.'; $('msg-entrar').className = 'msg erro'; return; }
+    $('btn-entrar').disabled = true; $('msg-entrar').className = 'msg'; $('msg-entrar').textContent = 'Abrindo...';
+    try {
+      dados = await chamar('parceiroAbrir', CHAVE, em);
+      email = em;
+      guardar('parceiro_email', $('lembrar').checked ? em : null);
+      $('tela-entrar').classList.add('oculto'); $('tela-pedido').classList.remove('oculto'); $('btn-sair').classList.remove('oculto');
+      if (!dados[tipo] && dados[tipo === 'diario' ? 'segunda' : 'diario']) tipo = tipo === 'diario' ? 'segunda' : 'diario';
+      mudadas = {}; ultimaAtu = Date.now();
+      desenhar(); tickSync();
+    } catch (e) {
+      $('msg-entrar').className = 'msg erro'; $('msg-entrar').textContent = e.message;
+      if (automatico) guardar('parceiro_email', null);
+    } finally { $('btn-entrar').disabled = false; }
+  }
+  function sair() {
+    guardar('parceiro_email', null); email = ''; dados = null;
+    $('tela-pedido').classList.add('oculto'); $('btn-sair').classList.add('oculto'); $('tela-entrar').classList.remove('oculto');
+    $('email').value = ''; $('msg-entrar').textContent = '';
+  }
+  // ---------- atualizar: mostra que está buscando, quando atualizou e o que mudou ----------
+  const INTERVALO = 120;               // segundos entre atualizações automáticas
+  let atualizando = false, ultimaAtu = 0, mudadas = {};
+  function mapaQtd(dd) {             // "tipo|produto|loja" -> quantidade
+    const m = {};
+    ['diario', 'segunda'].forEach(function (t) {
+      const x = dd && dd[t] && dd[t].dados; if (!x) return;
+      x.itens.forEach(function (p) { p.qtd.forEach(function (q, i) { if (q) m[t + '|' + p.descricao + '|' + x.lojas[i].loja] = q; }); });
+    });
+    return m;
+  }
+  function hhmmss(d) { return d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
+  function pintarSync(estado, texto) {
+    const s = $('p-sync'); s.className = 'sync' + (estado ? ' ' + estado : ''); s.querySelector('.t').textContent = texto;
+  }
+  function tickSync() {
+    if (atualizando || !ultimaAtu || $('p-sync').classList.contains('erro')) return;
+    const falta = Math.max(0, INTERVALO - Math.round((Date.now() - ultimaAtu) / 1000));
+    pintarSync('', 'Atualizado às ' + hhmmss(new Date(ultimaAtu)) + ' · próxima em ' + Math.floor(falta / 60) + ':' + String(falta % 60).padStart(2, '0'));
+  }
+  async function carregar(automatico) {
+    if (atualizando || !email) return;
+    atualizando = true;
+    const b = $('btn-atu'); b.disabled = true; b.innerHTML = '<span class="giro"></span>Atualizando…';
+    pintarSync('on', 'Buscando o pedido mais recente…'); $('p-faixa').classList.remove('oculto');
+    const antes = mapaQtd(dados);
+    try {
+      const novo = await chamar('parceiroAbrir', CHAVE, email);
+      const depois = mapaQtd(novo);
+      mudadas = {};
+      Object.keys(depois).concat(Object.keys(antes)).forEach(function (k) { if (antes[k] !== depois[k]) mudadas[k] = true; });
+      dados = novo; ultimaAtu = Date.now();
+      desenhar();
+      const n = Object.keys(mudadas).filter(function (k) { return k.indexOf(tipo + '|') === 0; }).length;
+      $('p-mud').textContent = n ? '✨ ' + n + (n === 1 ? ' quantidade mudou' : ' quantidades mudaram') + ' desde a última atualização (destacadas em amarelo).' : '';
+      $('p-mud').classList.toggle('oculto', !n);
+      pintarSync('', ''); tickSync();
+    } catch (e) {
+      pintarSync('erro', 'Não atualizou (' + e.message + '). Tente de novo.');
+      if (!automatico) alert(e.message);
+    } finally {
+      atualizando = false; b.disabled = false; b.innerHTML = '↻ Atualizar'; $('p-faixa').classList.add('oculto');
+      tickSync();
+    }
+  }
+  setInterval(tickSync, 1000);
+  function escolher(t) {
+    tipo = t; desenhar();
+    const n = Object.keys(mudadas).filter(function (k) { return k.indexOf(tipo + '|') === 0; }).length;
+    $('p-mud').textContent = n ? '✨ ' + n + (n === 1 ? ' quantidade mudou' : ' quantidades mudaram') + ' na última atualização (destacadas em amarelo).' : '';
+    $('p-mud').classList.toggle('oculto', !n);
+  }
+
+  // ---------- tela ----------
+  function lojaRotulo(l) {
+    const m = String(l.nome || '').match(/(\d+)\s*(.*)$/);
+    const num = String(l.loja).padStart(2, '0');
+    return { num: 'Loja ' + num, nome: m && m[2] ? m[2] : (/^LOJA/i.test(l.nome) ? '' : l.nome || '') };
+  }
+  function atual() { return dados && dados[tipo]; }
+  function desenhar() {
+    document.querySelectorAll('#chips .chip').forEach(function (b) {
+      const t = b.dataset.t, x = dados && dados[t];
+      b.classList.toggle('on', t === tipo);
+      b.innerHTML = (t === 'diario' ? 'Pedido normal (diário)' : 'Pedido de segunda') + (x && x.dados && x.dados.itens.length ? '<small>' + x.dados.itens.length + ' itens</small>' : '<small>vazio</small>');
+    });
+    const x = atual();
+    if (!x || !x.dados) {
+      $('p-titulo').textContent = tipo === 'diario' ? 'Pedido normal (diário)' : 'Pedido de segunda';
+      $('p-det').textContent = ''; $('p-conf').innerHTML = ''; $('btn-conf').classList.add('oculto');
+      $('p-tabela').innerHTML = '<div class="vazio-msg">Este pedido não foi encontrado.</div>';
+      return;
+    }
+    const d = x.dados;
+    $('p-titulo').textContent = String(d.pedido || x.pedido).replace(/^[^A-Za-zÀ-ú0-9]+/, '');
+    $('p-det').innerHTML = [d.oferta, d.periodo].filter(Boolean).map(esc).join(' · ') + (d.oferta || d.periodo ? '<br>' : '')
+      + 'Pedido em tempo real'
+      + ' · ' + d.itens.length + ' produto(s) · ' + d.lojas.length + ' loja(s)';
+    const confOk = x.confirmadoEm && !x.mudouDepois;
+    $('p-conf').innerHTML = !d.itens.length ? '' : confOk ? '<span class="conf ok">✔ Você confirmou em ' + esc(x.confirmadoEm) + '</span>'
+      : x.confirmadoEm ? '<span class="conf pend">⚠ O pedido mudou depois da sua confirmação (' + esc(x.confirmadoEm) + ')</span>'
+      : '<span class="conf pend">⏳ Aguardando sua confirmação</span>';
+    $('btn-conf').classList.toggle('oculto', !!confOk || !d.itens.length);
+    if (!d.itens.length) { $('p-tabela').innerHTML = '<div class="vazio-msg">Nenhuma loja pediu nada ainda neste pedido.</div>'; return; }
+    let h = '<div class="tabela-caixa"><table><thead><tr><th class="prod">Produto</th><th>Emb.</th>';
+    d.lojas.forEach(function (l) { const r = lojaRotulo(l); h += '<th>' + esc(r.num) + '<small title="' + esc(l.nome) + '">' + esc(r.nome) + '</small></th>'; });
+    h += '<th class="tot">Total</th></tr></thead><tbody>';
+    d.itens.forEach(function (p) {
+      h += '<tr><td class="prod">' + esc(p.descricao) + (p.cod ? ' <span class="cod">' + esc(p.cod) + '</span>' : '') + '</td><td class="num" style="font-weight:500">' + esc(p.emb) + '</td>';
+      p.qtd.forEach(function (q, i) {
+        const mud = mudadas[tipo + '|' + p.descricao + '|' + d.lojas[i].loja] ? ' mudou' : '';
+        h += q ? '<td class="num' + mud + '">' + esc(q) + '</td>' : '<td class="vazio' + mud + '"></td>';
+      });
+      h += '<td class="tot">' + esc(fmt(p.total)) + '</td></tr>';
+    });
+    $('p-tabela').innerHTML = h + '</tbody></table></div>';
+  }
+  function fmt(v) { return typeof v === 'number' ? String(Math.round(v * 100) / 100).replace('.', ',') : String(v == null ? '' : v); }
+
+  async function confirmar() {
+    const x = atual(); if (!x) return;
+    const b = $('btn-conf'); b.disabled = true;
+    try {
+      const r = await chamar('parceiroConfirmar', CHAVE, email, tipo, x.assinatura);
+      x.confirmadoEm = r.confirmadoEm; x.confirmadoPor = r.confirmadoPor; x.mudouDepois = false; desenhar();
+    } catch (e) { alert(e.message); } finally { b.disabled = false; }
+  }
+
+  // ---------- arquivos ----------
+  function carregarScript(url, teste) {
+    if (teste()) return Promise.resolve();
+    return new Promise(function (ok, falha) {
+      const s = document.createElement('script'); s.src = url;
+      s.onload = function () { ok(); }; s.onerror = function () { falha(new Error('Não foi possível carregar o gerador de arquivo. Confira a internet.')); };
+      document.head.appendChild(s);
+    });
+  }
+  function numero(v) { const s = String(v == null ? '' : v).trim(); return /^-?\d+([.,]\d+)?$/.test(s) ? Number(s.replace(',', '.')) : s; }
+  function nomeArquivo() {
+    const x = atual();
+    return ((tipo === 'diario' ? 'Verduras de Chao - diario ' : 'Verduras de Chao - segunda ') + x.atualizadoEm.slice(0, 16).replace(/\//g, '-').replace(':', 'h')).trim();
+  }
+  function grade() {
+    const d = atual().dados;
+    const cab = ['PRODUTO', 'EMB.'].concat(d.lojas.map(function (l) { const r = lojaRotulo(l); return r.num + (r.nome ? ' - ' + r.nome : ''); }), ['TOTAL']);
+    const linhas = d.itens.map(function (p) { return [p.descricao, p.emb].concat(p.qtd.map(numero), [numero(fmt(p.total))]); });
+    return { cab: cab, linhas: linhas };
+  }
+  function baixarBlob(blob, nome) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome;
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  }
+  async function baixarExcel() {
+    const x = atual(); if (!x || !x.dados || !x.dados.itens.length) { alert('Não há pedido para baixar.'); return; }
+    try {
+      await carregarScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', function () { return !!window.XLSX; });
+      const g = grade(), d = x.dados;
+      const topo = [[String(d.pedido).replace(/^[^A-Za-zÀ-ú0-9]+/, '')], [[d.oferta, d.periodo].filter(Boolean).join(' · ')], ['Pedido em ' + x.atualizadoEm], []];
+      const ws = XLSX.utils.aoa_to_sheet(topo.concat([g.cab], g.linhas));
+      ws['!cols'] = g.cab.map(function (t, i) { return { wch: i === 0 ? 38 : i === 1 ? 10 : 14 }; });
+      ws['!freeze'] = { xSplit: 1, ySplit: 5 };
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'PEDIDO');
+      baixarBlob(new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), nomeArquivo() + '.xlsx');
+    } catch (e) { alert(e.message); }
+  }
+  async function baixarPdf() {
+    const x = atual(); if (!x || !x.dados || !x.dados.itens.length) { alert('Não há pedido para baixar.'); return; }
+    try {
+      await carregarScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', function () { return !!(window.jspdf && window.jspdf.jsPDF); });
+      await carregarScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js', function () { return !!(window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API.autoTable); });
+      const orient = $('pdf-orient').value, d = x.dados;
+      const doc = new window.jspdf.jsPDF({ orientation: orient, unit: 'mm', format: 'a4' });
+      const g = grade();
+      // muitas lojas para a largura da folha: cabeçalho só com o número da loja e legenda dos nomes embaixo
+      const compacto = d.lojas.length > (orient === 'p' ? 8 : 14);
+      const cab = g.cab.map(function (t, i) {
+        if (i < 2 || i === g.cab.length - 1) return t;
+        return compacto ? String(d.lojas[i - 2].loja).padStart(2, '0') : t.replace(' - ', '\n');
+      });
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(11, 37, 69);
+      doc.text(String(d.pedido).replace(/^[^A-Za-zÀ-ú0-9]+/, ''), 10, 12);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(91, 107, 130);
+      doc.text([[d.oferta, d.periodo].filter(Boolean).join(' · '), 'Pedido em ' + x.atualizadoEm].filter(Boolean), 10, 17);
+      const muitas = compacto || d.lojas.length > (orient === 'p' ? 5 : 9);
+      doc.autoTable({
+        head: [cab], body: g.linhas.map(function (l) { return l.map(function (v) { return typeof v === 'number' ? fmt(v) : v; }); }),
+        startY: 25, margin: { left: 8, right: 8 }, theme: 'grid',
+        styles: { fontSize: muitas ? 7 : 8.5, cellPadding: muitas ? 1 : 1.4, halign: 'center', valign: 'middle', lineColor: [227, 230, 235] },
+        headStyles: { fillColor: [11, 37, 69], textColor: 255, fontSize: muitas ? 6.5 : 8 },
+        columnStyles: { 0: { halign: 'left', cellWidth: orient === 'p' ? (compacto ? 46 : 52) : 62 }, 1: { cellWidth: compacto ? 12 : 'auto' }, [g.cab.length - 1]: { fontStyle: 'bold', fillColor: [238, 242, 247] } },
+        horizontalPageBreak: true, horizontalPageBreakRepeat: 0,
+        didDrawPage: function () { doc.setFontSize(8); doc.setTextColor(139, 150, 165); doc.text('Página ' + doc.internal.getNumberOfPages(), doc.internal.pageSize.getWidth() - 25, doc.internal.pageSize.getHeight() - 5); }
+      });
+      if (compacto) {
+        const leg = 'Lojas: ' + d.lojas.map(function (l) { const r = lojaRotulo(l); return String(l.loja).padStart(2, '0') + ' ' + (r.nome || l.nome); }).join(' · ');
+        let y = doc.lastAutoTable.finalY + 6;
+        const linhasLeg = doc.setFontSize(8).splitTextToSize(leg, doc.internal.pageSize.getWidth() - 16);
+        if (y + linhasLeg.length * 3.6 > doc.internal.pageSize.getHeight() - 10) { doc.addPage(); y = 14; }
+        doc.setTextColor(91, 107, 130); doc.text(linhasLeg, 8, y);
+      }
+      doc.save(nomeArquivo() + (orient === 'p' ? ' (retrato)' : ' (paisagem)') + '.pdf');
+    } catch (e) { alert(e.message); }
+  }
+
+  // atualiza sozinho a cada 2 minutos (só com a página aberta na tela)
+  setInterval(function () { if (email && !document.hidden && Date.now() - ultimaAtu >= INTERVALO * 1000) carregar(true); }, 5000);
+  // voltou para a aba depois de muito tempo: atualiza na hora
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && email && Date.now() - ultimaAtu >= INTERVALO * 1000) carregar(true); });
+
+  // ---------- início ----------
+  (function () {
+    const salvo = ler('parceiro_email');
+    if (salvo) { $('email').value = salvo; entrar(true); } else $('email').focus();
+  })();
+</script>
+</body>
+</html>
