@@ -1,4 +1,4 @@
-# Organograma das Lojas — Grupo Meu Prata
+# Portal de Organograma — Grupo Meu Prata
 
 Web app em Google Apps Script ligado à planilha **RH - ORGANOGRAMA**. Mostra o organograma de cada loja e do escritório, com férias, afastamentos, aniversariantes, experiência (45/90 dias), observações dos gerentes e uma visão geral das lojas.
 
