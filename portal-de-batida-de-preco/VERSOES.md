@@ -5,5 +5,6 @@ e enviar como versão nova.
 
 | Versão (marca) | Data | Rótulo do rodapé | O que mudou |
 |---|---|---|---|
+| `portal-de-batida-de-preco/v2026.12.03-3` | 03/12/2026 | Versão 03/12h · pricing: cabeçalho fixo | Análise Batida Pricing: os títulos da lista ficam presos logo abaixo das caixinhas fixas enquanto a página rola; a lista ficou mais larga (sem rolagem para o lado). |
 | `portal-de-batida-de-preco/v2026.12.03-2` | 03/12/2026 | Versão 03/12g · pricing: outros clusters e mudar preço | Análise Batida Pricing: cada produto mostra o preço que fica nos outros clusters (laranja = diferente) e tem uma caixa para mudar o preço, que grava a AJ na aba do cluster com as mesmas regras do site (travado, promoção, análise finalizada). Coluna nova no Excel. |
 | `portal-de-batida-de-preco/v2026.12.03-1` | 03/12/2026 | Versão 03/12f · gestão de acesso | Primeira marca: gestão de acesso pelo site (ADM cadastra, altera papel e remove acessos da aba ACESSO); pasta renomeada para portal-de-batida-de-preco. |

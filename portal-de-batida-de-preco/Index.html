@@ -480,6 +480,10 @@
         @media (max-width: 1200px) { .pr-lado { grid-template-columns: 1fr; } }
         @media (max-width: 900px) { .pr-grade { grid-template-columns: 1fr; } }
         .pr-rolagem thead th { position: sticky; top: 0; background: #fff; z-index: 2; }
+        /* lista do Pricing: a página rola e os títulos ficam presos logo abaixo das caixinhas fixas (--pr-topo é medido no JS) */
+        #pr-lista .tabela.pr-rolagem { max-height: none; overflow: visible; }
+        #pr-lista .mini-tabela thead th { position: sticky !important; top: var(--pr-topo, var(--topbar-h, 64px)); z-index: 12; background: #fff; box-shadow: 0 1px 0 var(--borda), 0 6px 10px -10px rgba(11,37,69,.4) !important; }
+        .pr-lado { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
         .ra-tab tr.ra-linha { cursor: pointer; }
         .ra-tab tr.ra-linha:hover td { background: #EEF2F8; }
         .ra-tab tr.ra-sel td { background: var(--navy) !important; color: #fff !important; }
@@ -1108,7 +1112,7 @@
                 <span class="slogan">É diferente, é todo seu!</span>
             </div>
             <nav class="nav" id="nav"></nav>
-            <div class="versao-app">Versão 03/12g · pricing: outros clusters e mudar preço</div>
+            <div class="versao-app">Versão 03/12h · pricing: cabeçalho fixo</div>
         </aside>
         <div class="menu-fundo" onclick="fecharMenu()"></div>
 
@@ -3327,6 +3331,7 @@ ${lista ? '' : thOrdem('unit', `${unid || 'R$/un'}<small>vs grupo</small>`)}
             const digitando = document.activeElement && document.activeElement.id === 'pr-busca';
             $('painel').innerHTML = h;
             desenharListaPricing();
+            medirTopoPricing();
             if (digitando) { const b = $('pr-busca'); b.focus(); b.setSelectionRange(b.value.length, b.value.length); }
         }
         function desenharListaPricing() {
@@ -3349,6 +3354,14 @@ ${lista ? '' : thOrdem('unit', `${unid || 'R$/un'}<small>vs grupo</small>`)}
                         </tr>`; }).join('')
                 }</tbody></table></div>${vis.length > mostra.length ? `<div style="text-align:center;margin-top:8px"><button class="btn btn-secundario btn-pequeno" onclick="pricingTudo=true;desenharListaPricing()">Mostrar todas as ${vis.length.toLocaleString('pt-BR')}</button></div>` : ''}`;
         }
+        // onde os títulos da lista grudam: abaixo da barra do topo + das caixinhas fixas (no celular as caixinhas não ficam fixas)
+        function medirTopoPricing() {
+            const c = document.querySelector('.pr-cards-fixas'), barra = document.querySelector('.topbar');
+            let topo = barra ? barra.getBoundingClientRect().height : 64;
+            if (c && getComputedStyle(c).position === 'sticky') topo = (parseFloat(getComputedStyle(c).top) || topo) + c.getBoundingClientRect().height;
+            document.documentElement.style.setProperty('--pr-topo', Math.round(topo) + 'px');
+        }
+        window.addEventListener('resize', () => { if (estado && estado.vista === 'pricing') medirTopoPricing(); });
         // preço da mesma família nos OUTROS clusters (laranja = diferente do preço novo deste cluster)
         var pricingGravou = false;
         function htmlOutrosClusters(x) {
