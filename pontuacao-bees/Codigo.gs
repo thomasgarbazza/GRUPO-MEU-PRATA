@@ -8,7 +8,7 @@ var ICONE_RESERVA = 'https://assets.zyrosite.com/cdn-cgi/image/format=png,w=64,f
 function doGet() {
   var pagina = HtmlService.createTemplateFromFile('Painel')
     .evaluate()
-    .setTitle('Pontuação BEES - Grupo Meu Prata')
+    .setTitle('Portal de Pontuação BEES - Grupo Meu Prata')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     // permite abrir este painel dentro do Portal Grupo Meu Prata (em aba ou na tela inicial)
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);

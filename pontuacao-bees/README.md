@@ -1,6 +1,6 @@
-# Pontuação BEES — Grupo Meu Prata
+# Portal de Pontuação BEES — Grupo Meu Prata
 
-Painel web (Google Apps Script + Google Planilhas) que mostra os pontos BEES disponíveis por loja, a evolução nas últimas datas, a última nota de entrada e a situação de cada loja (Aumento de Pontos, Sem Movimento, Pontos Utilizados).
+Portal web (Google Apps Script + Google Planilhas) que mostra os pontos BEES disponíveis por loja, a evolução nas últimas datas, a última nota de entrada e a situação de cada loja (Aumento de Pontos, Sem Movimento, Pontos Utilizados).
 
 ## O que tem aqui
 
