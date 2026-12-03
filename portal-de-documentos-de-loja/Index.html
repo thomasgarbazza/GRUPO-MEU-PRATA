@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alvarás e Licenças - Grupo Meu Prata</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Lora:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* =====================================================================
+           TEMA — padrão Portal Grupo Meu Prata (azul-marinho, Inter + Lora).
+           O resto do CSS usa só estas variáveis.
+           ===================================================================== */
+        :root {
+            --navy: #0B2545;
+            --navy-deep: #071A33;
+            --steel: #5B6B82;
+            --steel-light: #8B96A5;
+            --ouro: #B8934A;
+            --sucesso: #1E7145;  --sucesso-bg: #E8F4EC;
+            --perigo: #A3241C;   --perigo-bg: #FBEAE8;
+            --laranja: #B25A00;  --laranja-bg: #FCEFE0;
+            --ambar: #856200;    --ambar-bg: #FBF3D9;
+            --info-bg: #E9EEF5;
+            --fundo: #F5F6F8;
+            --superficie: #FFFFFF;
+            --texto: #1C2733;
+            --texto-suave: #5B6B82;
+            --borda: #E3E6EB;
+            --raio: 10px;
+            --fonte: 'Inter', -apple-system, 'Segoe UI', sans-serif;
+            --fonte-titulo: 'Lora', Georgia, serif;
+            --sombra: 0 1px 2px rgba(11,37,69,.04), 0 8px 24px -12px rgba(11,37,69,.12);
+            --sombra-hover: 0 10px 28px -12px rgba(11,37,69,.3);
+            --topbar-h: 64px;
+        }
+
+        * { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; color: var(--texto); font-family: var(--fonte); font-size: 15px; line-height: 1.5; }
+        body {
+            background: var(--fundo);
+            background-image: radial-gradient(circle at 100% 0%, rgba(11,37,69,.04), transparent 40%), radial-gradient(circle at 0% 100%, rgba(139,150,165,.08), transparent 40%);
+            background-attachment: fixed;
+        }
+        button, input, select, textarea { font: inherit; }
+        .hidden, .quebrado { display: none !important; }
+        :focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+
+        /* ---------- Botões ---------- */
+        .btn {
+            border: 0; border-radius: 8px; padding: 10px 18px; cursor: pointer; font-weight: 700;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px;
+            white-space: nowrap; flex-shrink: 0; transition: background .2s, border-color .2s, transform .1s; text-decoration: none;
+        }
+        .btn:active { transform: translateY(1px); }
+        .btn-primario { background: var(--navy); color: #fff; box-shadow: 0 4px 14px -4px rgba(11,37,69,.4); }
+        .btn-primario:hover { background: var(--navy-deep); }
+        .btn-secundario { background: var(--superficie); color: var(--navy); border: 1.5px solid var(--borda); }
+        .btn-secundario:hover { border-color: var(--navy); }
+        .btn-sair:hover { border-color: var(--perigo); color: var(--perigo); }
+        .btn-perigo { background: var(--superficie); color: var(--perigo); border: 1.5px solid var(--borda); }
+        .btn-perigo:hover { border-color: var(--perigo); }
+        .btn-perigo.confirmar { background: var(--perigo); color: #fff; border-color: var(--perigo); }
+        .btn:disabled { background: #B3BAC5; color: #fff; box-shadow: none; cursor: not-allowed; border-color: transparent; }
+        .btn-refresh .icon { display: inline-block; }
+        .btn-refresh.girando .icon { animation: girar .9s linear infinite; }
+        @keyframes girar { to { transform: rotate(360deg); } }
+
+        /* ---------- Login ---------- */
+        .login-bg {
+            min-height: 100vh; display: flex; align-items: center; justify-content: center; gap: 40px; padding: 24px 16px;
+            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-deep) 100%);
+        }
+        .login-mascote { max-height: 360px; max-width: 38vw; object-fit: contain; filter: drop-shadow(0 12px 24px rgba(0,0,0,.35)); }
+        .login-box { width: 100%; max-width: 400px; background: #fff; border-radius: var(--raio); padding: 32px; box-shadow: 0 20px 50px -20px rgba(0,0,0,.5); }
+        .login-logo { display: block; max-width: 220px; max-height: 90px; margin: 0 auto 10px; object-fit: contain; }
+        .login-box .btn { width: 100%; }
+        .login-titulo { margin: 4px 0 20px; text-align: center; font-family: var(--fonte-titulo); font-weight: 600; font-size: 24px; letter-spacing: -.01em; color: var(--navy); }
+        /* "Verificando seu acesso…" — some quando a conferência termina */
+        .verificando { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 0 6px; color: var(--texto-suave); font-size: 14.5px; font-weight: 500; }
+        .spinner { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 2px solid var(--borda); border-top-color: var(--navy); animation: girar .8s linear infinite; }
+        @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+        .campo { margin-bottom: 16px; min-width: 0; }
+        label { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin: 0 0 7px; color: var(--steel); }
+        input[type=text], input[type=password], select, textarea {
+            width: 100%; padding: 11px 14px; border: 1.5px solid var(--borda); border-radius: 8px; background: var(--fundo);
+            color: var(--texto); min-height: 44px; transition: border-color .15s, background .15s;
+        }
+        textarea { resize: vertical; min-height: 76px; line-height: 1.45; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--navy); background: #fff; }
+        input[readonly], input:disabled, textarea:disabled, select:disabled { color: var(--steel); }
+
+        label.manter-conectado {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: -4px 0 16px; cursor: pointer;
+            font-size: 13.5px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--texto);
+        }
+        label.manter-conectado input { width: 16px; height: 16px; accent-color: var(--navy); }
+        label.manter-conectado small { color: var(--texto-suave); font-size: 12px; }
+
+        .mensagem { margin-top: 14px; font-size: 13.5px; font-weight: 600; text-align: center; min-height: 18px; }
+        .msg-sucesso { color: var(--sucesso); }
+        .msg-erro { color: var(--perigo); }
+
+        /* ---------- Estrutura: menu lateral + área principal ---------- */
+        .shell { display: flex; min-height: 100vh; max-width: 100%; overflow-x: clip; }
+        .sidebar {
+            width: 250px; flex-shrink: 0; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh;
+            background: linear-gradient(180deg, var(--navy) 0%, var(--navy-deep) 100%); color: #fff; z-index: 40;
+        }
+        .brand { padding: 22px 16px 18px; border-bottom: 1px solid rgba(255,255,255,.1); text-align: center; }
+        .brand-logo { display: block; max-width: 170px; max-height: 60px; margin: 0 auto; object-fit: contain; background: #fff; border-radius: 8px; padding: 6px 10px; }
+        .brand small { display: block; font-weight: 600; color: var(--steel-light); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; margin-top: 10px; }
+        /* frase da empresa "escrita à mão" (fonte Caveat) */
+        .slogan { display: block; margin-top: 6px; font-family: 'Caveat', cursive; font-weight: 600; font-size: 21px; line-height: 1.1; color: #D4AC5E; transform: rotate(-2deg); }
+        .slogan-login { text-align: center; margin: -14px 0 22px; font-family: 'Caveat', cursive; font-weight: 600; font-size: 25px; line-height: 1.1; color: var(--ouro); transform: rotate(-2deg); }
+        .nav { padding: 10px; overflow-y: auto; flex: 1; }
+        .nav-group { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--steel-light); padding: 16px 10px 6px; font-weight: 600; }
+        .nav a {
+            display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 8px; color: #C7D0DE; text-decoration: none;
+            margin-bottom: 2px; cursor: pointer; font-weight: 500; min-height: 44px;
+        }
+        .nav a:hover { background: rgba(255,255,255,.07); color: #fff; }
+        .nav a.ativo { background: #fff; color: var(--navy); font-weight: 700; }
+        .nav a .conta { margin-left: auto; font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 10px; background: rgba(255,255,255,.12); color: #fff; }
+        .nav a.ativo .conta { background: var(--info-bg); color: var(--navy); }
+        .nav a .conta.alerta { background: #C4372D; color: #fff; }
+        .versao-app { padding: 10px 16px 14px; font-size: 10.5px; color: var(--steel-light); text-align: center; border-top: 1px solid rgba(255,255,255,.08); }
+        .nav:focus { outline: none; }
+        /* item do menu = parte curta (ícone) + resto do nome; recolhido, só a parte curta aparece */
+        .nav a { position: relative; }
+        .nav-curto { flex: none; white-space: nowrap; width: 22px; text-align: center; }
+        .nav-resto { min-width: 0; }
+        /* foto do usuário + "Olá, Nome" no alto do menu (computador) */
+        .brand-ola { display: none; margin: 6px 0 0; padding: 0 4px; text-align: center; white-space: normal; overflow-wrap: anywhere; font-size: 11px; font-weight: 600; line-height: 1.2; color: #fff; }
+        .sidebar .avatar.brand-foto { display: none; width: 50px; height: 50px; margin: 0 auto; font-size: 17px; background: rgba(255,255,255,.14); box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
+
+        /* ---------- Barras de rolagem: finas e arredondadas; engrossam ao passar o mouse sobre elas ----------
+           O espaço reservado é sempre o mesmo (12px), então nada se mexe quando a barra engrossa. */
+        html { scrollbar-gutter: stable; } /* espaço da barra sempre reservado: trocar de tela não faz nada pular */
+        ::-webkit-scrollbar { width: 12px; height: 12px; }
+        ::-webkit-scrollbar-button { display: none; }
+        ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+        ::-webkit-scrollbar-thumb { background-color: rgba(11, 37, 69, .28); border-radius: 99px; border: 4px solid transparent; background-clip: content-box; }
+        ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background-color: rgba(11, 37, 69, .55); border-width: 2px; }
+        .sidebar ::-webkit-scrollbar-thumb { background-color: rgba(255, 255, 255, .28); }
+        .sidebar ::-webkit-scrollbar-thumb:hover, .sidebar ::-webkit-scrollbar-thumb:active { background-color: rgba(255, 255, 255, .6); }
+        @supports not selector(::-webkit-scrollbar) {
+            * { scrollbar-width: thin; scrollbar-color: rgba(11, 37, 69, .35) transparent; }
+            .sidebar, .sidebar * { scrollbar-color: rgba(255, 255, 255, .4) transparent; }
+        }
+
+        /* MENU RECOLHIDO (computador): só os ícones; abre POR CIMA da página ao passar o mouse (não empurra nada).
+           Recolhido ou aberto, o topo do menu tem a mesma altura (198px): nada pula. */
+        @media (min-width: 901px) {
+            .sidebar { width: 76px; overflow: hidden; transition: width .18s ease, margin-right .18s ease, box-shadow .18s ease; }
+            .sidebar:hover, .sidebar:focus-within { width: 250px; margin-right: -174px; box-shadow: 6px 0 28px rgba(0,0,0,.3); }
+            .sidebar .brand { height: 198px; display: flex; flex-direction: column; justify-content: center; overflow: hidden; white-space: nowrap; }
+            .sidebar .nav a { white-space: nowrap; }
+            .sidebar .nav-resto { overflow: hidden; text-overflow: ellipsis; }
+            .sidebar .nav { overflow-x: hidden; }
+            .sidebar:not(:hover):not(:focus-within) .brand { padding: 16px 6px 8px; justify-content: flex-start; } /* foto sempre na mesma altura */
+            .sidebar:not(:hover):not(:focus-within) .brand small,
+            .sidebar:not(:hover):not(:focus-within) .slogan { visibility: hidden; height: 0; margin: 0; }
+            .sidebar:not(:hover):not(:focus-within) .nav { padding: 10px 6px; }
+            .sidebar:not(:hover):not(:focus-within) .nav a { justify-content: center; padding: 11px 2px; gap: 0; }
+            .sidebar:not(:hover):not(:focus-within) .nav-resto { display: none; }
+            .sidebar:not(:hover):not(:focus-within) .nav-curto { font-size: 17px; }
+            /* títulos dos grupos viram uma linha fina (mesma altura, para nada pular ao abrir) */
+            .sidebar:not(:hover):not(:focus-within) .nav-group { color: transparent; position: relative; }
+            .sidebar:not(:hover):not(:focus-within) .nav-group::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 12px; height: 1px; background: rgba(255,255,255,.18); }
+            /* contador vira bolinha no canto do ícone */
+            .sidebar:not(:hover):not(:focus-within) .nav a .conta { position: absolute; top: 3px; right: 3px; min-width: 18px; height: 18px; padding: 0 5px; font-size: 10px; line-height: 18px; text-align: center; }
+            .sidebar:not(:hover):not(:focus-within) .versao-app { color: transparent; }
+            /* FOTO FIXA NO ALTO DO MENU: foto circular + "Olá, Nome" sempre no alto do menu (por isso saem da barra de cima);
+               recolhido, a logo aparece menor embaixo da foto; aberto, tudo centralizado e a foto em evidência */
+            .sidebar .avatar.brand-foto { display: flex; }
+            .sidebar .brand-ola { display: block; }
+            .topbar .usuario-chip { display: none; }
+            .sidebar:not(:hover):not(:focus-within) .brand-logo { max-width: 58px; padding: 3px 4px; margin-top: 9px; border-radius: 6px; }
+            .sidebar:is(:hover, :focus-within) .brand { justify-content: flex-start; align-items: center; padding: 12px 16px 6px; }
+            .sidebar:is(:hover, :focus-within) .avatar.brand-foto { width: 64px; height: 64px; margin: 0 auto; font-size: 21px; flex: none; }
+            .sidebar:is(:hover, :focus-within) .brand-ola { margin: 5px 0 0; padding: 0; text-align: center; font-size: 13.5px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+            .sidebar:is(:hover, :focus-within) .brand-logo { max-width: 140px; max-height: 34px; margin: 7px auto 0; padding: 4px 10px; flex: none; }
+            .sidebar:is(:hover, :focus-within) .brand small { margin-top: 7px; }
+            .sidebar:is(:hover, :focus-within) .slogan { margin-top: 2px; }
+        }
+
+        .main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+        /* BUSCA no cabeçalho de cima, logo depois do caminho (igual ao Portal; sempre no mesmo lugar) */
+        .topbar .search-box { flex: 0 1 420px; min-width: 150px; max-width: 420px; }
+        /* quem encolhe primeiro é a busca; nome do usuário e caminho mantêm um mínimo legível */
+        .topbar .breadcrumb { flex: 0 1 auto; min-width: 90px; flex-shrink: 1; }
+        .topbar .usuario-chip, .topbar .btn { flex-shrink: 0; }
+        /* telas médias: o "Atualizado às" vira só a bolinha verde */
+        @media (min-width: 901px) and (max-width: 1700px) { .ao-vivo #sync-status { display: none; } }
+        .topbar .search-box input { padding: 8px 14px; min-height: 40px; box-shadow: none; background: var(--fundo); }
+        .topbar .search-box input:focus { background: #fff; }
+        .topbar {
+            height: var(--topbar-h); position: sticky; top: 0; z-index: 30;
+            display: flex; align-items: center; gap: 10px; padding: 0 20px;
+            background: rgba(255,255,255,.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--borda);
+        }
+        .topbar .espaco { flex: 1; }
+        .menu-btn { display: none; background: none; border: 0; font-size: 22px; cursor: pointer; padding: 6px; color: var(--navy); min-height: 44px; }
+
+        .breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--steel); overflow: hidden; white-space: nowrap; min-width: 0; }
+        .breadcrumb button { all: unset; cursor: pointer; color: var(--steel); padding: 4px 2px; border-radius: 4px; }
+        .breadcrumb button:hover { color: var(--navy); text-decoration: underline; }
+        .breadcrumb .crumb-current { color: var(--navy); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+        .breadcrumb .sep { color: var(--steel-light); }
+
+        .ao-vivo { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--steel); white-space: nowrap; }
+        .pulso-dot { width: 8px; height: 8px; border-radius: 50%; background: #2E7D32; animation: pulso 2s infinite; flex-shrink: 0; }
+        @keyframes pulso { 0% { box-shadow: 0 0 0 0 rgba(46,125,50,.5); } 70% { box-shadow: 0 0 0 10px rgba(46,125,50,0); } 100% { box-shadow: 0 0 0 0 rgba(46,125,50,0); } }
+        .ao-vivo.erro { color: var(--perigo); }
+        .ao-vivo.erro .pulso-dot { background: var(--perigo); animation: none; }
+
+        .usuario-chip { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; min-width: 0; }
+        .usuario-chip .nome { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .avatar {
+            width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; background: var(--navy); color: #fff;
+            display: flex; align-items: center; justify-content: center; font-weight: 700; font-family: var(--fonte-titulo);
+            position: relative; overflow: hidden;
+        }
+        .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+        .content { padding: 0 24px 60px; width: 100%; margin: 0 auto; }
+
+        /* ---------- Rodapé FIXO ---------- */
+        .rodape {
+            position: sticky; bottom: 0; z-index: 25;
+            margin-top: auto; flex-shrink: 0; height: 38px; padding: 0 24px; overflow: hidden; white-space: nowrap;
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            background: var(--navy-deep); color: #C7D0DE; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+        }
+        .rodape-frase { font-family: 'Caveat', cursive; font-size: 19px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #D4AC5E; }
+        /* ---------- MODO PAINEL (?painel=1): aberto dentro de uma caixa da tela inicial do Portal de Links.
+           A caixa de fora corta 64px em cima e 38px embaixo; aqui a barra de cima e o rodapé ficam invisíveis
+           mantendo o espaço (o corte não come os dados) e o menu lateral some.
+           O conteúdo vira só o RESUMO: geral para o escritório; só a(s) loja(s) dele para o usuário de loja. ---------- */
+        html.modo-painel body, html.modo-painel .shell { --topbar-h: 64px; }
+        html.modo-painel .topbar, html.modo-painel .rodape { visibility: hidden; }
+        html.modo-painel .topbar { height: 64px !important; overflow: hidden; }
+        html.modo-painel .sidebar, html.modo-painel .menu-fundo,
+        html.modo-painel .abas, html.modo-painel .saudacao-mascote, html.modo-painel .login-mascote { display: none !important; }
+        html.modo-painel .content { padding: 0 12px 12px; }
+        html.modo-painel .page-head { margin: 0 -12px 12px; padding: 10px 12px; }
+        html.modo-painel .head-row { margin-bottom: 0; gap: 8px; }
+        html.modo-painel .header-title { font-size: 20px; margin: 0; }
+        html.modo-painel .subtitle { font-size: 12.5px; }
+        html.modo-painel #menu-container { gap: 10px; }
+        html.modo-painel #menu-container > .tile-kpi { flex: 1 1 88px; max-width: 200px; }
+        html.modo-painel .tile-kpi .rotulo { font-size: 11px; }
+        html.modo-painel .tile-kpi { min-height: 84px; padding: 10px 8px; }
+        html.modo-painel .tile-kpi .numero { font-size: 28px; }
+        html.modo-painel .tile-kpi small { display: none; }
+        html.modo-painel .aviso { bottom: 50px; }
+
+        /* ---------- DENTRO DO PORTAL (aberto numa aba do Portal de Links): o Portal já mostra a barra de cima e o
+           rodapé dele, então os deste site somem. A busca desce para o cabeçalho da página.
+           No celular a barra de cima continua (é nela que fica o ☰ que abre o menu), só que sem a busca. ---------- */
+        html.dentro-portal .rodape { display: none; }
+        html.dentro-portal .aviso { bottom: 16px; }
+        html.dentro-portal .page-head .search-box { width: 100%; margin-top: 12px; }
+        html.dentro-portal .page-head .search-box input { background: #fff; box-shadow: var(--sombra); min-height: 44px; }
+        @media (min-width: 901px) {
+            html.dentro-portal .topbar { display: none; }
+            html.dentro-portal .shell { --topbar-h: 0px; }
+        }
+        .btn-completo { grid-column: 3; justify-self: end; }
+
+        /* ---------- Cabeçalho fixo (título + voltar + busca) ---------- */
+        .page-head {
+            position: sticky; top: var(--topbar-h); z-index: 20;
+            margin: 0 -24px 20px; padding: 24px 24px 18px;
+            display: flex; flex-direction: column; align-items: center;
+            background: rgba(245,246,248,.94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            border-bottom: 1px solid transparent; transition: padding .2s ease, box-shadow .2s ease, border-color .2s ease;
+        }
+        .page-head.compacto { padding-top: 10px; padding-bottom: 12px; border-bottom-color: var(--borda); box-shadow: 0 8px 20px -14px rgba(11,37,69,.35); }
+        .saudacao-mascote { height: 96px; width: auto; object-fit: contain; margin-bottom: 6px; filter: drop-shadow(0 6px 12px rgba(11,37,69,.18)); }
+        .page-head.compacto .saudacao-mascote { display: none; }
+
+        .head-row {
+            width: 100%;
+            display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; align-items: center; gap: 12px;
+            margin-bottom: 18px; transition: margin .2s ease;
+        }
+        .page-head.compacto .head-row { margin-bottom: 10px; }
+        .page-head.sem-busca .head-row { margin-bottom: 0; }
+        /* colunas fixas: o título fica no centro mesmo quando o Voltar está escondido */
+        .head-row .btn-voltar { grid-column: 1; }
+        .head-titles { grid-column: 2; text-align: center; min-width: 0; }
+        .head-row .btn-nova { grid-column: 3; justify-self: end; }
+
+        .header-title {
+            font-family: var(--fonte-titulo); color: var(--navy); font-weight: 600; letter-spacing: -.01em;
+            font-size: 28px; margin: 0 0 4px; transition: font-size .2s ease;
+        }
+        .subtitle { font-size: 14.5px; color: var(--texto-suave); max-width: 620px; margin: 0 auto; }
+        .page-head.compacto .header-title { font-size: 19px; margin-bottom: 0; }
+        .page-head.compacto .subtitle { display: none; }
+
+        /* Botão Voltar em destaque */
+        .btn-voltar { display: none; justify-self: start; }
+        .btn-voltar .seta { font-size: 17px; line-height: 1; }
+        .btn-voltar.visivel { display: inline-flex; }
+        .btn-voltar:hover { transform: translateX(-2px); }
+
+        /* Busca */
+
+        /* ---------- Área de conteúdo: cartões com largura fixa e centralizados; o resto usa a largura toda ---------- */
+        #menu-container { width: 100%; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+        #menu-container > .tile { flex: 0 1 230px; }
+        #menu-container > .tile-kpi { flex: 1 1 150px; max-width: 230px; } /* os 6 indicadores cabem numa linha só */
+        #menu-container > :not(.tile) { flex: 1 1 100%; min-width: 0; }
+
+        .tile {
+            display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 4px;
+            min-height: 96px; padding: 20px 18px; cursor: pointer; text-decoration: none;
+            background: var(--superficie); color: var(--navy); font-weight: 700; font-size: 15px;
+            border: 1px solid var(--borda); border-top: 4px solid var(--navy); border-radius: var(--raio); box-shadow: var(--sombra);
+            transition: box-shadow .2s, transform .1s;
+        }
+        .tile:hover, .tile:focus-visible { box-shadow: var(--sombra-hover); transform: translateY(-1px); }
+        .tile small { color: var(--texto-suave); font-weight: 500; font-size: 12.5px; }
+        .vazio { padding: 36px; text-align: center; color: var(--texto-suave); }
+
+        /* cores por situação (faixa de cima do cartão) */
+        .tile.st-vigente { border-top-color: var(--sucesso); }
+        .tile.st-pedir { border-top-color: #D9822B; }
+        .tile.st-andamento { border-top-color: #C9A227; }
+        .tile.st-vencido, .tile.st-pendente { border-top-color: var(--perigo); }
+        .tile.st-outro { border-top-color: var(--steel-light); }
+
+        /* indicadores do painel */
+        .tile-kpi { min-height: 124px; gap: 0; }
+        .tile-kpi .numero { font-family: var(--fonte-titulo); font-size: 38px; font-weight: 600; line-height: 1.1; color: var(--navy); }
+        .tile-kpi.st-vencido .numero, .tile-kpi.st-pendente .numero { color: var(--perigo); }
+        .tile-kpi.st-pedir .numero { color: var(--laranja); }
+        .tile-kpi.st-andamento .numero { color: var(--ambar); }
+        .tile-kpi.st-vigente .numero { color: var(--sucesso); }
+        .tile-kpi .rotulo { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--steel); }
+        .tile-kpi small { margin-top: 4px; }
+
+        /* cartão de loja */
+        .tile-loja { font-family: var(--fonte-titulo); font-size: 16.5px; font-weight: 600; min-height: 150px; padding: 16px 14px; }
+        .tile-loja small { font-family: var(--fonte); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.35; }
+        .tile-loja .mini-lista { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; width: 100%; font-family: var(--fonte); }
+
+        /* etiqueta de status */
+        .selo {
+            display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 12px; white-space: nowrap;
+            font-size: 11.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; background: var(--info-bg); color: var(--steel);
+        }
+        .selo::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+        .selo.st-vigente { background: var(--sucesso-bg); color: var(--sucesso); }
+        .selo.st-pedir { background: var(--laranja-bg); color: var(--laranja); }
+        .selo.st-andamento { background: var(--ambar-bg); color: var(--ambar); }
+        .selo.st-vencido, .selo.st-pendente { background: var(--perigo-bg); color: var(--perigo); }
+        .selo.mini { justify-content: flex-start; font-size: 11px; padding: 2px 9px; text-transform: none; letter-spacing: 0; font-weight: 600; }
+
+        /* blocos brancos (tabela, listas) */
+        .cartao { background: var(--superficie); border: 1px solid var(--borda); border-top: 4px solid var(--navy); border-radius: var(--raio); box-shadow: var(--sombra); overflow: hidden; }
+        .cartao-titulo { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--borda); font-family: var(--fonte-titulo); font-weight: 600; font-size: 17px; color: var(--navy); }
+        .cartao-titulo small { margin-left: auto; font-family: var(--fonte); font-size: 12.5px; font-weight: 500; color: var(--texto-suave); }
+        .cartao.ouro { border-top-color: var(--ouro); }
+        .cartao.vermelho { border-top-color: var(--perigo); }
+        .duas-colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+
+        .item-lista { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 18px; border: 0; border-bottom: 1px solid var(--borda); background: none; text-align: left; cursor: pointer; color: var(--texto); }
+        .item-lista:last-child { border-bottom: 0; }
+        .item-lista:hover { background: var(--info-bg); }
+        .item-lista .quem { flex: 1; min-width: 0; }
+        .item-lista .quem b { display: block; color: var(--navy); font-size: 14px; }
+        .item-lista .quem span { display: block; font-size: 12.5px; color: var(--texto-suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .item-lista .quando { text-align: right; font-size: 12.5px; color: var(--texto-suave); white-space: nowrap; }
+        .item-lista .quando b { display: block; font-size: 13px; color: var(--texto); }
+        .dias-vencido { color: var(--perigo) !important; }
+        .dias-perto { color: var(--laranja) !important; }
+
+        /* filtros */
+        .filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .chip {
+            display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; cursor: pointer;
+            background: #fff; color: var(--navy); border: 1.5px solid var(--borda); border-radius: 18px; font-weight: 600; font-size: 13px;
+        }
+        .chip:hover { border-color: var(--navy); }
+        .chip.ativo { background: var(--navy); border-color: var(--navy); color: #fff; }
+        .chip b { font-weight: 700; opacity: .7; }
+        .filtros select { width: auto; min-height: 36px; padding: 6px 12px; background: #fff; font-size: 13px; font-weight: 600; color: var(--navy); border-radius: 18px; max-width: 100%; }
+        .filtros .espaco { flex: 1; }
+        .filtros .total { font-size: 13px; color: var(--texto-suave); }
+
+        /* tabela */
+        .tabela-wrap { overflow-x: auto; }
+        table.tb { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+        .tb th {
+            text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--steel); font-weight: 700;
+            padding: 11px 12px; border-bottom: 1px solid var(--borda); white-space: nowrap; background: #FBFCFD; cursor: pointer; user-select: none;
+        }
+        .tb th:hover { color: var(--navy); }
+        .tb th.sem-ordem { cursor: default; }
+        .tb td { padding: 10px 12px; border-bottom: 1px solid var(--borda); vertical-align: middle; }
+        .tb tr:last-child td { border-bottom: 0; }
+        .tb tr.lin { cursor: pointer; }
+        .tb tr.lin:hover { background: var(--info-bg); }
+        .tb .forte { font-weight: 700; color: var(--navy); white-space: nowrap; }
+        .tb .nowrap { white-space: nowrap; }
+        .tb .prazo small { display: block; font-size: 12px; color: var(--texto-suave); }
+        .tb .obs { min-width: 150px; max-width: 260px; color: var(--texto-suave); font-size: 12.5px; }
+        .tb .obs span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+        /* ---------- Janelas ---------- */
+        .modal-bg { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(7,26,51,.55); justify-content: center; align-items: center; padding: 20px 12px; }
+        .modal { background: #fff; border-radius: var(--raio); width: 100%; max-width: 420px; padding: 24px 28px; box-shadow: 0 20px 50px -20px rgba(0,0,0,.5); }
+        .modal h2 { font-family: var(--fonte-titulo); color: var(--navy); font-weight: 600; font-size: 19px; margin: 0 0 4px; text-align: center; }
+        .modal .modal-sub { font-size: 13px; color: var(--texto-suave); margin-bottom: 18px; text-align: center; }
+        .modal-rodape { display: flex; gap: 10px; justify-content: center; margin-top: 8px; flex-wrap: wrap; }
+
+        /* ficha da licença */
+        .modal.ficha { max-width: 780px; max-height: calc(100vh - 40px); overflow-y: auto; border-top: 4px solid var(--navy); }
+        .ficha-topo { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+        .ficha-calc { background: var(--fundo); border: 1px solid var(--borda); border-radius: 8px; padding: 12px 16px; margin-bottom: 18px; }
+        .ficha-calc .legenda { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--steel-light); margin-bottom: 8px; }
+        .ficha-calc dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 18px; margin: 0; }
+        .ficha-calc dt { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--steel); }
+        .ficha-calc dd { margin: 2px 0 0; font-weight: 600; font-size: 14px; }
+        .ficha-calc .larga { grid-column: 1 / -1; }
+        .ficha-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+        .ficha-campos .larga { grid-column: 1 / -1; }
+        .ficha-campos .dica { display: block; margin-top: 4px; font-size: 11.5px; color: var(--texto-suave); }
+        .ficha .modal-rodape { justify-content: flex-end; }
+        .ficha .modal-rodape .btn-perigo { margin-right: auto; }
+
+        /* aviso rápido no pé da tela */
+        .aviso {
+            position: fixed; left: 50%; bottom: 54px; transform: translate(-50%, 20px); z-index: 60; opacity: 0; pointer-events: none;
+            max-width: calc(100vw - 32px); padding: 11px 20px; border-radius: 22px; background: var(--navy); color: #fff; font-weight: 600; font-size: 13.5px;
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,.5); transition: opacity .25s, transform .25s; text-align: center;
+        }
+        .aviso.visivel { opacity: 1; transform: translate(-50%, 0); }
+        .aviso.erro { background: var(--perigo); }
+
+        /* fundo escuro atrás do menu aberto no celular; um clique fora fecha */
+        .menu-fundo { display: none; }
+        .sidebar.aberta + .menu-fundo { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(7,26,51,.35); }
+
+        /* ---------- Celular ---------- */
+        @media (max-width: 900px) {
+            .sidebar { position: fixed; left: -260px; top: 0; bottom: 0; height: auto; transition: left .2s; }
+            .sidebar.aberta { left: 0; box-shadow: 4px 0 20px rgba(0,0,0,.3); }
+            .menu-btn { display: block; }
+            .breadcrumb { display: none; }
+            .topbar { padding: 0 10px; gap: 6px; }
+            .usuario-chip .nome, .ao-vivo, .topbar .btn .lbl { display: none; }
+            .topbar .btn { padding: 10px 12px; }
+            /* no celular a busca vai para uma 2ª linha da barra de cima (altura fixa: nada pula) */
+            .shell { --topbar-h: 112px; }
+            .topbar { flex-wrap: wrap; align-content: center; row-gap: 6px; padding: 0 10px; gap: 6px; }
+            .topbar .search-box { order: 10; flex: 1 1 100%; max-width: none; min-width: 0; }
+            html.dentro-portal .shell { --topbar-h: 64px; } /* dentro do Portal a busca não fica na barra: uma linha só */
+            .content { padding: 0 14px 50px; }
+            .page-head { margin: 0 -14px 16px; padding: 16px 14px 14px; }
+            .saudacao-mascote { height: 70px; }
+            .head-row { grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
+            .head-row .btn-voltar, .head-titles, .head-row .btn-nova { grid-column: 1; }
+            .btn-voltar, .head-row .btn-nova { justify-self: stretch; }
+            .header-title { font-size: 23px; }
+            .page-head.compacto .header-title { font-size: 17px; }
+            #menu-container { gap: 12px; }
+            #menu-container > .tile { flex: 1 1 150px; }
+            .tile { min-height: 84px; padding: 16px 12px; font-size: 14px; }
+            .tile-kpi .numero { font-size: 32px; }
+            .duas-colunas { grid-template-columns: 1fr; }
+            .rodape { padding: 0 12px; font-size: 10px; letter-spacing: .04em; }
+            .rodape-frase { font-size: 16px; }
+        }
+        @media (max-width: 760px) {
+            /* no celular o mascote some e a caixa ocupa a largura */
+            .login-bg { padding: 16px; }
+            .login-mascote { display: none; }
+            .login-box { max-width: none; padding: 24px 20px; }
+            .modal { padding: 20px 16px; }
+            .ficha-campos { grid-template-columns: 1fr; }
+            .ficha .modal-rodape .btn { flex: 1 1 auto; }
+            /* tabela vira uma lista de fichas */
+            .tb thead { display: none; }
+            .tb, .tb tbody, .tb tr, .tb td { display: block; width: 100%; }
+            .tb tr { padding: 10px 14px; border-bottom: 1px solid var(--borda); }
+            .tb tr:last-child { border-bottom: 0; }
+            .tb td { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 3px 0; border: 0; text-align: right; }
+            .tb td::before { content: attr(data-l); flex-shrink: 0; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--steel-light); text-align: left; }
+            .tb td:empty, .tb td.vazia { display: none; }
+            .tb .obs { max-width: none; }
+            .item-lista { padding: 11px 14px; flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TELA DE LOGIN -->
+    <div class="login-bg" id="tela-login">
+        <img class="login-mascote" src="https://lh3.googleusercontent.com/d/1HWB28t0fo-9uF91zHACVNs20h51x_h-T" alt="Mascote Meu Prata" onerror="this.classList.add('quebrado')">
+        <div class="login-box">
+            <img class="login-logo" src="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=768,fit=crop/A3QEzL24VrhovZWw/logo-colorida-dOqlRrGy4rUyV32P.png" alt="Grupo Meu Prata">
+            <h1 class="login-titulo">Alvarás e Licenças</h1>
+            <div class="slogan-login">É diferente, é todo seu!</div>
+
+            <!-- enquanto confere o acesso (passe do Portal / "manter conectado"), só esta mensagem aparece -->
+            <div class="verificando" id="login-verificando" role="status" aria-live="polite">
+                <span class="spinner" aria-hidden="true"></span><span>Verificando seu acesso…</span>
+            </div>
+
+            <!-- terminada a conferência: aparece o formulário OU o portal, nunca os dois -->
+            <div class="hidden" id="login-form">
+                <div class="campo"><label for="loginUsuario">Usuário</label><input type="text" id="loginUsuario" autocomplete="username"></div>
+                <div class="campo"><label for="loginSenha">Senha</label><input type="password" id="loginSenha" autocomplete="current-password"></div>
+                <label class="manter-conectado" title="Com esta opção marcada, o site pede usuário e senha só uma vez por dia neste aparelho">
+                    <input type="checkbox" id="manterConectado"> Manter conectado neste aparelho <small>(pede a senha 1 vez por dia)</small>
+                </label>
+                <button class="btn btn-primario" id="btnEntrar" onclick="fazerLogin()">Entrar</button>
+                <div id="msgLogin" class="mensagem"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PORTAL -->
+    <div class="shell hidden" id="shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="brand">
+                <div class="avatar brand-foto" id="avatar-canto"></div>
+                <div class="brand-ola" id="ola-canto"></div>
+                <img class="brand-logo" src="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=768,fit=crop/A3QEzL24VrhovZWw/logo-colorida-dOqlRrGy4rUyV32P.png" alt="Grupo Meu Prata">
+                <small>Portal Grupo Meu Prata</small>
+                <span class="slogan">É diferente, é todo seu!</span>
+            </div>
+            <nav class="nav" id="nav-setores" tabindex="-1"></nav>
+            <div class="versao-app">Versão 26/11 · layout do Portal · sem barra dentro do Portal</div>
+        </aside>
+        <div class="menu-fundo" onclick="fecharMenu()"></div>
+
+        <div class="main">
+            <header class="topbar">
+                <button class="menu-btn" id="menu-btn" onclick="alternarMenu()" aria-label="Menu">☰</button>
+                <nav class="breadcrumb" id="breadcrumb"></nav>
+                <!-- CAIXA DE BUSCA (no cabeçalho de cima, como no Portal); digitar em qualquer tela leva à lista de licenças -->
+                <div class="search-box" id="search-box">
+                    <input type="text" id="searchInput" placeholder="🔍 Buscar loja, tipo, número, órgão..." oninput="aoBuscar()" autocomplete="off" maxlength="120" aria-label="Buscar licenças">
+                </div>
+                <div class="espaco"></div>
+                <span class="ao-vivo" id="ao-vivo" title="O site se atualiza sozinho a cada 10 minutos"><span class="pulso-dot"></span><span id="sync-status"></span></span>
+                <button class="btn btn-secundario btn-refresh" id="btn-atualizar" onclick="atualizarDados(false)" title="Buscar alterações da planilha">
+                    <span class="icon">↻</span><span class="lbl">Atualizar</span>
+                </button>
+                <div class="usuario-chip"><div class="avatar" id="avatar-usuario">?</div><div class="nome" id="user-name-display"></div></div>
+                <button class="btn btn-secundario" id="btn-trocar-senha" onclick="abrirModal()" title="Trocar senha">🔑<span class="lbl">Trocar senha</span></button>
+                <button class="btn btn-secundario btn-sair" id="btn-sair" onclick="sair()" title="Sair">Sair</button>
+            </header>
+
+            <main class="content">
+                <!-- CABEÇALHO FIXO: fica no topo ao rolar a página -->
+                <div class="page-head sem-busca" id="page-head">
+                    <img class="saudacao-mascote hidden" id="mascote-head" src="https://lh3.googleusercontent.com/d/1HWB28t0fo-9uF91zHACVNs20h51x_h-T" alt="Mascote Meu Prata" onerror="this.classList.add('quebrado')">
+                    <div class="head-row">
+                        <button class="btn btn-primario btn-voltar" id="btn-voltar"><span class="seta">←</span><span class="lbl">Voltar</span></button>
+                        <div class="head-titles">
+                            <div class="header-title" id="page-title">Carregando...</div>
+                            <div class="subtitle" id="page-subtitle"></div>
+                        </div>
+                        <button class="btn btn-primario btn-nova hidden" id="btn-nova" onclick="abrirFicha(null)">＋ Nova licença</button>
+                        <button class="btn btn-secundario btn-completo hidden" id="btn-completo" onclick="abrirCompleto()" title="Abre o site completo numa nova aba">Ver tudo ↗</button>
+                    </div>
+                </div>
+
+                <div id="menu-container"></div>
+            </main>
+
+            <!-- RODAPÉ (mesma cor do fundo do menu) -->
+            <footer class="rodape">
+                <span>Portal Grupo Meu Prata</span>
+                <span class="rodape-frase">É diferente, é todo seu!</span>
+            </footer>
+        </div>
+    </div>
+
+    <!-- FICHA DA LICENÇA (ver / alterar / incluir) -->
+    <div id="modalFicha" class="modal-bg">
+        <div class="modal ficha" role="dialog" aria-modal="true">
+            <h2 id="ficha-titulo">Licença</h2>
+            <div class="modal-sub" id="ficha-sub"></div>
+            <div class="ficha-topo" id="ficha-topo"></div>
+            <div class="ficha-calc" id="ficha-calc"></div>
+            <div class="ficha-campos" id="ficha-campos"></div>
+            <div class="modal-rodape">
+                <button class="btn btn-perigo" id="btnExcluir" onclick="excluirFicha()">Excluir</button>
+                <button class="btn btn-secundario" id="btnFecharFicha" onclick="fecharFicha()">Cancelar</button>
+                <button class="btn btn-primario" id="btnSalvarFicha" onclick="salvarFicha()">Salvar na planilha</button>
+            </div>
+            <div id="msgFicha" class="mensagem"></div>
+        </div>
+    </div>
+
+    <!-- JANELA DE TROCA DE SENHA -->
+    <div id="modalSenha" class="modal-bg">
+        <div class="modal">
+            <h2>Trocar senha</h2>
+            <!-- a senha é a mesma do Portal: este site não grava senha nenhuma -->
+            <div class="modal-sub">A senha deste site é a mesma do <b>Portal Grupo Meu Prata</b>.<br>Para trocá-la, use <b>🔑 Trocar senha</b> no Portal de Links. A senha nova passa a valer aqui também.</div>
+            <div class="modal-rodape">
+                <button class="btn btn-primario" onclick="fecharModal()">Entendi</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="aviso" id="aviso"></div>
+
+    <script type="application/json" id="sessao-inicial"><?!= sessaoJson ?></script>
+    <script type="application/json" id="config-pagina"><?!= paginaJson ?></script>
+    <script>
+        // MODO PAINEL: aberto dentro de uma caixa da tela inicial de outro portal (endereço com ?painel=1)
+        // → só o resumo dos alvarás (geral para o escritório; só a loja dele para o usuário de loja)
+        const CONFIG_PAGINA = (function() {
+            try { return JSON.parse(document.getElementById('config-pagina').textContent) || {}; } catch (e) { return {}; }
+        })();
+        let MODO_PAINEL = false;
+        function ligarModoPainel() {
+            if (MODO_PAINEL) return;
+            MODO_PAINEL = true;
+            document.documentElement.classList.add('modo-painel');
+            // chamada já com o site carregado (o aviso do endereço chega depois): redesenha como resumo
+            try { if (userData.nome && base.cabecalho.length) desenhar(); } catch (e) {}
+        }
+        (function() {
+            const ligar = p => { if (p && (p.painel === '1' || p.painel === 'true')) ligarModoPainel(); };
+            if (CONFIG_PAGINA.painel) ligarModoPainel();
+            try { ligar(Object.fromEntries(new URLSearchParams(location.search))); } catch (e) {}
+            try { if (window.google && google.script && google.script.url) google.script.url.getLocation(l => ligar(l.parameter)); } catch (e) {}
+        })();
+
+        // DENTRO DO PORTAL: o site está numa aba do Portal de Links (e não numa caixa da tela inicial, que é o modo painel).
+        // Como percebe: aberto direto, o Apps Script põe esta página 2 molduras abaixo da janela do navegador;
+        // dentro do Portal existem mais molduras por cima. (contar molduras de outros sites é permitido)
+        // Também liga com ?portal=1 no endereço.
+        function molduraAcima() {
+            let n = 0, w = window;
+            try { while (w !== w.parent && n < 10) { w = w.parent; n++; } } catch (e) {}
+            return n;
+        }
+        function ligarDentroDoPortal() {
+            if (MODO_PAINEL || document.documentElement.classList.contains('dentro-portal')) return;
+            document.documentElement.classList.add('dentro-portal');
+            // a busca desce da barra de cima (escondida) para o cabeçalho da página
+            const busca = document.getElementById('search-box'), cabecalho = document.getElementById('page-head');
+            if (busca && cabecalho) cabecalho.appendChild(busca);
+        }
+        (function() {
+            if (!MODO_PAINEL && molduraAcima() > 2) ligarDentroDoPortal();
+            try { if (new URLSearchParams(location.search).get('portal') === '1') ligarDentroDoPortal(); } catch (e) {}
+            try { if (window.google && google.script && google.script.url) google.script.url.getLocation(l => { if (l.parameter && l.parameter.portal === '1') ligarDentroDoPortal(); }); } catch (e) {}
+        })();
+
+        // Sessão vinda do Portal (preenchida pelo doGet quando a URL traz ?token=...)
+        const SESSAO_INICIAL = (function() {
+            try { return JSON.parse(document.getElementById('sessao-inicial').textContent); }
+            catch (e) { return null; }
+        })();
+
+        // DADOS DA PLANILHA: cabecalho = títulos das colunas; linhas = licenças; calc = colunas calculadas por fórmula
+        let base = { cabecalho: [], linhas: [], calc: [], historico: [], podeEditar: false, urlPlanilha: '' };
+        let COL = {}; // papel da coluna -> posição (ex.: COL.loja = 0, COL.status = 10)
+        let userData = { nome: "", nivelAcesso: 999, token: "" };
+        // tela atual e filtros
+        let estado = { tela: 'painel', status: '', tipo: '', loja: '', ordem: '', desc: false, veioDeLojas: false };
+        let fichaAtual = null; // licença aberta na janela
+
+        // ATUALIZAÇÃO AUTOMÁTICA (sem recarregar a página)
+        const INTERVALO_ATUALIZACAO_MS = 10 * 60 * 1000; // a cada 10 minutos (o botão ↻ Atualizar busca na hora)
+        let ultimaAtualizacao = 0;
+        let timerAtualizacao = null;
+        let assinaturaDados = "";
+        let atualizando = false;
+        let avisoLoginUnico = "";
+
+        const menuContainer = document.getElementById('menu-container');
+        const pageTitle = document.getElementById('page-title');
+        const pageSubtitle = document.getElementById('page-subtitle');
+        const telaLogin = document.getElementById('tela-login');
+        const shell = document.getElementById('shell');
+        const breadcrumbEl = document.getElementById('breadcrumb');
+        const pageHead = document.getElementById('page-head');
+
+        // EVENTOS PARA TECLA ENTER
+        document.getElementById('loginUsuario').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') { e.preventDefault(); document.getElementById('loginSenha').focus(); }
+        });
+        document.getElementById('loginSenha').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') { e.preventDefault(); fazerLogin(); }
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key !== 'Escape') return;
+            if (document.getElementById('modalFicha').style.display === 'flex') fecharFicha();
+            else fecharModal();
+        });
+
+        // CABEÇALHO FIXO: reduz ao rolar (entra em 60px e só volta perto do topo, para não ficar piscando)
+        window.addEventListener('scroll', function() {
+            const y = window.scrollY;
+            if (y > 60) pageHead.classList.add('compacto');
+            else if (y < 10) pageHead.classList.remove('compacto');
+        }, { passive: true });
+
+        // Textos da planilha vão para a tela sem virar código
+        function esc(s) {
+            return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        // "MARIA" / "maria" -> "Maria"
+        function capitalizar(texto) {
+            return (texto || "").toString().toLowerCase().replace(/(^|\s)(\S)/g, function(m, espaco, letra) {
+                return espaco + letra.toUpperCase();
+            });
+        }
+
+        function iniciais(nome) {
+            return String(nome || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(n => n[0]).join('').toUpperCase();
+        }
+
+        function semAcento(texto) {
+            return (texto || "").toString().normalize("NFD").replace(/[̀-ͯ]/g, "");
+        }
+
+        function normalizarTexto(texto) {
+            return semAcento(texto).replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+        }
+
+        // BOTÃO VOLTAR (no cabeçalho fixo)
+        function setVoltar(label, acao) {
+            const btn = document.getElementById('btn-voltar');
+            if (!label) { btn.classList.remove('visivel'); btn.onclick = null; return; }
+            btn.querySelector('.lbl').innerText = label;
+            btn.onclick = acao;
+            btn.classList.add('visivel');
+        }
+
+        // MENU LATERAL (no celular abre e fecha pelo ☰)
+        function alternarMenu() { document.getElementById('sidebar').classList.toggle('aberta'); }
+        function fecharMenu() { document.getElementById('sidebar').classList.remove('aberta'); }
+
+        // A busca fica sempre na barra de cima (o layout não muda entre as telas); estas duas ficaram só por compatibilidade
+        function mostrarBusca() {}
+        function ocultarBusca() {}
+
+        // Digitar na busca: nas telas Licenças e Por loja filtra na hora; nas outras, leva para a lista de licenças
+        function aoBuscar() {
+            if (estado.tela !== 'licencas' && estado.tela !== 'lojas') {
+                estado.tela = 'licencas';
+                desenhar();
+            } else {
+                desenhar(true);
+            }
+        }
+        document.getElementById('searchInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && this.value) { e.stopPropagation(); this.value = ''; aoBuscar(); }
+        });
+
+        // BREADCRUMB: [{ label, acao }] — o último é a tela atual
+        function setBreadcrumb(trilha) {
+            breadcrumbEl.innerHTML = "";
+            (trilha || []).forEach(function(item, i) {
+                if (i > 0) { const sep = document.createElement('span'); sep.className = 'sep'; sep.innerText = '›'; breadcrumbEl.appendChild(sep); }
+                const ultimo = i === trilha.length - 1;
+                const el = document.createElement(!ultimo && item.acao ? 'button' : 'span');
+                el.innerText = item.label;
+                if (ultimo) el.className = 'crumb-current';
+                else if (item.acao) el.onclick = item.acao;
+                breadcrumbEl.appendChild(el);
+            });
+        }
+
+        let timerAviso = null;
+        function avisar(texto, erro) {
+            const el = document.getElementById('aviso');
+            el.innerText = texto;
+            el.className = 'aviso visivel' + (erro ? ' erro' : '');
+            clearTimeout(timerAviso);
+            timerAviso = setTimeout(function() { el.classList.remove('visivel'); }, erro ? 6000 : 3200);
+        }
+
+        // =====================================================================
+        // COLUNAS DA PLANILHA: o site reconhece cada coluna pelo TÍTULO (não pela posição),
+        // então mudar a ordem das colunas ou criar uma coluna nova na planilha não quebra nada.
+        // =====================================================================
+        function papelDaColuna(titulo) {
+            const n = normalizarTexto(titulo);
+            if (/TIPO/.test(n)) return 'tipo';
+            if (/^REF|LOJA/.test(n)) return 'loja';
+            if (/EXPEDI|EMISSAO/.test(n)) return 'expedicao';
+            if (/PRAZO/.test(n)) return 'prazo';
+            if (/ORGAO/.test(n)) return 'orgao';
+            if (/ALERTA/.test(n)) return 'alerta';
+            if (/INICIO/.test(n)) return 'inicio';
+            if (/VISTORIA/.test(n)) return 'vistoria';
+            if (/TERMINO|VENCIMENTO/.test(n)) return 'termino';
+            if (/STATUS/.test(n)) return 'status';
+            if (/ANALISE/.test(n)) return 'analise';
+            if (/ENDERECO/.test(n)) return 'endereco';
+            if (/CNPJ/.test(n)) return 'cnpj';
+            if (/^OBS/.test(n)) return 'obs';
+            if (/ALVARA|NUMERO|PROTOCOLO/.test(n)) return 'numero';
+            return '';
+        }
+        const PAPEIS_DATA = ['expedicao', 'alerta', 'inicio', 'vistoria', 'termino'];
+        const PAPEIS_LARGOS = ['endereco', 'obs', 'analise'];
+
+        function valor(reg, papel) {
+            const c = COL[papel];
+            return (c === undefined || !reg) ? '' : (reg.v[c] || '');
+        }
+
+        // "31/08/2026" -> data; qualquer outra coisa -> null
+        function paraData(texto) {
+            const m = String(texto || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+            if (!m) return null;
+            const d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+            return (d.getFullYear() === Number(m[3]) && d.getMonth() === Number(m[2]) - 1 && d.getDate() === Number(m[1])) ? d : null;
+        }
+
+        function hoje() { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+
+        // SITUAÇÃO: lida do texto da coluna STATUS; se a coluna estiver vazia, calculada pela data de término
+        const SITUACOES = [
+            { id: 'vencido',   nome: 'Vencido',         peso: 0 },
+            { id: 'pendente',  nome: 'Pendente',        peso: 1 },
+            { id: 'pedir',     nome: 'Pedir renovação', peso: 2 },
+            { id: 'andamento', nome: 'Em andamento',    peso: 3 },
+            { id: 'outro',     nome: 'Outros',          peso: 4 },
+            { id: 'vigente',   nome: 'Vigente',         peso: 5 }
+        ];
+        function situacao(id) { return SITUACOES.find(s => s.id === id) || SITUACOES[4]; }
+
+        function classificar(statusTexto, fim, dias) {
+            const t = semAcento(statusTexto).toUpperCase();
+            if (t.includes('VENCID')) return 'vencido';
+            if (t.includes('PENDENTE')) return 'pendente';
+            if (t.includes('PEDIR')) return 'pedir';
+            if (t.includes('RENOVA') || t.includes('PROCESSO') || t.includes('ANDAMENTO')) return 'andamento';
+            if (t.includes('VIGENTE')) return 'vigente';
+            if (t.trim()) return 'outro';
+            if (!fim) return 'pendente';
+            return dias < 0 ? 'vencido' : dias <= 60 ? 'pedir' : 'vigente';
+        }
+
+        // tira o emoji/bolinha do começo: "🟢 VIGENTE" -> "VIGENTE"
+        function textoLimpo(s) { return String(s || '').replace(/^[^0-9A-Za-zÀ-ÿ]+/, '').trim(); }
+
+        function prepararLinhas() {
+            COL = {};
+            base.cabecalho.forEach(function(t, c) { const p = papelDaColuna(t); if (p && COL[p] === undefined) COL[p] = c; });
+            const h = hoje();
+            base.linhas.forEach(function(r) {
+                r.loja = valor(r, 'loja') || '(sem loja)';
+                r.tipo = valor(r, 'tipo') || '(sem tipo)';
+                r.fim = paraData(valor(r, 'termino'));
+                r.dias = r.fim ? Math.round((r.fim - h) / 86400000) : null;
+                r.st = classificar(valor(r, 'status'), r.fim, r.dias);
+                r.statusTxt = textoLimpo(valor(r, 'status')) || situacao(r.st).nome;
+                r.busca = normalizarTexto(r.v.join(' '));
+            });
+        }
+
+        function textoDias(r) {
+            if (r.dias === null) return '';
+            if (r.dias < 0) return 'Vencido há ' + plural(-r.dias);
+            if (r.dias === 0) return 'Vence hoje';
+            return 'Faltam ' + plural(r.dias);
+        }
+        function plural(d) {
+            if (d >= 730) return (d / 365).toFixed(1).replace('.', ',') + ' anos';
+            if (d >= 60) return Math.round(d / 30.44) + ' meses';
+            return d + (d === 1 ? ' dia' : ' dias');
+        }
+        function classeDias(r) { return r.dias === null ? '' : r.dias < 0 ? 'dias-vencido' : r.dias <= 60 ? 'dias-perto' : ''; }
+
+        function selo(r, mini) { return '<span class="selo st-' + r.st + (mini ? ' mini' : '') + '">' + esc(mini ? tipoCurto(r.tipo) : r.statusTxt) + '</span>'; }
+
+        // "ALVARÁ DE FUNCIONAMENTO" -> "Funcionamento"; "AVCB" -> "AVCB"
+        function tipoCurto(tipo) {
+            const t = String(tipo || '').replace(/^ALVAR[ÁA]\s+(DE\s+)?/i, '').trim();
+            return t.length <= 5 ? t.toUpperCase() : capitalizar(t);
+        }
+
+        function ordemNatural(a, b) { return String(a).localeCompare(String(b), 'pt-BR', { numeric: true, sensitivity: 'base' }); }
+        function listaDe(papel) { return Array.from(new Set(base.linhas.map(r => valor(r, papel)).filter(Boolean))).sort(ordemNatural); }
+        function contar(st) { return base.linhas.filter(r => r.st === st).length; }
+
+        // ---------- MENU LATERAL ----------
+        const TELAS = [
+            { id: 'painel',    icone: '📊', nome: 'Painel' },
+            { id: 'licencas',  icone: '📋', nome: 'Licenças' },
+            { id: 'lojas',     icone: '🏬', nome: 'Por loja' },
+            { id: 'historico', icone: '🕓', nome: 'Histórico de alterações' }
+        ];
+
+        function atualizarNav() {
+            const nav = document.getElementById('nav-setores');
+            nav.innerHTML = '<div class="nav-group">Alvarás e Licenças</div>';
+            const criticos = contar('vencido') + contar('pendente');
+            TELAS.forEach(function(t) {
+                const a = document.createElement('a');
+                a.className = estado.tela === t.id ? 'ativo' : '';
+                a.title = t.nome;
+                a.innerHTML = '<span class="nav-curto">' + t.icone + '</span><span class="nav-resto">' + esc(t.nome) + '</span>' +
+                    (t.id === 'licencas' ? '<span class="conta">' + base.linhas.length + '</span>' : '');
+                a.onclick = function() { irPara(t.id); };
+                nav.appendChild(a);
+            });
+            nav.insertAdjacentHTML('beforeend', '<div class="nav-group">Atalhos</div>');
+            [['vencido', '🔴', 'Vencidos'], ['pendente', '📌', 'Pendentes'], ['pedir', '🟠', 'Pedir renovação'], ['andamento', '🟡', 'Em andamento']].forEach(function(x) {
+                const a = document.createElement('a');
+                a.className = estado.tela === 'licencas-' + x[0] ? 'ativo' : '';
+                const n = contar(x[0]);
+                a.title = x[2];
+                a.innerHTML = '<span class="nav-curto">' + x[1] + '</span><span class="nav-resto">' + x[2] + '</span><span class="conta' + (n && (x[0] === 'vencido' || x[0] === 'pendente') ? ' alerta' : '') + '">' + n + '</span>';
+                a.onclick = function() { abrirLicencas({ status: x[0] }); };
+                nav.appendChild(a);
+            });
+            if (base.urlPlanilha) {
+                nav.insertAdjacentHTML('beforeend', '<div class="nav-group">Planilha</div>');
+                const a = document.createElement('a');
+                a.href = base.urlPlanilha; a.target = '_blank'; a.rel = 'noopener';
+                a.title = 'Abrir a planilha';
+                a.innerHTML = '<span class="nav-curto">📄</span><span class="nav-resto">Abrir a planilha ↗</span>';
+                nav.appendChild(a);
+            }
+        }
+
+        function irPara(tela) {
+            estado = { tela: tela, status: '', tipo: '', loja: '', ordem: '', desc: false, veioDeLojas: false };
+            document.getElementById('searchInput').value = '';
+            fecharMenu();
+            window.scrollTo(0, 0);
+            desenhar();
+        }
+
+        function abrirLicencas(filtro) {
+            estado = { tela: 'licencas', status: filtro.status || '', tipo: filtro.tipo || '', loja: filtro.loja || '', ordem: '', desc: false, veioDeLojas: !!filtro.veioDeLojas };
+            document.getElementById('searchInput').value = '';
+            fecharMenu();
+            window.scrollTo(0, 0);
+            desenhar();
+        }
+
+        // =====================================================================
+        // DESENHO DAS TELAS
+        // =====================================================================
+        // soBusca = true quando só o texto da busca mudou (não mexe no cabeçalho, para não tirar o cursor da caixa)
+        function desenhar(soBusca) {
+            if (!userData.nome) return;
+            if (MODO_PAINEL) estado.tela = 'painel'; // na caixa do Portal só existe o resumo
+            document.getElementById('btn-nova').classList.toggle('hidden', !base.podeEditar || MODO_PAINEL);
+            document.getElementById('btn-completo').classList.toggle('hidden', !MODO_PAINEL);
+            document.getElementById('mascote-head').classList.toggle('hidden', estado.tela !== 'painel');
+            if (estado.tela === 'licencas') desenharLicencas();
+            else if (estado.tela === 'lojas') desenharLojas();
+            else if (estado.tela === 'historico') desenharHistorico();
+            else desenharPainel();
+            if (!soBusca) atualizarNav();
+        }
+
+        // TELA DE ENTRADA: usuário de loja abre direto em "Por loja" (computador, celular ou tablet);
+        // escritório abre normal, no Painel. O Painel continua no menu para a loja.
+        function telaInicial() {
+            if (MODO_PAINEL) return 'painel';
+            return base.usuarioDeLoja ? 'lojas' : 'painel';
+        }
+
+        const INICIO = { label: 'Início', acao: function() { irPara(telaInicial()); } };
+
+        // ---------- PAINEL ----------
+        function desenharPainel() {
+            const lojas = listaDe('loja');
+            // usuário de loja: o título já diz de qual loja é o resumo
+            pageTitle.innerText = 'Alvarás e Licenças' + (base.usuarioDeLoja && lojas.length && lojas.length <= 3 ? ' · ' + lojas.join(', ') : '');
+            pageSubtitle.innerText = base.usuarioDeLoja
+                ? base.linhas.length + (base.linhas.length === 1 ? ' licença' : ' licenças') + ' da sua loja'
+                : base.linhas.length + ' licenças em ' + lojas.length + ' unidades · legalização do Grupo Meu Prata';
+            setBreadcrumb([{ label: 'Início' }]);
+            setVoltar(null);
+            ocultarBusca();
+            menuContainer.innerHTML = '';
+
+            // indicadores: cada um abre a lista já filtrada (no modo painel, abre o site completo numa nova aba)
+            const abrir = function(filtro) { return function() { if (MODO_PAINEL) abrirCompleto(); else abrirLicencas(filtro); }; };
+            const total = criarTile('tile-kpi', '<span class="numero">' + base.linhas.length + '</span><span class="rotulo">Licenças</span><small>Ver todas</small>', abrir({}));
+            menuContainer.appendChild(total);
+            ['vigente', 'pedir', 'andamento', 'vencido', 'pendente'].forEach(function(id) {
+                const n = contar(id);
+                const pct = base.linhas.length ? Math.round(n * 100 / base.linhas.length) : 0;
+                menuContainer.appendChild(criarTile('tile-kpi st-' + id,
+                    '<span class="numero">' + n + '</span><span class="rotulo">' + esc(situacao(id).nome) + '</span><small>' + pct + '% do total</small>',
+                    abrir({ status: id })));
+            });
+
+            const colunas = document.createElement('div');
+            colunas.className = 'duas-colunas';
+
+            // precisa de atenção: tudo que não está vigente, do mais grave para o menos
+            const atencao = base.linhas.filter(r => r.st !== 'vigente')
+                .sort((a, b) => situacao(a.st).peso - situacao(b.st).peso || (a.dias === null ? 1e9 : a.dias) - (b.dias === null ? 1e9 : b.dias) || ordemNatural(a.loja, b.loja));
+            colunas.appendChild(criarLista('vermelho', '⚠️ Precisa de atenção', atencao.length + (atencao.length === 1 ? ' licença' : ' licenças'), atencao, 'Tudo em dia. Nenhuma licença vencida, pendente ou em renovação.'));
+
+            // próximos vencimentos entre as vigentes
+            const proximos = base.linhas.filter(r => r.st === 'vigente' && r.fim).sort((a, b) => a.fim - b.fim).slice(0, 12);
+            colunas.appendChild(criarLista('ouro', '📅 Próximos vencimentos', 'licenças vigentes', proximos, 'Nenhuma licença vigente com data de término.'));
+
+            menuContainer.appendChild(colunas);
+        }
+
+        // MODO PAINEL → "Ver tudo ↗": abre o site completo numa nova aba, já entrando com o passe da sessão
+        function abrirCompleto() {
+            if (!CONFIG_PAGINA.url) return;
+            const url = CONFIG_PAGINA.url + (userData.token ? '?token=' + encodeURIComponent(userData.token) : '');
+            window.open(url, '_blank', 'noopener');
+        }
+
+        function criarTile(classe, html, acao) {
+            const b = document.createElement('button');
+            b.className = 'tile ' + classe;
+            b.innerHTML = html;
+            b.onclick = acao;
+            return b;
+        }
+
+        function criarLista(cor, titulo, resumo, linhas, textoVazio) {
+            const cartao = document.createElement('section');
+            cartao.className = 'cartao ' + cor;
+            cartao.innerHTML = '<div class="cartao-titulo">' + esc(titulo) + '<small>' + esc(resumo) + '</small></div>';
+            if (!linhas.length) { cartao.insertAdjacentHTML('beforeend', '<p class="vazio">' + esc(textoVazio) + '</p>'); return cartao; }
+            linhas.forEach(function(r) {
+                const b = document.createElement('button');
+                b.className = 'item-lista';
+                const obs = valor(r, 'obs');
+                b.innerHTML = '<span class="quem"><b>' + esc(r.loja) + ' · ' + esc(tipoCurto(r.tipo)) + '</b><span>' + esc(obs || valor(r, 'orgao')) + '</span></span>' +
+                    '<span class="quando"><b class="' + classeDias(r) + '">' + esc(textoDias(r) || '—') + '</b>' + esc(valor(r, 'termino')) + '</span>' + selo(r);
+                b.onclick = function() { abrirFicha(r.n); };
+                cartao.appendChild(b);
+            });
+            return cartao;
+        }
+
+        // ---------- LICENÇAS (tabela com filtros) ----------
+        const COLUNAS_TABELA = [
+            { id: 'loja',      titulo: 'Loja',       chave: r => r.loja },
+            { id: 'tipo',      titulo: 'Tipo',       chave: r => r.tipo },
+            { id: 'numero',    titulo: 'Nº',         chave: r => valor(r, 'numero') },
+            { id: 'orgao',     titulo: 'Órgão',      chave: r => valor(r, 'orgao') },
+            { id: 'expedicao', titulo: 'Expedição',  chave: r => { const d = paraData(valor(r, 'expedicao')); return d ? d.getTime() : 9e15; } },
+            { id: 'termino',   titulo: 'Término',    chave: r => r.fim ? r.fim.getTime() : 9e15 },
+            { id: 'status',    titulo: 'Status',     chave: r => situacao(r.st).peso },
+            { id: 'obs',       titulo: 'Observação', chave: r => valor(r, 'obs') }
+        ];
+
+        function linhasFiltradas(semStatus) {
+            const termo = normalizarTexto(document.getElementById('searchInput').value);
+            return base.linhas.filter(function(r) {
+                if (!semStatus && estado.status && r.st !== estado.status) return false;
+                if (estado.tipo && r.tipo !== estado.tipo) return false;
+                if (estado.loja && r.loja !== estado.loja) return false;
+                if (termo && r.busca.indexOf(termo) === -1) return false;
+                return true;
+            });
+        }
+
+        function desenharLicencas() {
+            const nomeStatus = estado.status ? situacao(estado.status).nome : '';
+            pageTitle.innerText = estado.loja || (nomeStatus ? 'Licenças · ' + nomeStatus : 'Licenças');
+            pageSubtitle.innerText = estado.loja ? enderecoDaLoja(estado.loja) : 'Clique numa licença para ver tudo e alterar.';
+            const trilha = [INICIO];
+            if (estado.veioDeLojas) trilha.push({ label: 'Por loja', acao: function() { irPara('lojas'); } });
+            trilha.push({ label: estado.loja || 'Licenças' + (nomeStatus ? ' · ' + nomeStatus : '') });
+            setBreadcrumb(trilha);
+            if (estado.veioDeLojas) setVoltar('Voltar para as lojas', function() { irPara('lojas'); });
+            else setVoltar(null);
+            mostrarBusca();
+
+            const semStatus = linhasFiltradas(true);
+            const lista = estado.status ? semStatus.filter(r => r.st === estado.status) : semStatus;
+
+            // ordenação: a escolhida no título da coluna; padrão = loja e tipo
+            const col = COLUNAS_TABELA.find(c => c.id === estado.ordem);
+            lista.sort(function(a, b) {
+                let x = 0;
+                if (col) { const ka = col.chave(a), kb = col.chave(b); x = (typeof ka === 'number' && typeof kb === 'number') ? ka - kb : ordemNatural(ka, kb); if (estado.desc) x = -x; }
+                return x || ordemNatural(a.loja, b.loja) || ordemNatural(a.tipo, b.tipo);
+            });
+
+            menuContainer.innerHTML = '';
+
+            // filtros
+            const filtros = document.createElement('div');
+            filtros.className = 'filtros';
+            const chip = function(id, nome, n) {
+                const b = document.createElement('button');
+                b.className = 'chip' + (estado.status === id ? ' ativo' : '');
+                b.innerHTML = esc(nome) + ' <b>' + n + '</b>';
+                b.onclick = function() { estado.status = id; desenhar(); };
+                filtros.appendChild(b);
+            };
+            chip('', 'Todos', semStatus.length);
+            SITUACOES.slice().sort((a, b) => b.peso - a.peso).forEach(function(s) {
+                const n = semStatus.filter(r => r.st === s.id).length;
+                if (n || estado.status === s.id) chip(s.id, s.nome, n);
+            });
+            filtros.appendChild(criarSelect('Todas as lojas', listaDe('loja'), estado.loja, function(v) { estado.loja = v; estado.veioDeLojas = false; desenhar(); }));
+            filtros.appendChild(criarSelect('Todos os tipos', listaDe('tipo'), estado.tipo, function(v) { estado.tipo = v; desenhar(); }));
+            menuContainer.appendChild(filtros);
+
+            const cartao = document.createElement('section');
+            cartao.className = 'cartao';
+            if (!lista.length) {
+                cartao.innerHTML = '<p class="vazio">Nenhuma licença encontrada com esses filtros.</p>';
+                menuContainer.appendChild(cartao);
+                return;
+            }
+
+            let html = '<div class="tabela-wrap"><table class="tb"><thead><tr>';
+            COLUNAS_TABELA.forEach(function(c) {
+                html += '<th data-ordem="' + c.id + '">' + esc(c.titulo) + (estado.ordem === c.id ? (estado.desc ? ' ▼' : ' ▲') : '') + '</th>';
+            });
+            html += '</tr></thead><tbody>';
+            lista.forEach(function(r) {
+                const obs = valor(r, 'obs');
+                html += '<tr class="lin" data-n="' + r.n + '">' +
+                    '<td class="forte" data-l="Loja">' + esc(r.loja) + '</td>' +
+                    '<td data-l="Tipo">' + esc(r.tipo) + '</td>' +
+                    celula('Nº', valor(r, 'numero'), 'nowrap') +
+                    celula('Órgão', capitalizar(valor(r, 'orgao'))) +
+                    celula('Expedição', valor(r, 'expedicao'), 'nowrap') +
+                    (valor(r, 'termino') ? '<td class="nowrap prazo" data-l="Término"><span>' + esc(valor(r, 'termino')) + '<small class="' + classeDias(r) + '">' + esc(textoDias(r)) + '</small></span></td>' : '<td class="vazia"></td>') +
+                    '<td data-l="Status">' + selo(r) + '</td>' +
+                    (obs ? '<td class="obs" data-l="Obs."><span>' + esc(obs) + '</span></td>' : '<td class="vazia"></td>') +
+                    '</tr>';
+            });
+            html += '</tbody></table></div>';
+            cartao.innerHTML = html;
+            cartao.querySelector('thead').onclick = function(e) {
+                const th = e.target.closest('th');
+                if (!th) return;
+                if (estado.ordem === th.dataset.ordem) estado.desc = !estado.desc;
+                else { estado.ordem = th.dataset.ordem; estado.desc = false; }
+                desenhar();
+            };
+            cartao.querySelector('tbody').onclick = function(e) {
+                const tr = e.target.closest('tr.lin');
+                if (tr) abrirFicha(Number(tr.dataset.n));
+            };
+            menuContainer.appendChild(cartao);
+        }
+
+        function celula(rotulo, texto, classe) {
+            return texto ? '<td data-l="' + rotulo + '"' + (classe ? ' class="' + classe + '"' : '') + '>' + esc(texto) + '</td>' : '<td class="vazia"></td>';
+        }
+
+        function criarSelect(textoTodos, opcoes, atual, aoMudar) {
+            const s = document.createElement('select');
+            s.innerHTML = '<option value="">' + esc(textoTodos) + '</option>' + opcoes.map(o => '<option' + (o === atual ? ' selected' : '') + '>' + esc(o) + '</option>').join('');
+            s.onchange = function() { aoMudar(s.value); };
+            return s;
+        }
+
+        function enderecoDaLoja(loja) {
+            const r = base.linhas.find(x => x.loja === loja && valor(x, 'endereco'));
+            return r ? valor(r, 'endereco') : '';
+        }
+
+        // ---------- POR LOJA ----------
+        function desenharLojas() {
+            pageTitle.innerText = 'Licenças por loja';
+            pageSubtitle.innerText = 'A cor de cima mostra a pior situação da unidade. Clique para abrir as licenças dela.';
+            setBreadcrumb([INICIO, { label: 'Por loja' }]);
+            setVoltar(null);
+            mostrarBusca();
+            menuContainer.innerHTML = '';
+
+            const termo = normalizarTexto(document.getElementById('searchInput').value);
+            const lojas = listaDe('loja').filter(function(l) {
+                return !termo || base.linhas.some(r => r.loja === l && r.busca.indexOf(termo) !== -1);
+            });
+            if (!lojas.length) { menuContainer.innerHTML = '<p class="vazio">Nenhuma loja encontrada.</p>'; return; }
+
+            lojas.forEach(function(loja) {
+                const dela = base.linhas.filter(r => r.loja === loja).sort((a, b) => ordemNatural(a.tipo, b.tipo));
+                const pior = dela.reduce((p, r) => situacao(r.st).peso < situacao(p).peso ? r.st : p, 'vigente');
+                const html = '<span>' + esc(loja) + '</span><small>' + esc(capitalizar(enderecoDaLoja(loja))) + '</small>' +
+                    '<span class="mini-lista">' + dela.map(r => selo(r, true)).join('') + '</span>';
+                menuContainer.appendChild(criarTile('tile-loja st-' + pior, html, function() { abrirLicencas({ loja: loja, veioDeLojas: true }); }));
+            });
+        }
+
+        // ---------- HISTÓRICO DE ALTERAÇÕES ----------
+        function desenharHistorico() {
+            pageTitle.innerText = 'Histórico de alterações';
+            pageSubtitle.innerText = 'Tudo o que foi alterado pelo site, do mais recente para o mais antigo.';
+            setBreadcrumb([INICIO, { label: 'Histórico de alterações' }]);
+            setVoltar(null);
+            ocultarBusca();
+            menuContainer.innerHTML = '';
+
+            const cartao = document.createElement('section');
+            cartao.className = 'cartao';
+            if (!base.historico.length) {
+                cartao.innerHTML = '<p class="vazio">Nenhuma alteração feita pelo site até agora.</p>';
+            } else {
+                const titulos = ['Data e hora', 'Usuário', 'Ação', 'Loja', 'Tipo', 'Campo', 'De', 'Para'];
+                cartao.innerHTML = '<div class="tabela-wrap"><table class="tb"><thead><tr>' + titulos.map(t => '<th class="sem-ordem">' + t + '</th>').join('') + '</tr></thead><tbody>' +
+                    base.historico.map(function(h) {
+                        return '<tr>' + titulos.map(function(t, i) {
+                            const txt = i === 1 ? capitalizar(h[i]) : h[i];
+                            return txt ? '<td data-l="' + t + '"' + (i < 3 ? ' class="nowrap"' : '') + '>' + esc(txt) + '</td>' : '<td class="vazia"></td>';
+                        }).join('') + '</tr>';
+                    }).join('') + '</tbody></table></div>';
+            }
+            menuContainer.appendChild(cartao);
+        }
+
+        // =====================================================================
+        // FICHA DA LICENÇA: ver, alterar, incluir e excluir
+        // =====================================================================
+        // célula com fórmula na planilha: o site só mostra (nunca escreve por cima)
+        function soLeitura(c, reg) { return !!base.calc[c] || !!(reg && reg.f.charAt(c) === '1'); }
+
+        function abrirFicha(n) {
+            const reg = n ? base.linhas.find(r => r.n === n) : null;
+            if (n && !reg) { avisar('Esta licença não está mais na planilha. Atualize a página.', true); return; }
+            fichaAtual = { n: reg ? reg.n : null, antes: reg ? reg.v.slice() : null, pendente: false };
+            const nova = !reg;
+            const edita = base.podeEditar;
+
+            document.getElementById('ficha-titulo').innerText = nova ? 'Nova licença' : reg.loja + ' · ' + reg.tipo;
+            document.getElementById('ficha-sub').innerText = nova ? 'Os dados vão para uma nova linha da planilha.' :
+                (edita ? 'Linha ' + reg.n + ' da planilha · altere o que precisar e salve.' : 'Linha ' + reg.n + ' da planilha · seu usuário só consulta.');
+            document.getElementById('ficha-topo').innerHTML = nova ? '' : selo(reg) +
+                (textoDias(reg) ? '<b class="' + classeDias(reg) + '">' + esc(textoDias(reg)) + '</b>' : '');
+
+            // quadro "calculado pela planilha" (colunas com fórmula)
+            const calc = document.getElementById('ficha-calc');
+            let itens = '';
+            base.cabecalho.forEach(function(titulo, c) {
+                if (!soLeitura(c, reg)) return;
+                const papel = papelDaColuna(titulo);
+                itens += '<div' + (PAPEIS_LARGOS.indexOf(papel) !== -1 ? ' class="larga"' : '') + '><dt>' + esc(titulo) + '</dt><dd>' + esc(reg ? (reg.v[c] || '—') : 'calculado ao salvar') + '</dd></div>';
+            });
+            calc.innerHTML = '<div class="legenda">Calculado pela planilha (fórmulas) — atualiza sozinho ao salvar</div><dl>' + itens + '</dl>';
+            calc.classList.toggle('hidden', !itens);
+
+            // campos digitados
+            const campos = document.getElementById('ficha-campos');
+            campos.innerHTML = '';
+            base.cabecalho.forEach(function(titulo, c) {
+                if (soLeitura(c, reg)) return;
+                const papel = papelDaColuna(titulo);
+                const div = document.createElement('div');
+                div.className = 'campo' + (PAPEIS_LARGOS.indexOf(papel) !== -1 ? ' larga' : '');
+                const rotulo = document.createElement('label');
+                rotulo.htmlFor = 'campo-' + c;
+                rotulo.innerText = titulo.replace(/:\s*$/, '') + (papel === 'prazo' ? ' (meses)' : '');
+                div.appendChild(rotulo);
+
+                const el = document.createElement(papel === 'obs' || papel === 'endereco' ? 'textarea' : 'input');
+                if (el.tagName === 'INPUT') el.type = 'text';
+                el.id = 'campo-' + c;
+                el.dataset.c = c;
+                el.value = reg ? reg.v[c] : '';
+                el.disabled = !edita;
+                el.autocomplete = 'off';
+
+                // sugestões com o que já existe na planilha
+                let sugestoes = null;
+                if (['loja', 'tipo', 'orgao', 'status'].indexOf(papel) !== -1) sugestoes = listaDe(papel);
+                if (papel === 'expedicao') sugestoes = ['NÃO TEM', 'SOLICITADO'];
+                if (sugestoes) {
+                    const dl = document.createElement('datalist');
+                    dl.id = 'sugestoes-' + c;
+                    dl.innerHTML = sugestoes.map(s => '<option value="' + esc(s) + '">').join('');
+                    div.appendChild(dl);
+                    el.setAttribute('list', dl.id);
+                }
+                if (PAPEIS_DATA.indexOf(papel) !== -1) { el.placeholder = 'dd/mm/aaaa'; el.inputMode = papel === 'expedicao' ? 'text' : 'numeric'; mascaraData(el); }
+                if (papel === 'prazo') { el.inputMode = 'numeric'; el.placeholder = 'ex.: 60'; }
+                div.appendChild(el);
+
+                if (papel === 'expedicao') div.insertAdjacentHTML('beforeend', '<span class="dica">Data (dd/mm/aaaa) ou "NÃO TEM" / "SOLICITADO".</span>');
+                if (nova && papel === 'loja') el.addEventListener('change', preencherPelaLoja);
+                if (nova && papel === 'tipo') el.addEventListener('change', preencherPelaLoja);
+                campos.appendChild(div);
+            });
+
+            document.getElementById('btnSalvarFicha').classList.toggle('hidden', !edita);
+            document.getElementById('btnSalvarFicha').innerText = nova ? 'Incluir na planilha' : 'Salvar na planilha';
+            const btnExcluir = document.getElementById('btnExcluir');
+            btnExcluir.classList.toggle('hidden', !edita || nova);
+            btnExcluir.classList.remove('confirmar');
+            btnExcluir.innerText = 'Excluir';
+            document.getElementById('btnFecharFicha').innerText = edita ? 'Cancelar' : 'Fechar';
+            document.getElementById('msgFicha').innerText = '';
+            travarFicha(false);
+            document.getElementById('modalFicha').style.display = 'flex';
+            document.querySelector('#modalFicha .modal').scrollTop = 0;
+        }
+
+        // Licença nova: escolhendo uma loja que já existe, endereço e CNPJ vêm preenchidos; o órgão vem pelo tipo
+        function preencherPelaLoja() {
+            const campo = function(papel) { return COL[papel] === undefined ? null : document.getElementById('campo-' + COL[papel]); };
+            const loja = campo('loja') ? campo('loja').value.trim() : '';
+            const tipo = campo('tipo') ? campo('tipo').value.trim() : '';
+            const daLoja = base.linhas.filter(r => r.loja.toUpperCase() === loja.toUpperCase());
+            ['endereco', 'cnpj'].forEach(function(p) {
+                const el = campo(p);
+                if (!el || el.value.trim()) return;
+                const r = daLoja.find(x => valor(x, p));
+                if (r) el.value = valor(r, p);
+            });
+            const orgao = campo('orgao');
+            if (orgao && !orgao.value.trim() && tipo) {
+                const doTipo = Array.from(new Set(base.linhas.filter(r => r.tipo.toUpperCase() === tipo.toUpperCase()).map(r => valor(r, 'orgao')).filter(Boolean)));
+                if (doTipo.length === 1) orgao.value = doTipo[0]; // ex.: AVCB → Corpo de Bombeiros
+                else {
+                    const r = daLoja.find(x => /PREFEITURA/i.test(valor(x, 'orgao')));
+                    if (r && doTipo.indexOf(valor(r, 'orgao')) !== -1) orgao.value = valor(r, 'orgao');
+                }
+            }
+        }
+
+        // digitando só números, as barras entram sozinhas: 31082026 -> 31/08/2026
+        function mascaraData(el) {
+            el.addEventListener('input', function() {
+                if (!/^[\d\/]*$/.test(el.value)) return; // texto ("NÃO TEM"): não mexe
+                const d = el.value.replace(/\D/g, '').slice(0, 8);
+                let s = d.slice(0, 2);
+                if (d.length > 2) s += '/' + d.slice(2, 4);
+                if (d.length > 4) s += '/' + d.slice(4);
+                el.value = s;
+            });
+        }
+
+        function fecharFicha() {
+            document.getElementById('modalFicha').style.display = 'none';
+            const redesenhar = fichaAtual && fichaAtual.pendente;
+            fichaAtual = null;
+            if (redesenhar) desenhar(); // chegou atualização enquanto a ficha estava aberta
+        }
+
+        function travarFicha(travar, textoBotao) {
+            const salvar = document.getElementById('btnSalvarFicha');
+            salvar.disabled = travar;
+            document.getElementById('btnExcluir').disabled = travar;
+            document.getElementById('btnFecharFicha').disabled = travar;
+            if (textoBotao) salvar.innerText = textoBotao;
+        }
+
+        function erroFicha(texto) {
+            const m = document.getElementById('msgFicha');
+            m.className = 'mensagem msg-erro';
+            m.innerText = texto;
+        }
+
+        function salvarFicha() {
+            if (!fichaAtual || !base.podeEditar) return;
+            const nova = !fichaAtual.n;
+            const mudancas = {};
+            let qtd = 0, erro = '';
+
+            document.querySelectorAll('#ficha-campos [data-c]').forEach(function(el) {
+                const c = Number(el.dataset.c);
+                const texto = el.value.trim();
+                const papel = papelDaColuna(base.cabecalho[c]);
+                const titulo = base.cabecalho[c].replace(/:\s*$/, '');
+                if (texto && PAPEIS_DATA.indexOf(papel) !== -1 && /^\d/.test(texto) && !paraData(texto)) erro = erro || 'Data inválida em "' + titulo + '". Use dd/mm/aaaa.';
+                if (texto && papel === 'prazo' && !/^\d{1,4}$/.test(texto)) erro = erro || 'O prazo de validade é só o número de meses (ex.: 60).';
+                if (nova) { if (texto) { mudancas[c] = texto; qtd++; } }
+                else if (texto !== fichaAtual.antes[c]) { mudancas[c] = texto; qtd++; }
+            });
+            if (nova) {
+                ['loja', 'tipo'].forEach(function(p) { if (COL[p] !== undefined && !mudancas[COL[p]]) erro = erro || 'Preencha a loja e o tipo de licença.'; });
+            }
+            if (erro) { erroFicha(erro); return; }
+            if (!qtd) { fecharFicha(); avisar('Nada foi alterado.'); return; }
+
+            document.getElementById('msgFicha').innerText = '';
+            travarFicha(true, 'Salvando...');
+            const depois = function(r) {
+                travarFicha(false, nova ? 'Incluir na planilha' : 'Salvar na planilha');
+                if (r.linhas) receberDados(r, true);
+                if (r.ok) { fecharFicha(); desenhar(); avisar(nova ? 'Licença incluída na planilha ✓' : 'Alteração salva na planilha ✓'); }
+                else erroFicha(r.mensagem || 'Não foi possível salvar.');
+            };
+            const falha = function(msg) { travarFicha(false, nova ? 'Incluir na planilha' : 'Salvar na planilha'); erroFicha('Não foi possível salvar: ' + msg); };
+            if (nova) servidor('novaLicenca', [mudancas], depois, falha);
+            else servidor('salvarLicenca', [{ linha: fichaAtual.n, antes: fichaAtual.antes, mudancas: mudancas }], depois, falha);
+        }
+
+        // excluir pede um segundo clique para confirmar
+        function excluirFicha() {
+            if (!fichaAtual || !fichaAtual.n || !base.podeEditar) return;
+            const btn = document.getElementById('btnExcluir');
+            if (!btn.classList.contains('confirmar')) {
+                btn.classList.add('confirmar');
+                btn.innerText = 'Confirmar exclusão da linha';
+                setTimeout(function() { btn.classList.remove('confirmar'); btn.innerText = 'Excluir'; }, 5000);
+                return;
+            }
+            travarFicha(true);
+            servidor('excluirLicenca', [{ linha: fichaAtual.n, antes: fichaAtual.antes }], function(r) {
+                travarFicha(false);
+                if (r.linhas) receberDados(r, true);
+                if (r.ok) { fecharFicha(); desenhar(); avisar('Licença excluída da planilha.'); }
+                else erroFicha(r.mensagem || 'Não foi possível excluir.');
+            }, function(msg) { travarFicha(false); erroFicha('Não foi possível excluir: ' + msg); });
+        }
+
+        // =====================================================================
+        // CONVERSA COM O SERVIDOR: toda chamada leva o passe da sessão e recebe um passe novo
+        // =====================================================================
+        function servidor(nome, args, ok, falha) {
+            google.script.run
+                .withSuccessHandler(function(r) {
+                    if (r && r.expirou) { sair(); mostrarMsgLogin(r.mensagem || 'Sua sessão expirou. Entre novamente.'); return; }
+                    if (r && r.token) userData.token = r.token;
+                    ok(r || {});
+                })
+                .withFailureHandler(function(erro) { falha(erro && erro.message ? erro.message : String(erro)); })
+                [nome](userData.token, ...args);
+        }
+
+        // guarda os dados recebidos; devolve true se algo mudou
+        function receberDados(r, semDesenhar) {
+            const dados = { cabecalho: r.cabecalho || [], linhas: r.linhas || [], calc: r.calc || [], historico: r.historico || [], podeEditar: !!r.podeEditar, usuarioDeLoja: !!r.usuarioDeLoja, urlPlanilha: r.urlPlanilha || '' };
+            const novaAssinatura = JSON.stringify(dados);
+            const mudou = novaAssinatura !== assinaturaDados;
+            if (mudou) {
+                assinaturaDados = novaAssinatura;
+                base = dados;
+                prepararLinhas();
+                if (!semDesenhar) {
+                    // com a ficha aberta não redesenha por baixo (para não atrapalhar quem está digitando)
+                    if (fichaAtual) { fichaAtual.pendente = true; atualizarNav(); }
+                    else { const y = window.scrollY; desenhar(); window.scrollTo(0, y); }
+                }
+            }
+            marcarHorarioAtualizacao();
+            return mudou;
+        }
+
+        function mostrarMsgLogin(texto) {
+            const divMsg = document.getElementById('msgLogin');
+            divMsg.className = 'mensagem msg-erro';
+            divMsg.innerText = texto;
+        }
+
+        // 1. LOGIN
+        function fazerLogin() {
+            const usuario = document.getElementById('loginUsuario').value;
+            const senha = document.getElementById('loginSenha').value;
+            const divMsg = document.getElementById('msgLogin');
+            const btnEntrar = document.getElementById('btnEntrar');
+
+            if (!usuario || !senha) { mostrarMsgLogin('Preencha usuário e senha.'); return; }
+
+            btnEntrar.innerText = "Verificando...";
+            btnEntrar.disabled = true;
+            divMsg.innerText = "";
+
+            google.script.run
+                .withSuccessHandler(function(resposta) {
+                    if (resposta.sucesso) {
+                        // "Manter conectado": guarda o passe do dia neste aparelho (e lembra a escolha)
+                        const manter = document.getElementById('manterConectado').checked;
+                        guardarLocal('alv_manter', manter ? '1' : '0');
+                        if (manter && resposta.tokenDia) guardarLocal('alv_passe_dia', resposta.tokenDia);
+                        else apagarLocal('alv_passe_dia');
+                        entrarComSessao(resposta);
+                    } else {
+                        btnEntrar.innerText = "Entrar";
+                        btnEntrar.disabled = false;
+                        mostrarMsgLogin(resposta.mensagem);
+                    }
+                })
+                .withFailureHandler(function(erro) {
+                    btnEntrar.innerText = "Entrar";
+                    btnEntrar.disabled = false;
+                    mostrarMsgLogin('Erro no servidor: ' + (erro && erro.message ? erro.message : erro));
+                })
+                .realizarLogin(usuario, senha);
+        }
+
+        // LOGIN ÚNICO: entra com a resposta do login ou com a sessão recebida do Portal
+        function entrarComSessao(sessao) {
+            userData.nome = sessao.usuario;
+            userData.nivelAcesso = sessao.nivelAcesso;
+            userData.token = sessao.token || "";
+            userData.foto = sessao.foto || "";
+            userData.saudacao = sessao.saudacao || "";
+            avisoLoginUnico = sessao.tokenErro ? "⚠ Login único desligado: " + sessao.tokenErro : "";
+            iniciarCarregamentoPortal();
+        }
+
+        // Guardar/ler no aparelho (se o navegador bloquear, o site só deixa de manter conectado)
+        function guardarLocal(chave, valor) { try { localStorage.setItem(chave, valor); } catch (e) {} }
+        function lerLocal(chave) { try { return localStorage.getItem(chave); } catch (e) { return null; } }
+        function apagarLocal(chave) { try { localStorage.removeItem(chave); } catch (e) {} }
+
+        // TELA DE ENTRADA: ou "Verificando seu acesso…" ou o formulário — nunca os dois juntos
+        function mostrarFormulario(mensagem, erro) {
+            document.getElementById('login-verificando').classList.add('hidden');
+            document.getElementById('login-form').classList.remove('hidden');
+            const btnEntrar = document.getElementById('btnEntrar');
+            btnEntrar.innerText = "Entrar";
+            btnEntrar.disabled = false;
+            const divMsg = document.getElementById('msgLogin');
+            divMsg.className = 'mensagem' + (erro ? ' msg-erro' : '');
+            divMsg.innerText = mensagem || '';
+            try { document.getElementById(document.getElementById('loginUsuario').value ? 'loginSenha' : 'loginUsuario').focus(); } catch (e) {}
+        }
+
+        // MANTER CONECTADO: ao abrir o site, tenta entrar com o passe do dia guardado neste aparelho.
+        // Enquanto confere, só aparece "Verificando seu acesso…"; no fim, entra direto ou mostra o formulário.
+        function retomarSessaoGuardada(mensagemSemPasse) {
+            const passe = lerLocal('alv_passe_dia');
+            if (!passe) { mostrarFormulario(mensagemSemPasse, !!mensagemSemPasse); return; }
+            let decidido = false;
+            const voltarAoLogin = function(mensagem) {
+                if (decidido) return;
+                decidido = true;
+                apagarLocal('alv_passe_dia');
+                mostrarFormulario(mensagem || mensagemSemPasse, !!mensagemSemPasse);
+            };
+            // a conferência passou de 20 s: libera o formulário (nunca fica presa em "Verificando seu acesso…")
+            setTimeout(function() { if (!decidido) { decidido = true; mostrarFormulario('A conferência demorou. Entre com usuário e senha.', false); } }, 20000);
+            google.script.run
+                .withSuccessHandler(function(resposta) {
+                    if (decidido) return;
+                    if (resposta && resposta.sucesso) {
+                        decidido = true;
+                        if (resposta.tokenDia) guardarLocal('alv_passe_dia', resposta.tokenDia);
+                        entrarComSessao(resposta);
+                    } else {
+                        voltarAoLogin('Sua conexão de hoje expirou. Entre novamente.');
+                    }
+                })
+                .withFailureHandler(function() { voltarAoLogin(''); })
+                .retomarSessao(passe);
+        }
+
+        // SAIR: volta para a tela de login sem recarregar a página
+        function sair() {
+            apagarLocal('alv_passe_dia'); // sair desliga o "manter conectado" até o próximo login
+            if (timerAtualizacao) clearInterval(timerAtualizacao);
+            timerAtualizacao = null;
+            userData = { nome: "", nivelAcesso: 999, token: "" };
+            base = { cabecalho: [], linhas: [], calc: [], historico: [], podeEditar: false, urlPlanilha: '' };
+            assinaturaDados = "";
+            avisoLoginUnico = "";
+            estado = { tela: 'painel', status: '', tipo: '', loja: '', ordem: '', desc: false, veioDeLojas: false };
+
+            fecharModal();
+            document.getElementById('modalFicha').style.display = 'none';
+            fichaAtual = null;
+            fecharMenu();
+            document.getElementById('sync-status').innerText = '';
+            document.getElementById('searchInput').value = '';
+            setBreadcrumb([]);
+            setVoltar(null);
+            ocultarBusca();
+            menuContainer.innerHTML = "";
+
+            shell.classList.add('hidden');
+            telaLogin.classList.remove('hidden');
+
+            document.getElementById('loginSenha').value = '';
+            window.scrollTo(0, 0);
+            mostrarFormulario('');
+            document.getElementById('loginUsuario').focus();
+        }
+
+        // 2. CARREGAR DADOS
+        function iniciarCarregamentoPortal() {
+            telaLogin.classList.add('hidden');
+            shell.classList.remove('hidden');
+            ocultarBusca();
+            setVoltar(null);
+            pageTitle.innerText = "Carregando...";
+            pageSubtitle.innerText = "";
+            menuContainer.innerHTML = "<p class='vazio'>Aguarde, lendo a planilha...</p>";
+
+            // "Olá, Nome": nome da planilha central (loja = "Loja 08"); sem ele, a 1ª parte do login
+            const primeiroNome = userData.saudacao || capitalizar(userData.nome.trim().split(/[\s.@_]+/)[0]);
+            document.getElementById('user-name-display').innerText = "Olá, " + primeiroNome;
+            // círculo do topo: foto do usuário (pasta do Drive) ou, sem foto, as iniciais
+            document.getElementById('ola-canto').innerText = "Olá, " + primeiroNome; // alto do menu (computador)
+            // círculos: barra de cima (celular) e alto do menu (computador) — foto do Drive ou, sem foto, as iniciais
+            [document.getElementById('avatar-usuario'), document.getElementById('avatar-canto')].forEach(function(avatar) {
+                avatar.innerText = iniciais(userData.saudacao || capitalizar(userData.nome.trim().replace(/[.@_]+/g, ' ')));
+                if (userData.foto) {
+                    const img = document.createElement('img');
+                    img.alt = '';
+                    img.loading = 'lazy';
+                    img.referrerPolicy = 'no-referrer';
+                    img.onerror = function() { img.classList.add('quebrado'); };
+                    img.src = userData.foto;
+                    avatar.appendChild(img);
+                }
+            });
+
+            primeiraCarga(0);
+        }
+
+        // PRIMEIRA CARGA: até 3 tentativas (a 2ª e a 3ª sozinhas); se nada responder em 40 s, conta como falha.
+        // Depois disso a tela mostra o motivo e o botão "↻ Tentar de novo" — nunca fica presa em "carregando".
+        const ESPERA_MAXIMA_MS = 40000;
+        let cargaAtual = 0;
+        function primeiraCarga(tentativa) {
+            const minhaCarga = ++cargaAtual;
+            let respondeu = false;
+            menuContainer.innerHTML = "<p class='vazio'>" + (tentativa ? "Tentando de novo (" + (tentativa + 1) + "ª vez)…" : "Carregando…") + "</p>";
+            const falhou = function(msg) {
+                if (respondeu || minhaCarga !== cargaAtual || !userData.nome) return;
+                respondeu = true;
+                if (tentativa < 2) { setTimeout(function() { primeiraCarga(tentativa + 1); }, 1500 * (tentativa + 1)); return; }
+                pageTitle.innerText = "Alvarás e Licenças";
+                pageSubtitle.innerText = "";
+                menuContainer.innerHTML = "<div class='vazio'><p>Não foi possível ler a planilha: " + esc(msg) + "</p>" +
+                    "<button class='btn btn-primario' onclick='primeiraCarga(0)'>↻ Tentar de novo</button></div>";
+            };
+            setTimeout(function() { falhou('o servidor demorou demais para responder.'); }, ESPERA_MAXIMA_MS);
+            servidor('getDados', [], function(r) {
+                if (respondeu || minhaCarga !== cargaAtual || !userData.nome) return; // saiu ou já desistiu desta tentativa
+                if (!r.ok) { falhou(r.mensagem || 'resposta inesperada do servidor.'); return; }
+                respondeu = true;
+                assinaturaDados = "";
+                receberDados(r, true);
+                estado.tela = telaInicial();
+                desenhar();
+                iniciarAutoAtualizacao();
+            }, falhou);
+        }
+
+        // 3. ATUALIZAÇÃO SEM RECARREGAR A PÁGINA
+        function iniciarAutoAtualizacao() {
+            if (timerAtualizacao) clearInterval(timerAtualizacao);
+            timerAtualizacao = setInterval(function() {
+                // Só consulta o servidor se a aba estiver visível
+                if (document.visibilityState === 'visible') atualizarDados(true);
+            }, INTERVALO_ATUALIZACAO_MS);
+        }
+
+        // Ao voltar para a aba, busca as novidades (só se a última busca já passou do intervalo)
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'visible' && userData.nome && Date.now() - ultimaAtualizacao >= INTERVALO_ATUALIZACAO_MS) atualizarDados(true);
+        });
+
+        function atualizarDados(silencioso) {
+            if (atualizando || !userData.nome) return;
+            atualizando = true;
+
+            const btn = document.getElementById('btn-atualizar');
+            btn.classList.add('girando');
+            btn.disabled = true;
+
+            const finalizar = function() {
+                atualizando = false;
+                btn.classList.remove('girando');
+                btn.disabled = false;
+            };
+
+            servidor('getDados', [], function(r) {
+                finalizar();
+                if (!userData.nome || !r.ok) return;
+                const mudou = receberDados(r);
+                if (!silencioso && !mudou) marcarHorarioAtualizacao("Nada novo");
+            }, function() {
+                finalizar();
+                document.getElementById('ao-vivo').classList.add('erro');
+                document.getElementById('sync-status').innerText = "Falha ao atualizar";
+            });
+        }
+
+        function marcarHorarioAtualizacao(prefixo) {
+            ultimaAtualizacao = Date.now();
+            const status = document.getElementById('sync-status');
+            const caixa = document.getElementById('ao-vivo');
+            if (avisoLoginUnico) { caixa.classList.add('erro'); status.innerText = avisoLoginUnico; caixa.title = avisoLoginUnico; return; }
+            const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            caixa.classList.remove('erro');
+            status.innerText = (prefixo ? prefixo + " · " : "Atualizado às ") + hora;
+        }
+
+        // 4. TROCA DE SENHA: é feita no Portal (a janela só explica)
+        function abrirModal() { document.getElementById('modalSenha').style.display = 'flex'; }
+        function fecharModal() { document.getElementById('modalSenha').style.display = 'none'; }
+
+        // 5. ENTRADA AUTOMÁTICA (veio do Portal com passe válido): entra direto, sem pedir senha
+        if (SESSAO_INICIAL && SESSAO_INICIAL.sucesso) {
+            // Tira o ?token= da barra de endereço, para não ficar salvo em favoritos/prints
+            try { google.script.history.replace(null, {}, ''); } catch (e) {}
+            entrarComSessao(SESSAO_INICIAL);
+        } else {
+            // 6. MANTER CONECTADO: lembra a escolha da caixinha e, se houver passe do dia, entra sem pedir senha.
+            // Se veio do Portal mas não deu para entrar direto, o motivo aparece no formulário.
+            document.getElementById('manterConectado').checked = lerLocal('alv_manter') === '1';
+            retomarSessaoGuardada(SESSAO_INICIAL && SESSAO_INICIAL.mensagem ? SESSAO_INICIAL.mensagem : '');
+        }
+    </script>
+</body>
+</html>
