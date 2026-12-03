@@ -1,4 +1,4 @@
-# Portal de Promoções — Grupo Meu Prata
+# Folheto - Portal de Promoções — Grupo Meu Prata
 
 Portal interno (Google Apps Script + planilha) para montar as ações promocionais: folheto impresso, digital, especiais, Scanntech e Mercafácil.
 O comprador lança os produtos, o gerente aprova e monta a boneca do folheto, e o marketing acompanha.
