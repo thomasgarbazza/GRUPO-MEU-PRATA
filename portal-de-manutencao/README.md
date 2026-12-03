@@ -1,4 +1,4 @@
-# Chamados de Manutenção — Grupo Meu Prata
+# Portal de Manutenção — Grupo Meu Prata
 
 Sistema web (Google Apps Script + Google Planilhas) para abrir, programar, executar e fechar chamados de manutenção das lojas do Grupo Meu Prata.
 
@@ -17,7 +17,6 @@ Sistema web (Google Apps Script + Google Planilhas) para abrir, programar, execu
 | `Seed.gs` | Dados iniciais (categorias, prazos, feriados…) |
 | `Index.html` | O site inteiro (telas, estilos e scripts) |
 | `appsscript.json` | Configuração do projeto Apps Script |
-| `CLAUDE.md` | Documentação técnica detalhada (regras de negócio e decisões) |
 
 ## Como publicar
 
