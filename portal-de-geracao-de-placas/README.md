@@ -1,4 +1,4 @@
-# Gerador de Placas — Grupo Meu Prata
+# Portal de Geração de Placas — Grupo Meu Prata
 
 Portal (Google Apps Script + planilha) para cadastrar ofertas e gerar as placas promocionais (A4, A5 e A6) das lojas.
 
