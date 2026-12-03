@@ -10,7 +10,7 @@ Cada projeto fica em sua própria pasta e é uma página HTML autônoma: basta a
 |---|---|
 | [`autonotas/fila-automatica`](autonotas/fila-automatica/index.html) | Prévia do Autonotas em modo fila: a loja digita NOTA e COPAG na planilha e o robô de plantão lança sozinho, devolvendo o status na própria linha. |
 | [`autonotas/antes-e-agora`](autonotas/antes-e-agora/index.html) | Comparação interativa do robô Autonotas e do painel antes e depois das mudanças de 26 e 27/11: tempo por tela, começo de cada nota, tributação e comunicação com o painel. |
-| [`curva-abc`](curva-abc/index.html) | Recebe as exportações de venda e a cadeia de preço e gera a curva ABC da lista de pesquisa, dos clusters CL 01–04 e por categoria (FICA/SAI), com download em Excel. |
+| [`portal-pesquisa-e-curvas-abc`](portal-pesquisa-e-curvas-abc/) | Portal (Apps Script) da curva ABC (lista de pesquisa, clusters CL 01–04 e categoria FICA/SAI) e da pesquisa de preços (segundas, pesquisador, parceiro, PRICING). Veja o README da pasta para instalar. |
 | [`batida-de-preco`](batida-de-preco/README.md) | Site dos compradores (Google Apps Script) para a batida de preço semanal: revisar o preço simulado de cada produto por cluster, acatar ou ajustar, travar preços, ver promoções e pesquisa BH, finalizar a análise e gerar as alterações e etiquetas. |
 | [`portal-grupo-meu-prata`](portal-grupo-meu-prata/README.md) | Portal interno (Google Apps Script) que reúne os links de cada setor, abre planilhas e outros portais em abas dentro dele e controla quem vê o quê por perfil. |
 | [`folheto-portal-de-promocoes`](folheto-portal-de-promocoes/README.md) | Folheto - Portal de Promoções (Google Apps Script): montagem das ações promocionais, com lançamento pelos compradores, aprovação do gerente, conflitos, boneca do folheto e fotos dos produtos. |
@@ -36,5 +36,5 @@ Cada projeto fica em sua própria pasta e é uma página HTML autônoma: basta a
 ├── autonotas/
 │   ├── antes-e-agora/index.html
 │   └── fila-automatica/index.html
-└── curva-abc/index.html
+└── portal-pesquisa-e-curvas-abc/   (Apps Script)
 ```
