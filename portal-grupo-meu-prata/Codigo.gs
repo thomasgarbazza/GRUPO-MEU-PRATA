@@ -214,7 +214,7 @@ function gerarTokenDia_(linha) {
 }
 
 // Chamada pelo navegador ao abrir o portal com "Manter conectado": entra sem pedir senha se o passe do dia ainda vale
-function retomarSessao(tokenDia) {
+function retomarSessao(tokenDia, semDados) {
   try {
     var partes = (tokenDia || '').toString().split('.');
     if (partes.length !== 2 || !textosIguais_(assinarDia_(partes[0]), partes[1])) return { sucesso: false };
@@ -229,7 +229,7 @@ function retomarSessao(tokenDia) {
     var linha = buscarUsuarioLogin_(dados.u);
     if (!linha || marcaDaSenha_(linha.senha) !== dados.s) return { sucesso: false }; // usuário removido ou senha trocada
 
-    return montarSessao_(linha);
+    return semDados ? montarSessao_(linha) : comDados_(montarSessao_(linha), linha);
   } catch (erro) {
     return { sucesso: false };
   }
@@ -244,7 +244,7 @@ function entrarPorToken_(token) {
   if (!linha) return null; // usuário não cadastrado neste portal → pede login normal
 
   registrarHistorico_(linha.nome);
-  return montarSessao_(linha);
+  return comDados_(montarSessao_(linha), linha);
 }
 
 // =====================================================================
@@ -467,7 +467,7 @@ function criarUsuarioPortal(token, d) {
     }
     SpreadsheetApp.flush();
     sincronizarExternosSeguro_();
-    return { sucesso: true, mensagem: "Acesso de " + usuario + " criado." };
+    dadosMudaram_(); return { sucesso: true, mensagem: "Acesso de " + usuario + " criado." };
   } finally {
     trava.releaseLock();
   }
@@ -505,7 +505,7 @@ function alterarUsuarioPortal(token, usuario, acao, d) {
     }
     SpreadsheetApp.flush();
     sincronizarExternosSeguro_();
-    return { sucesso: true, mensagem: mensagem };
+    dadosMudaram_(); return { sucesso: true, mensagem: mensagem };
   } finally {
     trava.releaseLock();
   }
@@ -575,7 +575,7 @@ function realizarLogin(usuario, senha) {
 
   // Registra o Acesso
   registrarHistorico_(linha.nome);
-  return montarSessao_(linha);
+  return comDados_(montarSessao_(linha), linha);
 }
 
 // 2. REGISTRO DE HISTÓRICO DE ACESSO (LOGIN) — termina em "_": o navegador não consegue gravar acessos falsos
@@ -735,28 +735,143 @@ function aplicarTrocaAprovada_(usuario) {
 }
 
 // 4. LER OS DADOS E REPASSAR PARA O FRONTEND, JÁ FILTRADOS PELO NÍVEL DE ACESSO DO USUÁRIO
-function getDadosAcessos(nivelUsuario, token) {
-  var planilha = SpreadsheetApp.getActiveSpreadsheet();
-  var dadosCompletos = [];
-  var caixasVazias = [];
-  var organograma = [];
+// =====================================================================
+// MEMÓRIA RÁPIDA DOS DADOS DO PORTAL (3 minutos)
+//   Links, organograma, regras de acesso e arrumação da tela inicial ficam guardados por 3 minutos, para o
+//   servidor não reler a planilha inteira a cada pessoa que abre o portal.
+//   A memória é esquecida NA HORA quando: alguém grava pelo portal (dadosMudaram_), alguém edita a planilha
+//   à mão (onEdit) ou alguém clica em "Atualizar" no portal.
+//   O LOGIN e o nível de cada pessoa NUNCA ficam na memória: são lidos da aba LOGIN a cada pedido.
+// =====================================================================
+var MEM_SEGUNDOS = 180;
+function memVersao_() {
+  try {
+    var cache = CacheService.getScriptCache(), v = cache.get('mem_ver');
+    if (!v) { v = String(Date.now()); cache.put('mem_ver', v, 21600); }
+    return v;
+  } catch (erro) { return ''; }
+}
+// troca a "versão": tudo o que estava guardado deixa de ser encontrado
+function esquecerDados_() {
+  try { CacheService.getScriptCache().put('mem_ver', Date.now() + '' + Math.floor(Math.random() * 1000), 21600); } catch (erro) {}
+}
+// chamado por quem acabou de gravar na planilha pelo portal
+function dadosMudaram_() {
+  try { SpreadsheetApp.flush(); } catch (erro) {}
+  esquecerDados_();
+}
+// edição feita à mão na planilha: esquece a memória para a mudança aparecer na próxima atualização do portal
+function onEdit(e) { esquecerDados_(); }
 
+function memLer_(nome, ver) {
+  if (!ver) return null;
+  try {
+    var cache = CacheService.getScriptCache(), base = 'mem_' + ver + '_' + nome;
+    var n = Number(cache.get(base + '_n') || 0);
+    if (!n) return null;
+    var chaves = [];
+    for (var i = 0; i < n; i++) chaves.push(base + '_' + i);
+    var partes = cache.getAll(chaves), texto = '';
+    for (var j = 0; j < n; j++) { if (typeof partes[chaves[j]] !== 'string') return null; texto += partes[chaves[j]]; }
+    return JSON.parse(texto);
+  } catch (erro) { return null; }
+}
+function memGuardar_(nome, ver, valor) {
+  if (!ver) return;
+  try {
+    var texto = JSON.stringify(valor), TAM = 30000, partes = {}, n = 0, base = 'mem_' + ver + '_' + nome;
+    for (var i = 0; i < texto.length; i += TAM) partes[base + '_' + (n++)] = texto.substring(i, i + TAM);
+    if (n > 60) return; // grande demais: só não guarda
+    var cache = CacheService.getScriptCache();
+    cache.putAll(partes, MEM_SEGUNDOS);
+    cache.put(base + '_n', String(n), MEM_SEGUNDOS);
+  } catch (erro) {}
+}
+// devolve o que está guardado; se não houver, lê de verdade e guarda. Se a leitura der erro, o erro sobe e nada é guardado.
+function comMemoria_(nome, ver, ler) {
+  var guardado = memLer_(nome, ver);
+  if (guardado && guardado.ok) return guardado.v;
+  var valor = ler();
+  memGuardar_(nome, ver, { ok: true, v: valor });
+  return valor;
+}
+
+// linhas da BASE DE ACESSOS já limpas: [setor, departamento, título, link, nível, imagem] (posição 0 = linha 2 da planilha)
+function lerLinhasBase_() {
+  var aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("BASE DE ACESSOS");
+  if (!aba) return [];
+  var faixa = aba.getDataRange(), dados = faixa.getValues(), linhas = [];
+  var formulas = faixa.getFormulas(); // para ler =IMAGE("...") da coluna da imagem
+  for (var i = 1; i < dados.length; i++) {
+    // nível do link: só um número vale (vazio = todos veem; texto ou data por engano NÃO vira nível 1)
+    var nivelBruto = dados[i][4];
+    var nivelLinha = (typeof nivelBruto === 'number' && isFinite(nivelBruto)) ? Math.floor(nivelBruto)
+                   : /^\s*\d+\s*$/.test((nivelBruto || '').toString()) ? parseInt(nivelBruto, 10) : 9999;
+    linhas.push([
+      dados[i][0] ? dados[i][0].toString().trim() : "",
+      dados[i][1] ? dados[i][1].toString().trim() : "",
+      dados[i][2] ? dados[i][2].toString().trim() : "",
+      dados[i][3] ? dados[i][3].toString().trim() : "",
+      nivelLinha,
+      lerImagemCelula_(dados[i][COL_ACESSOS_IMAGEM], formulas[i][COL_ACESSOS_IMAGEM]) || '' // coluna I (opcional)
+    ]);
+  }
+  return linhas;
+}
+
+// pessoas da aba ORGANOGRAMA (colunas A a F), já com o endereço da foto
+function lerOrganogramaPortal_() {
+  var organograma = [];
+  var abaOrga = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("ORGANOGRAMA");
+  if (!abaOrga) return organograma;
+  var dadosOrga = abaOrga.getDataRange().getValues();
+  var fotos = dadosOrga.length > 1 ? lerFotosOrganograma_() : [];
+  for (var j = 1; j < dadosOrga.length; j++) {
+    var setorOrga = dadosOrga[j][0] ? dadosOrga[j][0].toString().trim() : ""; // Coluna A
+    var nomeOrga = dadosOrga[j][1] ? dadosOrga[j][1].toString().trim() : "";  // Coluna B
+    var funcaoOrga = dadosOrga[j][2] ? dadosOrga[j][2].toString().trim() : "";// Coluna C
+    var nivelOrga = parseInt(dadosOrga[j][3], 10);                            // Coluna D
+    var contatoOrga = dadosOrga[j][4] ? dadosOrga[j][4].toString().trim() : ""; // Coluna E (CONTATO)
+    var fotoOrga = dadosOrga[j][5] ? dadosOrga[j][5].toString().trim() : "";   // Coluna F (FOTO, opcional)
+    if (isNaN(nivelOrga)) nivelOrga = 1;
+    if (setorOrga && nomeOrga) {
+      var idFoto = acharFoto_(nomeOrga, fotoOrga, fotos);
+      organograma.push({
+        setor: setorOrga, nome: nomeOrga, funcao: funcaoOrga, nivel: nivelOrga, contato: contatoOrga,
+        foto: idFoto ? 'https://lh3.googleusercontent.com/d/' + idFoto + '=w200' : ''
+      });
+    }
+  }
+  return organograma;
+}
+
+// junta os dados do portal à resposta do login (uma viagem só ao servidor); se falhar, o portal busca depois como antes
+function comDados_(sessao, linha) {
+  try { sessao.dados = dadosDoPortal_(linha, sessao.nivelAcesso); } catch (erro) { Logger.log('Dados não foram junto com o login: ' + erro.message); }
+  return sessao;
+}
+
+// semMemoria = true (botão "Atualizar" do portal): esquece a memória rápida e relê a planilha
+function getDadosAcessos(nivelUsuario, token, semMemoria) {
   // O nível vem SEMPRE da aba LOGIN, pelo passe assinado: o navegador não consegue pedir um nível que não tem.
   // Passe vencido ou inválido: nada é entregue e o portal pede para entrar de novo.
   // (Só sem SSO_CHAVE configurada vale o nível enviado, para o portal não parar — configure a chave.)
   var linhaLogin = loginDoPasse_(token);
-  var nivel;
-  if (linhaLogin) {
-    nivel = lerNivel_(linhaLogin.nivel);
-  } else if (ssoConfigurado_()) {
-    return { sessaoExpirada: true, acessos: [], organograma: [] };
-  } else {
-    nivel = lerNivel_(nivelUsuario);
-  }
+  if (!linhaLogin && ssoConfigurado_()) return { sessaoExpirada: true, acessos: [], organograma: [] };
+  if (semMemoria === true && linhaLogin) esquecerDados_();
+  return dadosDoPortal_(linhaLogin, nivelUsuario);
+}
+
+// linhaLogin = linha da aba LOGIN de quem está pedindo (lida agora, nunca da memória rápida)
+function dadosDoPortal_(linhaLogin, nivelUsuario) {
+  var dadosCompletos = [];
+  var caixasVazias = [];
+  var nivel = linhaLogin ? lerNivel_(linhaLogin.nivel) : lerNivel_(nivelUsuario);
+  var ver = memVersao_();
 
   // ACESSO POR PERFIL (quando existe a aba PERFIS): quem decide o que a pessoa vê são o perfil e as exceções dela,
   // não mais o nível do link. Sem login válido, nada é entregue.
-  var regrasAcesso = lerRegrasAcesso_(); // se a leitura falhar, o erro sobe e nada é entregue (nunca cai no modo antigo por engano)
+  var regrasAcesso = comMemoria_('regras', ver, lerRegrasAcesso_); // se a leitura falhar, o erro sobe e nada é entregue (nunca cai no modo antigo por engano)
   if (regrasAcesso && !linhaLogin) return { sessaoExpirada: true, acessos: [], organograma: [] };
   var podeVer = regrasAcesso ? filtroPorPerfil_(regrasAcesso, linhaLogin.nome, ehAdm_(linhaLogin)) : null;
 
@@ -787,74 +902,35 @@ function getDadosAcessos(nivelUsuario, token) {
     return true;
   };
 
-  var abaAcessos = planilha.getSheetByName("BASE DE ACESSOS");
-  if (abaAcessos) {
-    var faixaAcessos = abaAcessos.getDataRange();
-    var dados = faixaAcessos.getValues();
-    var formulasAcessos = faixaAcessos.getFormulas(); // para ler =IMAGE("...") da coluna da imagem
-    for (var i = 1; i < dados.length; i++) {
-      var setor = dados[i][0] ? dados[i][0].toString().trim() : "";
-      var depto = dados[i][1] ? dados[i][1].toString().trim() : "";
-      var titulo = dados[i][2] ? dados[i][2].toString().trim() : "";
-      var link = dados[i][3] ? dados[i][3].toString().trim() : "";
+  var linhasBase = comMemoria_('base', ver, lerLinhasBase_);
+  for (var i = 0; i < linhasBase.length; i++) {
+    var setor = linhasBase[i][0], depto = linhasBase[i][1], titulo = linhasBase[i][2], link = linhasBase[i][3];
+    var nivelLinha = linhasBase[i][4], numeroDaLinha = i + 2; // nº da linha na planilha (usado pelo ADM para editar)
 
-      // nível do link: só um número vale (vazio = todos veem; texto ou data por engano NÃO vira nível 1)
-      var nivelBruto = dados[i][4];
-      var nivelLinha = (typeof nivelBruto === 'number' && isFinite(nivelBruto)) ? Math.floor(nivelBruto)
-                     : /^\s*\d+\s*$/.test((nivelBruto || '').toString()) ? parseInt(nivelBruto, 10) : 9999;
+    // CAIXA VAZIA (setor, ou setor + departamento, ainda sem link): só o ADM recebe, para poder montar o processo novo
+    if (souAdm && setor && !titulo && !link) { caixasVazias.push({ setor: setor, depto: depto, linha: numeroDaLinha }); continue; }
 
-      // CAIXA VAZIA (setor, ou setor + departamento, ainda sem link): só o ADM recebe, para poder montar o processo novo
-      if (souAdm && setor && !titulo && !link) { caixasVazias.push({ setor: setor, depto: depto, linha: i + 1 }); continue; }
-
-      var visivel = podeVer ? podeVer(normChave_(setor), normChave_(depto), normChave_(titulo)) : nivelLinha >= nivel;
-      if (setor && depto && titulo && visivel) {
-        dadosCompletos.push({
-          setor: setor,
-          depto: depto,
-          titulo: titulo,
-          link: link || "#",
-          nivel: nivelLinha,
-          linha: i + 1, // nº da linha na planilha (usado pelo ADM para editar)
-          soAdm: soAdmVe(normChave_(setor), normChave_(depto), normChave_(titulo), nivelLinha) || undefined, // só vai para o ADM
-          pv: perfisQueVeem(normChave_(setor), normChave_(depto), normChave_(titulo)), // só vai para o ADM: perfis que veem
-          imagem: lerImagemCelula_(dados[i][COL_ACESSOS_IMAGEM], formulasAcessos[i][COL_ACESSOS_IMAGEM]) // coluna I (opcional)
-        });
-      }
+    var visivel = podeVer ? podeVer(normChave_(setor), normChave_(depto), normChave_(titulo)) : nivelLinha >= nivel;
+    if (setor && depto && titulo && visivel) {
+      dadosCompletos.push({
+        setor: setor,
+        depto: depto,
+        titulo: titulo,
+        link: link || "#",
+        nivel: nivelLinha,
+        linha: numeroDaLinha,
+        soAdm: soAdmVe(normChave_(setor), normChave_(depto), normChave_(titulo), nivelLinha) || undefined, // só vai para o ADM
+        pv: perfisQueVeem(normChave_(setor), normChave_(depto), normChave_(titulo)), // só vai para o ADM: perfis que veem
+        imagem: linhasBase[i][5] || '' // coluna I (opcional)
+      });
     }
   }
 
-  // Captura os dados da aba ORGANOGRAMA (Colunas A, B, C, D, E e F)
-  var abaOrga = planilha.getSheetByName("ORGANOGRAMA");
-  if (abaOrga) {
-    var dadosOrga = abaOrga.getDataRange().getValues();
-    var fotos = dadosOrga.length > 1 ? lerFotosOrganograma_() : [];
-    for (var j = 1; j < dadosOrga.length; j++) {
-      var setorOrga = dadosOrga[j][0] ? dadosOrga[j][0].toString().trim() : ""; // Coluna A
-      var nomeOrga = dadosOrga[j][1] ? dadosOrga[j][1].toString().trim() : "";  // Coluna B
-      var funcaoOrga = dadosOrga[j][2] ? dadosOrga[j][2].toString().trim() : "";// Coluna C
-      var nivelOrga = parseInt(dadosOrga[j][3], 10);                            // Coluna D
-      var contatoOrga = dadosOrga[j][4] ? dadosOrga[j][4].toString().trim() : ""; // Coluna E (CONTATO)
-      var fotoOrga = dadosOrga[j][5] ? dadosOrga[j][5].toString().trim() : "";   // Coluna F (FOTO, opcional)
-
-      if (isNaN(nivelOrga)) nivelOrga = 1;
-
-      if (setorOrga && nomeOrga) {
-        var idFoto = acharFoto_(nomeOrga, fotoOrga, fotos);
-        organograma.push({
-          setor: setorOrga,
-          nome: nomeOrga,
-          funcao: funcaoOrga,
-          nivel: nivelOrga,
-          contato: contatoOrga,
-          foto: idFoto ? 'https://lh3.googleusercontent.com/d/' + idFoto + '=w200' : ''
-        });
-      }
-    }
-  }
+  var organograma = comMemoria_('organograma', ver, lerOrganogramaPortal_);
 
   var resposta = { acessos: dadosCompletos, organograma: organograma };
   // arrumação da tela inicial feita pelo ADM (ordem e tamanho das caixas); vale para todos
-  try { resposta.layoutInicial = lerLayoutInicial_(); } catch (erro) { resposta.layoutInicial = []; }
+  try { resposta.layoutInicial = comMemoria_('layout', ver, lerLayoutInicial_); } catch (erro) { resposta.layoutInicial = []; }
 
   // Favoritos de quem está logado (o usuário vem do passe assinado, nunca de um nome enviado pelo navegador).
   // Aproveita para renovar o passe: com o portal aberto o dia todo, ele não vence no meio do expediente.
@@ -1159,7 +1235,7 @@ function salvarLinkBase(token, d) {
     }
     SpreadsheetApp.flush();
     sincronizarExternosSeguro_();
-    return { sucesso: true, mensagem: (d.linha ? "Link atualizado." : "Link incluído.") + avisoRegras };
+    dadosMudaram_(); return { sucesso: true, mensagem: (d.linha ? "Link atualizado." : "Link incluído.") + avisoRegras };
   } finally {
     trava.releaseLock();
   }
@@ -1217,7 +1293,7 @@ function criarCaixaBase(token, d) {
       aba.getRange(aba.getLastRow() + 1, 1).setValue(textoSeguro_(setor));
     }
     SpreadsheetApp.flush();
-    return { sucesso: true, mensagem: depto ? "Departamento criado. Agora inclua os links dele." : "Setor criado. Agora crie os departamentos dele." };
+    dadosMudaram_(); return { sucesso: true, mensagem: depto ? "Departamento criado. Agora inclua os links dele." : "Setor criado. Agora crie os departamentos dele." };
   } finally {
     trava.releaseLock();
   }
@@ -1243,7 +1319,7 @@ function excluirCaixaBase(token, linha, d) {
     if (textoCelula_(v[1]) && !outras) aba.getRange(linha, 2).setValue('');
     else aba.deleteRow(linha);
     SpreadsheetApp.flush();
-    return { sucesso: true, mensagem: "Caixa excluída." };
+    dadosMudaram_(); return { sucesso: true, mensagem: "Caixa excluída." };
   } finally {
     trava.releaseLock();
   }
@@ -1262,7 +1338,7 @@ function excluirLinkBase(token, linha, original) {
     try { removerRegrasDoLink_({ s: normChave_(ve[0]), d: normChave_(ve[1]), t: normChave_(ve[2]) }); } catch (erro) {}
     SpreadsheetApp.flush();
     sincronizarExternosSeguro_();
-    return { sucesso: true, mensagem: "Link excluído." };
+    dadosMudaram_(); return { sucesso: true, mensagem: "Link excluído." };
   } finally {
     trava.releaseLock();
   }
@@ -1328,7 +1404,7 @@ function salvarLayoutInicial(token, lista) {
     if (ultima > 1) aba.getRange(2, 1, ultima - 1, 6).clearContent();
     aba.getRange(2, 1, linhas.length, 6).setValues(linhas);
     SpreadsheetApp.flush();
-    return { sucesso: true, mensagem: "Tela inicial salva. Vale para todos na próxima atualização do portal." };
+    dadosMudaram_(); return { sucesso: true, mensagem: "Tela inicial salva. Vale para todos na próxima atualização do portal." };
   } finally {
     trava.releaseLock();
   }
@@ -1667,7 +1743,7 @@ function ativarAcessoPorPerfil(token) {
     regravarAba_(ABA_PERFIS, CAB_PERFIS, linhasPerfis); // por último: é esta aba que liga o modo novo
     SpreadsheetApp.flush();
     sincronizarExternosSeguro_();
-    return { sucesso: true, mensagem: "Acesso por perfil ativado. Cada nível virou um perfil com o que já via." };
+    dadosMudaram_(); return { sucesso: true, mensagem: "Acesso por perfil ativado. Cada nível virou um perfil com o que já via." };
   } finally {
     trava.releaseLock();
   }
@@ -1707,7 +1783,7 @@ function salvarPerfil(token, d) {
     if (original && kNovo !== kOrig) Object.keys(regras.usuarios).forEach(function (u) { if (regras.usuarios[u] === kOrig) regras.usuarios[u] = kNovo; });
     SpreadsheetApp.flush();
     sincronizarExternosSeguro_(regras);
-    return { sucesso: true, mensagem: "Perfil salvo." };
+    dadosMudaram_(); return { sucesso: true, mensagem: "Perfil salvo." };
   } finally {
     trava.releaseLock();
   }
@@ -1730,7 +1806,7 @@ function excluirPerfil(token, nome) {
     regravarAba_(ABA_PERFIS, CAB_PERFIS, linhasDosPerfis_(regras));
     SpreadsheetApp.flush();
     sincronizarExternosSeguro_(regras);
-    return { sucesso: true, mensagem: "Perfil excluído." };
+    dadosMudaram_(); return { sucesso: true, mensagem: "Perfil excluído." };
   } finally {
     trava.releaseLock();
   }
@@ -1784,7 +1860,7 @@ function salvarAcessoUsuario(token, d) {
     regras.excecoes[quem] = excecoes;
     SpreadsheetApp.flush();
     sincronizarExternosSeguro_(regras);
-    return { sucesso: true, mensagem: "Acesso de " + linhaLogin.nome + " salvo." };
+    dadosMudaram_(); return { sucesso: true, mensagem: "Acesso de " + linhaLogin.nome + " salvo." };
   } finally {
     trava.releaseLock();
   }
@@ -1975,7 +2051,7 @@ function salvarAcessoDoLink(token, item, d) {
     }
     SpreadsheetApp.flush();
     sincronizarExternosSeguro_();
-    return { sucesso: true, mensagem: "Acesso do link atualizado." };
+    dadosMudaram_(); return { sucesso: true, mensagem: "Acesso do link atualizado." };
   } finally {
     trava.releaseLock();
   }

@@ -1119,7 +1119,7 @@
                 <span class="slogan">É diferente, é todo seu!</span>
             </div>
             <nav class="nav" id="nav-setores" tabindex="-1"></nav>
-            <div class="versao-app">Versão 27/11 · acessos mais rápidos</div>
+            <div class="versao-app">Versão 02/12 · abre na hora</div>
         </aside>
         <div class="menu-fundo" onclick="fecharMenu()"></div>
 
@@ -3884,7 +3884,7 @@
                         const manter = document.getElementById('manterConectado').checked;
                         guardarLocal('pl_manter', manter ? '1' : '0');
                         if (manter && resposta.tokenDia) guardarLocal('pl_passe_dia', resposta.tokenDia);
-                        else apagarLocal('pl_passe_dia');
+                        else { apagarLocal('pl_passe_dia'); apagarLocal(CHAVE_TELA); }
                         entrarComSessao(resposta);
                     } else {
                         btnEntrar.innerText = "Entrar";
@@ -3909,11 +3909,40 @@
             userData.token = sessao.token || "";
             userData.foto = sessao.foto || "";
             userData.nomeExibicao = sessao.nomeExibicao || ""; // nome de verdade, do organograma (login abreviado: "j.pereira" -> "João Pereira")
-            iniciarCarregamentoPortal();
             // Sem passe, os outros portais vão pedir senha: o motivo fica no topo, no lugar do horário
             if (!userData.token) {
                 avisoLoginUnico = "⚠ Login único desligado: " + (sessao.tokenErro || "o Código.gs publicado não gera o passe. Publique a nova versão.");
             }
+            // os dados do portal já vêm junto com o login (uma viagem só ao servidor); sem eles, busca como antes
+            const dadosProntos = sessao.dados && Array.isArray(sessao.dados.acessos) && !sessao.dados.sessaoExpirada ? sessao.dados : null;
+            iniciarCarregamentoPortal(dadosProntos);
+        }
+
+        // ================= ABRIR NA HORA (só para quem marcou "Manter conectado") =================
+        // O aparelho guarda a última tela que a pessoa viu. Ao reabrir o portal no mesmo dia, ela aparece na hora
+        // e o servidor confere por trás (senha trocada, acesso tirado ou novidades). Quem decide o que cada um vê
+        // continua sendo o servidor; "Sair" apaga o que foi guardado.
+        const CHAVE_TELA = 'pl_tela';
+        function lerPasse(passe) { // dados de um passe assinado (só leitura; a assinatura quem confere é o servidor)
+            try { return JSON.parse(decodeURIComponent(escape(atob(String(passe).split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))))); }
+            catch (e) { return null; }
+        }
+        function guardarTela() {
+            if (!userData.nome || !userData.token || !lerLocal('pl_passe_dia') || !dadosPlanilha || !dadosPlanilha.acessos.length) return;
+            const dados = Object.assign({}, dadosPlanilha);
+            delete dados.token;
+            guardarLocal(CHAVE_TELA, JSON.stringify({ u: userData.nome, nivelAcesso: userData.nivelAcesso, foto: userData.foto || '',
+                nomeExibicao: userData.nomeExibicao || '', token: userData.token, dados: dados }));
+        }
+        // devolve a tela guardada só se for da mesma pessoa do passe do dia e se o passe entre portais ainda valer por 2 horas (os links da tela levam esse passe)
+        function lerTela(passeDia) {
+            try {
+                const tela = JSON.parse(lerLocal(CHAVE_TELA) || 'null');
+                const dia = lerPasse(passeDia), passe = tela && lerPasse(tela.token);
+                if (!tela || !dia || !passe || !tela.dados || !Array.isArray(tela.dados.acessos) || !tela.dados.acessos.length) return null;
+                if (dia.u !== tela.u || passe.u !== tela.u || dia.exp < Date.now() || passe.exp < Date.now() + 2 * 3600 * 1000) return null;
+                return tela;
+            } catch (e) { return null; }
         }
         let avisoLoginUnico = "";
 
@@ -3934,13 +3963,16 @@
 
         function retomarSessaoGuardada() {
             const passe = lerLocal('pl_passe_dia');
-            if (!passe) { mostrarFormLogin(); return; }
+            if (!passe) { apagarLocal(CHAVE_TELA); mostrarFormLogin(); return; }
+            const tela = lerTela(passe);
+            if (tela) { entrarComTelaGuardada(tela, passe); return; }
             const btnEntrar = document.getElementById('btnEntrar');
             const divMsg = document.getElementById('msgLogin');
             btnEntrar.innerText = "Entrando...";
             btnEntrar.disabled = true;
             const voltarAoLogin = function(mensagem) {
                 apagarLocal('pl_passe_dia');
+                apagarLocal(CHAVE_TELA);
                 btnEntrar.innerText = "Entrar";
                 btnEntrar.disabled = false;
                 divMsg.className = 'mensagem';
@@ -3960,8 +3992,35 @@
                 .retomarSessao(passe);
         }
 
+        // mostra a última tela na hora e pede ao servidor para conferir o acesso e trazer as novidades
+        function entrarComTelaGuardada(tela, passe) {
+            entrarComSessao({ usuario: tela.u, nivelAcesso: tela.nivelAcesso, token: tela.token, foto: tela.foto, nomeExibicao: tela.nomeExibicao, dados: tela.dados });
+            document.getElementById('sync-status').innerText = 'Conferindo novidades…';
+            const quem = tela.u;
+            google.script.run
+                .withSuccessHandler(function(resposta) {
+                    if (userData.nome !== quem) return; // saiu ou trocou de usuário enquanto conferia
+                    if (!resposta || !resposta.sucesso) {
+                        // passe do dia recusado (senha trocada, acesso removido, virou o dia): volta para o login
+                        sair();
+                        const msg = document.getElementById('msgLogin');
+                        msg.className = 'mensagem';
+                        msg.innerText = 'Sua conexão de hoje expirou. Entre novamente.';
+                        return;
+                    }
+                    if (resposta.tokenDia) guardarLocal('pl_passe_dia', resposta.tokenDia);
+                    if (resposta.token) userData.token = resposta.token;
+                    userData.nivelAcesso = resposta.nivelAcesso;
+                    if (resposta.dados && Array.isArray(resposta.dados.acessos) && !resposta.dados.sessaoExpirada) receberDadosNovos(resposta.dados, true);
+                    else atualizarDados(true);
+                })
+                .withFailureHandler(function() { marcarHorarioAtualizacao(); }) // sem internet agora: a atualização automática tenta de novo
+                .retomarSessao(passe);
+        }
+
         function sair() {
             apagarLocal('pl_passe_dia'); // sair desliga o "manter conectado" até o próximo login
+            apagarLocal(CHAVE_TELA);     // e apaga a última tela guardada neste aparelho
             fecharPopAcesso();
             if (timerAtualizacao) clearInterval(timerAtualizacao);
             timerAtualizacao = null;
@@ -4330,7 +4389,7 @@
         }
 
         // 2. CARREGAR DADOS
-        function iniciarCarregamentoPortal() {
+        function iniciarCarregamentoPortal(dadosProntos) {
             telaLogin.classList.add('hidden');
             shell.classList.remove('hidden');
             ocultarBusca();
@@ -4360,7 +4419,7 @@
             });
             document.getElementById('inputUsuario').value = userData.nome;
 
-            carregarDadosIniciais();
+            if (dadosProntos) prepararDados(dadosProntos); else carregarDadosIniciais();
         }
 
         // primeira busca dos links; se o Google falhar (internet, servidor ocupado), tenta mais 2 vezes e depois oferece "Tentar de novo"
@@ -4412,7 +4471,7 @@
                     if (dadosPlanilha.acessos.length) atualizarDados(true); else carregarDadosIniciais();
                 })
                 .withFailureHandler(voltarAoLogin)
-                .retomarSessao(passe);
+                .retomarSessao(passe, true);
         }
 
         // Junto com os links vêm os favoritos do usuário e um passe renovado (o portal pode ficar aberto o dia todo).
@@ -4440,6 +4499,23 @@
             renderizarSetores();
             marcarHorarioAtualizacao();
             iniciarAutoAtualizacao();
+            guardarTela();
+        }
+
+        // dados novos vindos do servidor: só redesenha se algo mudou de verdade
+        function receberDadosNovos(dados, silencioso) {
+            document.getElementById('ao-vivo').classList.remove('erro');
+            receberExtras(dados);
+            const novaAssinatura = assinarDados(dados);
+            const mudou = novaAssinatura !== assinaturaDados;
+            if (mudou) {
+                assinaturaDados = novaAssinatura;
+                dadosPlanilha = dados;
+                redesenharMantendoTela();
+                desenharBarraFavoritos();
+            }
+            marcarHorarioAtualizacao(!silencioso && !mudou ? "Nada novo" : null);
+            guardarTela();
         }
 
         // 3. ATUALIZAÇÃO SEM RECARREGAR A PÁGINA
@@ -4476,24 +4552,14 @@
                     finalizar();
                     if (!userData.nome) return; // saiu enquanto atualizava
                     if (dados && dados.sessaoExpirada) { sessaoExpirou(); return; }
-                    document.getElementById('ao-vivo').classList.remove('erro');
-                    receberExtras(dados);
-                    const novaAssinatura = assinarDados(dados);
-                    const mudou = novaAssinatura !== assinaturaDados;
-                    if (mudou) {
-                        assinaturaDados = novaAssinatura;
-                        dadosPlanilha = dados;
-                        redesenharMantendoTela();
-                        desenharBarraFavoritos();
-                    }
-                    marcarHorarioAtualizacao(!silencioso && !mudou ? "Nada novo" : null);
+                    receberDadosNovos(dados, silencioso);
                 })
                 .withFailureHandler(function() {
                     finalizar();
                     document.getElementById('ao-vivo').classList.add('erro');
                     document.getElementById('sync-status').innerText = "Falha ao atualizar";
                 })
-                .getDadosAcessos(userData.nivelAcesso, userData.token);
+                .getDadosAcessos(userData.nivelAcesso, userData.token, !silencioso);
         }
 
         // Redesenha a tela em que o usuário está, mantendo busca e rolagem
