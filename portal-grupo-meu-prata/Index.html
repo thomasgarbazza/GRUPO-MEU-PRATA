@@ -537,6 +537,22 @@
         .aviso-flutuante.visivel { opacity: 1; transform: translate(-50%, 0); }
         .aviso-flutuante.erro { background: var(--perigo); }
 
+        .aviso-flutuante { display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 32px); }
+        .aviso-flutuante .ico-b { flex: none; }
+
+        /* ENTRADA SUAVE dos cartões ao trocar de tela (não roda nas atualizações automáticas: body.sem-anim) */
+        @keyframes entrar { from { opacity: 0; transform: translateY(6px); } }
+        body:not(.sem-anim) #menu-container > .tile,
+        body:not(.sem-anim) #menu-container > .secao-titulo { animation: entrar .2s ease backwards; }
+        /* CARTÕES-FANTASMA: ocupam o lugar dos cartões enquanto o servidor responde */
+        @keyframes brilho { to { background-position: -200% 0; } }
+        #menu-container > .tile-fantasma {
+            pointer-events: none; box-shadow: none; border-top-color: var(--borda);
+            background: linear-gradient(100deg, #eceff4 40%, #f8f9fb 50%, #eceff4 60%); background-size: 200% 100%;
+            animation: brilho 1.2s linear infinite;
+        }
+        @media (prefers-reduced-motion: reduce) { #menu-container > * { animation: none !important; } }
+
         .vazio { grid-column: 1 / -1; padding: 36px; text-align: center; color: var(--texto-suave); }
 
         /* Seção "Acesso geral" (itens do setor TODOS), logo abaixo dos itens do setor */
@@ -1119,7 +1135,7 @@
                 <span class="slogan">É diferente, é todo seu!</span>
             </div>
             <nav class="nav" id="nav-setores" tabindex="-1"></nav>
-            <div class="versao-app">Versão 02/12 · abre na hora</div>
+            <div class="versao-app">Versão 02/12 · salvar sem esperar</div>
         </aside>
         <div class="menu-fundo" onclick="fecharMenu()"></div>
 
@@ -1131,7 +1147,7 @@
                 <div class="favoritos-barra hidden" id="favoritos-barra"></div>
                 <!-- CAIXA DE BUSCA (no cabeçalho de cima) -->
                 <div class="search-box" id="search-box">
-                    <input type="text" id="searchInput" class="com-lupa" placeholder="Buscar nome do site ou link..." oninput="filtrarItens()" autocomplete="off" maxlength="120">
+                    <input type="text" id="searchInput" class="com-lupa" placeholder="Buscar nome do site ou link...  ( / )" oninput="filtrarItens()" autocomplete="off" maxlength="120">
                 </div>
                 <div class="espaco"></div>
                 <span class="ao-vivo" id="ao-vivo" title="O portal se atualiza sozinho a cada 10 minutos"><span class="pulso-dot"></span><span id="sync-status"></span></span>
@@ -1729,7 +1745,7 @@
         function iniciarOrganizar() {
             if (!userData.adm || organizando) return;
             if (abaAtiva !== null) mostrarPortal(true);
-            if (currentView.type !== 'painel' || !quadrosDoPainel().length) { avisar('Abra a tela inicial (🏠 Início) para organizar as caixas.', true); return; }
+            if (currentView.type !== 'painel' || !quadrosDoPainel().length) { avisar('Abra a tela inicial (Início) para organizar as caixas.', true); return; }
             organizando = true;
             document.body.classList.add('organizando');
             quadrosDoPainel().forEach(q => {
@@ -1812,8 +1828,8 @@
             let ok = true, texto = '✔ Tamanho automático: a tela fica sempre preenchida.';
             if (livre) {
                 const o = ocupacaoGrade(todos.map(q => [q._l, q._a]));
-                if (o.linhas > 2) { ok = false; texto = `⚠ As caixas passam da tela (${o.linhas} linhas): vai aparecer rolagem. Diminua alguma caixa.`; }
-                else if (o.vazios > 0) { ok = false; texto = `⚠ ${o.vazios === 1 ? 'Falta 1 espaço' : 'Faltam ' + o.vazios + ' espaços'} para preencher a tela. Aumente alguma caixa ou mude a ordem.`; }
+                if (o.linhas > 2) { ok = false; texto = `As caixas passam da tela (${o.linhas} linhas): vai aparecer rolagem. Diminua alguma caixa.`; }
+                else if (o.vazios > 0) { ok = false; texto = `${o.vazios === 1 ? 'Falta 1 espaço' : 'Faltam ' + o.vazios + ' espaços'} para preencher a tela. Aumente alguma caixa ou mude a ordem.`; }
                 else texto = '✔ Tela preenchida (8 de 8 espaços).';
             }
             status.textContent = texto;
@@ -2269,18 +2285,15 @@
                 e.preventDefault(); e.stopPropagation();
                 if (!xis.classList.contains('confirmar')) {
                     xis.classList.add('confirmar');
-                    avisar('Clique no ✕ de novo para excluir a caixa vazia.');
+                    avisar('Clique de novo no X para excluir a caixa vazia.', false, 'xis');
                     setTimeout(() => xis.classList.remove('confirmar'), 4000);
                     return;
                 }
-                xis.style.pointerEvents = 'none';
-                google.script.run
-                    .withSuccessHandler(function (r) {
-                        if (r && r.sucesso) { avisar(r.mensagem); atualizarDados(true); }
-                        else { xis.style.pointerEvents = ''; avisar((r && r.mensagem) || 'Não foi possível excluir.', true); }
-                    })
-                    .withFailureHandler(function () { xis.style.pointerEvents = ''; avisar('Não foi possível excluir. Tente de novo.', true); })
-                    .excluirCaixaBase(userData.token, caixa.linha, { setor: caixa.setor, depto: caixa.depto });
+                if (!caixa.linha) { avisar('Esta caixa ainda está sendo salva. Aguarde um instante.'); return; }
+                // a caixa some na hora; o servidor exclui por trás (se falhar, ela volta)
+                dadosPlanilha.caixasVazias = (dadosPlanilha.caixasVazias || []).filter(c => c !== caixa);
+                redesenharNaHora();
+                gravarPorTras(run => run.excluirCaixaBase(userData.token, caixa.linha, { setor: caixa.setor, depto: caixa.depto }));
             };
             xis.addEventListener('click', excluir);
             xis.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') excluir(e); });
@@ -2311,21 +2324,20 @@
             msg.className = 'mensagem msg-erro';
             if (!nome) { msg.innerText = 'Escreva o nome.'; return; }
             const d = caixaNoSetor ? { setor: caixaNoSetor, depto: nome } : { setor: nome, depto: '' };
-            btn.disabled = true; btn.innerText = 'Criando...'; msg.innerText = '';
-            const fim = () => { btn.disabled = false; btn.innerText = 'Criar'; };
-            google.script.run
-                .withSuccessHandler(function (r) {
-                    fim();
-                    if (r && r.sucesso) {
-                        fecharModalCaixa();
-                        avisar(r.mensagem);
-                        // já entra na caixa nova, para continuar montando o processo
-                        currentView = d.depto ? { type: 'conteudo', setor: d.setor, depto: d.depto } : { type: 'departamentos', setor: d.setor, depto: null };
-                        atualizarDados(true);
-                    } else msg.innerText = (r && r.mensagem) || 'Não foi possível criar.';
-                })
-                .withFailureHandler(function () { fim(); msg.innerText = 'Não foi possível criar. Tente de novo.'; })
-                .criarCaixaBase(userData.token, d);
+            // nome que já existe: avisa aqui mesmo, sem ir ao servidor
+            const igual = (a, b) => normalizarTexto(a) === normalizarTexto(b);
+            const jaExiste = d.depto
+                ? dadosPlanilha.acessos.filter(i => igual(i.setor, d.setor)).map(i => i.depto).concat(deptosVaziosDe(d.setor)).some(x => igual(x, d.depto))
+                : listaSetores().some(x => igual(x, d.setor));
+            if (jaExiste) { msg.innerText = d.depto ? 'Já existe um departamento com esse nome neste setor.' : 'Já existe um setor com esse nome.'; return; }
+            msg.innerText = '';
+            // a caixa aparece na hora e a tela já entra nela, para continuar montando o processo; o servidor grava por trás
+            const telaAntes = currentView;
+            (dadosPlanilha.caixasVazias = dadosPlanilha.caixasVazias || []).push({ setor: d.setor, depto: d.depto, linha: 0 });
+            currentView = d.depto ? { type: 'conteudo', setor: d.setor, depto: d.depto } : { type: 'departamentos', setor: d.setor, depto: null };
+            fecharModalCaixa();
+            redesenharNaHora();
+            gravarPorTras(run => run.criarCaixaBase(userData.token, d), function () { currentView = telaAntes; });
         }
 
         // "🔒 Só ADM": o ADM vê tudo; esta etiqueta mostra os links que NENHUM perfil (nem exceção) vê — só ele.
@@ -2513,7 +2525,7 @@
                 .withSuccessHandler(function(r) {
                     if (!r || !r.sucesso) { btn.disabled = false; btn.innerText = 'Salvar'; avisar((r && r.mensagem) || 'Não foi possível salvar.', true); return; }
                     fecharPopAcesso();
-                    avisar('✅ ' + r.mensagem);
+                    avisar(r.mensagem);
                     atualizarDados(true); // as etiquetas dos cartões passam a mostrar o novo "quem vê"
                 })
                 .withFailureHandler(function() { btn.disabled = false; btn.innerText = 'Salvar'; avisar('Não foi possível salvar. Tente de novo.', true); })
@@ -2632,8 +2644,29 @@
             criarTile('＋ Novo link', previo.depto ? 'Neste departamento' : previo.setor ? 'Neste setor' : 'Incluir na base', 'tile-novo', () => abrirModalLink(null, previo));
         }
 
+        // GRAVAR POR TRÁS (links e caixas): a tela já mostra a mudança; o servidor grava e, em seguida, a tela é
+        // conferida com a planilha. Se a gravação falhar, a pessoa é avisada e a tela volta ao que está gravado.
+        let gravando = 0;
+        function redesenharNaHora() { redesenharMantendoTela(); desenharBarraFavoritos(); }
+        function gravarPorTras(enviar, aoFalhar) {
+            gravando++;
+            document.getElementById('sync-status').innerText = 'Salvando…';
+            const fim = function (r) {
+                gravando = Math.max(0, gravando - 1);
+                if (!userData.nome) return;
+                if (r && r.sucesso) { avisar(r.mensagem); if (!gravando) atualizarDados(true); return; }
+                const motivo = (r && r.mensagem) || 'Não foi possível salvar. Tente de novo.';
+                avisar(motivo, true);
+                assinaturaDados = ''; // força a tela a voltar ao que está na planilha
+                if (aoFalhar) aoFalhar(motivo);
+                atualizarDados(true);
+            };
+            enviar(google.script.run.withSuccessHandler(fim).withFailureHandler(function () { fim(null); }));
+        }
+
         let linkEditando = null;
         function abrirModalLink(site, previo) {
+            if (site && site.provisorio) { avisar('Este link ainda está sendo salvo. Aguarde um instante.'); return; }
             linkEditando = site;
             const p = site || previo || {};
             const unicos = campo => Array.from(new Set(dadosPlanilha.acessos.map(i => i[campo]))).sort((a, b) => ordenarItens(a, b));
@@ -2750,16 +2783,29 @@
                 d.nivel = document.getElementById('ml-nivel').value.trim();
             }
             if (!d.setor || !d.depto || !d.titulo) { msg.innerText = 'Preencha setor, departamento e título.'; return; }
-            btn.disabled = true; btn.innerText = 'Salvando...'; msg.innerText = '';
-            const fim = () => { btn.disabled = false; btn.innerText = 'Salvar'; };
-            google.script.run
-                .withSuccessHandler(function(r) {
-                    fim();
-                    if (r && r.sucesso) { fecharModalLink(); avisar('✅ ' + r.mensagem); atualizarDados(true); }
-                    else msg.innerText = (r && r.mensagem) || 'Não foi possível salvar.';
-                })
-                .withFailureHandler(function() { fim(); msg.innerText = 'Não foi possível salvar. Tente de novo.'; })
-                .salvarLinkBase(userData.token, d);
+            msg.innerText = '';
+            // a tela muda na hora; o servidor grava por trás
+            const antes = site ? { setor: site.setor, depto: site.depto, titulo: site.titulo, link: site.link, imagem: site.imagem } : null;
+            if (site) {
+                Object.assign(site, { setor: d.setor, depto: d.depto, titulo: d.titulo, link: d.link || '#' });
+                if (d.imagemAlterada) site.imagem = d.imagem;
+            } else {
+                dadosPlanilha.acessos.push({ setor: d.setor, depto: d.depto, titulo: d.titulo, link: d.link || '#', nivel: 9999, linha: 0, imagem: d.imagem, provisorio: true });
+            }
+            fecharModalLink();
+            redesenharNaHora();
+            gravarPorTras(run => run.salvarLinkBase(userData.token, d), function (motivo) {
+                // não gravou: reabre a janela com o que foi digitado, para a pessoa corrigir sem redigitar
+                if (site) Object.assign(site, antes);
+                abrirModalLink(site, d);
+                document.getElementById('ml-setor').value = d.setor;
+                document.getElementById('ml-depto').value = d.depto;
+                document.getElementById('ml-nome').value = d.titulo;
+                document.getElementById('ml-link').value = d.link;
+                document.getElementById('ml-imagem').value = d.imagem;
+                const m = document.getElementById('ml-msg');
+                m.className = 'mensagem msg-erro'; m.innerText = motivo;
+            });
         }
 
         // excluir pede um segundo clique para confirmar
@@ -2774,15 +2820,13 @@
                 setTimeout(() => { btn.classList.remove('confirmar'); btn.innerText = 'Excluir'; }, 4000);
                 return;
             }
-            btn.disabled = true; btn.innerText = 'Excluindo...';
-            google.script.run
-                .withSuccessHandler(function(r) {
-                    btn.disabled = false; btn.classList.remove('confirmar'); btn.innerText = 'Excluir';
-                    if (r && r.sucesso) { fecharModalLink(); avisar('🗑️ ' + r.mensagem); atualizarDados(true); }
-                    else { msg.className = 'mensagem msg-erro'; msg.innerText = (r && r.mensagem) || 'Não foi possível excluir.'; }
-                })
-                .withFailureHandler(function() { btn.disabled = false; btn.innerText = 'Excluir'; msg.className = 'mensagem msg-erro'; msg.innerText = 'Não foi possível excluir. Tente de novo.'; })
-                .excluirLinkBase(userData.token, site.linha, originalDoLink(site));
+            btn.classList.remove('confirmar'); btn.innerText = 'Excluir';
+            // o cartão some na hora; o servidor exclui por trás (se falhar, o cartão volta)
+            const original = originalDoLink(site), linha = site.linha;
+            dadosPlanilha.acessos = dadosPlanilha.acessos.filter(i => i !== site);
+            fecharModalLink();
+            redesenharNaHora();
+            gravarPorTras(run => run.excluirLinkBase(userData.token, linha, original));
         }
 
         // ===== FAVORITOS (por usuário, gravados na aba FAVORITOS da planilha) =====
@@ -2814,7 +2858,7 @@
             // a tela muda na hora; se a planilha não gravar, volta como estava
             favoritos = marcar ? favoritos.concat(site.link) : favoritos.filter(l => l !== site.link);
             aplicarFavoritosNaTela();
-            avisar(marcar ? '⭐ Adicionado aos favoritos' : 'Removido dos favoritos');
+            avisar(marcar ? 'Adicionado aos favoritos' : 'Removido dos favoritos', false, 'estrela');
             const desfazer = mensagem => { favoritos = antes; aplicarFavoritosNaTela(); avisar(mensagem, true); };
             google.script.run
                 .withSuccessHandler(function(r) {
@@ -2921,9 +2965,9 @@
 
         // aviso rápido no pé da tela
         let timerAviso = null;
-        function avisar(texto, erro) {
+        function avisar(texto, erro, icone) {
             const el = document.getElementById('aviso-flutuante');
-            el.textContent = texto;
+            el.innerHTML = ib(icone || (erro ? 'alerta' : 'certo')) + '<span>' + esc(texto) + '</span>';
             el.classList.toggle('erro', !!erro);
             el.classList.add('visivel');
             clearTimeout(timerAviso);
@@ -3426,7 +3470,7 @@
                     .withSuccessHandler(function(r) {
                         btn.disabled = false; btn.innerText = 'Criar acesso';
                         if (!r || !r.sucesso) { msg.innerText = (r && r.mensagem) || 'Não foi possível criar.'; return; }
-                        avisar('✅ ' + r.mensagem);
+                        avisar(r.mensagem);
                         carregarAcessos();
                     })
                     .withFailureHandler(function() { btn.disabled = false; btn.innerText = 'Criar acesso'; msg.innerText = 'Não foi possível criar. Tente de novo.'; })
@@ -3454,7 +3498,7 @@
                     .withSuccessHandler(function(r) {
                         btn.disabled = false; btn.innerText = rotulo; btn.classList.remove('confirmar');
                         if (!r || !r.sucesso) { avisar((r && r.mensagem) || 'Não foi possível concluir.', true); return; }
-                        avisar('✅ ' + r.mensagem);
+                        avisar(r.mensagem);
                         carregarAcessos();
                     })
                     .withFailureHandler(function() { btn.disabled = false; btn.innerText = rotulo; avisar('Não foi possível concluir. Tente de novo.', true); })
@@ -3793,21 +3837,28 @@
             msg.className = 'chamado-msg msg-erro';
             if (!assunto) { msg.innerText = 'Escreva o assunto.'; return; }
             if (!descricao) { msg.innerText = 'Descreva a sugestão ou observação.'; return; }
-            btn.disabled = true; btn.innerText = 'Enviando...'; msg.innerText = '';
-            const fim = () => { btn.disabled = false; btn.innerText = 'Enviar chamado'; };
+            // o formulário limpa na hora; o servidor grava por trás (se falhar, o texto volta para a pessoa não perder)
+            document.getElementById('ch-assunto').value = '';
+            document.getElementById('ch-descricao').value = '';
+            msg.className = 'chamado-msg msg-ok';
+            msg.innerText = 'Enviando o chamado…';
+            const devolver = function (motivo) {
+                const a = document.getElementById('ch-assunto'), ds = document.getElementById('ch-descricao'), m = document.getElementById('ch-msg');
+                if (a && !a.value) a.value = assunto;
+                if (ds && !ds.value) ds.value = descricao;
+                if (m) { m.className = 'chamado-msg msg-erro'; m.innerText = motivo; }
+                avisar(motivo, true);
+            };
             google.script.run
                 .withSuccessHandler(function(r) {
-                    fim();
                     if (r && r.sucesso) {
-                        document.getElementById('ch-assunto').value = '';
-                        document.getElementById('ch-descricao').value = '';
-                        msg.className = 'chamado-msg msg-ok';
-                        msg.innerText = r.mensagem;
-                        avisar('✅ ' + r.mensagem);
-                        carregarChamados();
-                    } else msg.innerText = (r && r.mensagem) || 'Não foi possível abrir o chamado.';
+                        const m = document.getElementById('ch-msg');
+                        if (m) { m.className = 'chamado-msg msg-ok'; m.innerText = r.mensagem; }
+                        avisar(r.mensagem);
+                        if (currentView.type === 'chamados') carregarChamados();
+                    } else devolver((r && r.mensagem) || 'Não foi possível abrir o chamado.');
                 })
-                .withFailureHandler(function() { fim(); msg.innerText = 'Não foi possível abrir o chamado. Tente de novo.'; })
+                .withFailureHandler(function() { devolver('Não foi possível abrir o chamado. Tente de novo.'); })
                 .abrirChamado(userData.token, tipo, assunto, descricao);
         }
 
@@ -3818,7 +3869,7 @@
             google.script.run
                 .withSuccessHandler(function(r) {
                     btn.disabled = false; btn.innerText = 'Salvar';
-                    if (r && r.sucesso) { avisar('✅ ' + r.mensagem); carregarChamados(); }
+                    if (r && r.sucesso) { avisar(r.mensagem); carregarChamados(); }
                     else avisar((r && r.mensagem) || 'Não foi possível salvar.', true);
                 })
                 .withFailureHandler(function() { btn.disabled = false; btn.innerText = 'Salvar'; avisar('Não foi possível salvar. Tente de novo.', true); })
@@ -3911,7 +3962,7 @@
             userData.nomeExibicao = sessao.nomeExibicao || ""; // nome de verdade, do organograma (login abreviado: "j.pereira" -> "João Pereira")
             // Sem passe, os outros portais vão pedir senha: o motivo fica no topo, no lugar do horário
             if (!userData.token) {
-                avisoLoginUnico = "⚠ Login único desligado: " + (sessao.tokenErro || "o Código.gs publicado não gera o passe. Publique a nova versão.");
+                avisoLoginUnico = "Login único desligado: " + (sessao.tokenErro || "o Código.gs publicado não gera o passe. Publique a nova versão.");
             }
             // os dados do portal já vêm junto com o login (uma viagem só ao servidor); sem eles, busca como antes
             const dadosProntos = sessao.dados && Array.isArray(sessao.dados.acessos) && !sessao.dados.sessaoExpirada ? sessao.dados : null;
@@ -4396,7 +4447,7 @@
             setVoltar(null);
             pageTitle.innerText = "Carregando...";
             pageSubtitle.innerText = "";
-            menuContainer.innerHTML = "<p class='vazio'>Aguarde, conectando ao servidor...</p>";
+            menuContainer.innerHTML = '<div class="tile tile-fantasma" aria-hidden="true"></div>'.repeat(6);
 
             // nome para o "Olá" e as iniciais: o nome de verdade (organograma) quando o servidor achou; senão, o próprio login sem o "@..."
             const nomeBase = (userData.nomeExibicao || userData.nome.trim().split('@')[0]).trim();
@@ -4533,8 +4584,10 @@
             if (document.visibilityState === 'visible' && userData.nome && Date.now() - ultimaAtualizacao >= INTERVALO_ATUALIZACAO_MS) atualizarDados(true);
         });
 
+        let atualizarDeNovo = false;
         function atualizarDados(silencioso) {
-            if (atualizando || !userData.nome) return;
+            if (!userData.nome) return;
+            if (atualizando) { atualizarDeNovo = true; return; } // já há uma busca em andamento: repete assim que ela terminar
             atualizando = true;
 
             const btn = document.getElementById('btn-atualizar');
@@ -4545,6 +4598,7 @@
                 atualizando = false;
                 btn.classList.remove('girando');
                 btn.disabled = false;
+                if (atualizarDeNovo) { atualizarDeNovo = false; setTimeout(function () { atualizarDados(true); }, 0); }
             };
 
             google.script.run
@@ -4563,7 +4617,18 @@
         }
 
         // Redesenha a tela em que o usuário está, mantendo busca e rolagem
+        // a entrada suave dos cartões só vale quando a pessoa troca de tela; redesenho automático não anima
+        ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => document.body.classList.remove('sem-anim'), true));
+        // ATALHO DA BUSCA: "/" ou Ctrl+K levam o cursor para a caixa de busca
+        document.addEventListener('keydown', function (e) {
+            const campo = document.getElementById('searchInput');
+            if (!userData.nome || !campo || campo.offsetParent === null) return;
+            const digitando = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || '')) || e.target.isContentEditable;
+            const ctrlK = (e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k';
+            if (ctrlK || (e.key === '/' && !digitando && !e.ctrlKey && !e.metaKey && !e.altKey)) { e.preventDefault(); campo.focus(); campo.select(); }
+        });
         function redesenharMantendoTela() {
+            document.body.classList.add('sem-anim');
             // com uma aba aberta, só o menu é atualizado (não interrompe quem está usando)
             if (abaAtiva !== null) { portalDesatualizado = true; atualizarNav(); return; }
             const scrollY = window.scrollY;
@@ -4768,7 +4833,7 @@
                 return;
             }
             const copiar = e.target.closest('[data-copiar]');
-            if (copiar) { copiarTexto(copiar.dataset.copiar); avisar('📋 Número copiado: ' + copiar.dataset.copiar); }
+            if (copiar) { copiarTexto(copiar.dataset.copiar); avisar('Número copiado: ' + copiar.dataset.copiar, false, 'copiar'); }
         });
 
         function renderizarCardPessoa(p, nivel, cor) {
@@ -4837,11 +4902,12 @@
                 marcarCaixaVazia(criarTile(depto, ehOrga ? 'Ver a equipe' : 'Ver links', ehOrga ? 'tile-organograma' : extra, () => renderizarConteudo(setor, depto)), setor, depto);
             };
             deptosSetor.forEach(d => tileDepto(d, ''));
+            // os cartões de criar ficam junto das caixas DO SETOR (antes da faixa "Acesso geral", que é de todos os setores)
+            cartaoNovoLink({ setor: setor });
             if (deptosTodos.length) {
                 criarSecao('Acesso geral');
                 deptosTodos.forEach(d => tileDepto(d, 'tile-todos'));
             }
-            cartaoNovoLink({ setor: setor });
         }
 
         // Faixa com título que separa um grupo de cartões do outro
@@ -4896,12 +4962,14 @@
 
             const abrirOrga = () => renderizarOrganograma(setor, depto);
             linksSetor.forEach(site => criarTileLink(site, abrirOrga));
+            // "Novo link" fica junto dos links DO SETOR (antes da faixa "Acesso geral")
+            if (linksSetor.length) cartaoNovoLink({ setor: setor, depto: depto });
             if (linksTodos.length) {
                 // se o departamento só tem links do "TODOS", não precisa da faixa separando
                 if (linksSetor.length) criarSecao('Acesso geral');
                 linksTodos.forEach(site => criarTileLink(site, abrirOrga, 'tile-todos'));
             }
-            cartaoNovoLink({ setor: setor, depto: depto });
+            if (!linksSetor.length) cartaoNovoLink({ setor: setor, depto: depto });
         }
 
         // 7. TROCA DE SENHA

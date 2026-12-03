@@ -451,7 +451,7 @@ function criarUsuarioPortal(token, d) {
       }
       perfil = PERFIL_EXTERNO;
     }
-    if (perfil && (!regras || !regras.perfis[normChave_(perfil)])) return { sucesso: false, mensagem: "Esse perfil não existe mais. Clique em ↻ Atualizar." };
+    if (perfil && (!regras || !regras.perfis[normChave_(perfil)])) return { sucesso: false, mensagem: "Esse perfil não existe mais. Clique em Atualizar." };
 
     linhas.push([usuario, gerarHashSHA256_(d.senha), nome, 'SIM', agoraTexto_(), adm.nome, '', '', '']);
     try { gravarUsuariosPortal_(linhas); }
@@ -1207,7 +1207,7 @@ function salvarLinkBase(token, d) {
     if (!aba) return { sucesso: false, mensagem: "Aba 'BASE DE ACESSOS' não encontrada." };
     var linha = Number(d.linha) || 0;
     if (linha) {
-      if (!linhaConfere_(aba, linha, d.original)) return { sucesso: false, mensagem: "Esse link mudou na planilha enquanto você editava. Clique em ↻ Atualizar e tente de novo." };
+      if (!linhaConfere_(aba, linha, d.original)) return { sucesso: false, mensagem: "Esse link mudou na planilha enquanto você editava. Clique em Atualizar e tente de novo." };
     } else {
       // se o setor/departamento foi criado como caixa vazia, o primeiro link ocupa a linha dela
       linha = linhaDaCaixaVazia_(aba, setor, depto) || (aba.getLastRow() + 1);
@@ -1332,7 +1332,7 @@ function excluirLinkBase(token, linha, original) {
   try {
     var aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("BASE DE ACESSOS");
     linha = Number(linha) || 0;
-    if (!aba || !linhaConfere_(aba, linha, original)) return { sucesso: false, mensagem: "Esse link mudou na planilha. Clique em ↻ Atualizar e tente de novo." };
+    if (!aba || !linhaConfere_(aba, linha, original)) return { sucesso: false, mensagem: "Esse link mudou na planilha. Clique em Atualizar e tente de novo." };
     var ve = aba.getRange(linha, 1, 1, 3).getValues()[0];
     aba.deleteRow(linha);
     try { removerRegrasDoLink_({ s: normChave_(ve[0]), d: normChave_(ve[1]), t: normChave_(ve[2]) }); } catch (erro) {}
@@ -1376,13 +1376,13 @@ function lerLayoutInicial_() {
 function salvarLayoutInicial(token, lista) {
   var adm = admDoPasse_(token);
   if (!adm) return { sucesso: false, mensagem: "Só o ADM pode organizar a tela inicial." };
-  if (!Array.isArray(lista) || !lista.length || lista.length > 40) return { sucesso: false, mensagem: "Arrumação inválida. Clique em ↻ Atualizar e tente de novo." };
+  if (!Array.isArray(lista) || !lista.length || lista.length > 40) return { sucesso: false, mensagem: "Arrumação inválida. Clique em Atualizar e tente de novo." };
 
   var linhas = [], vistas = {}, agora = agoraTexto_();
   for (var i = 0; i < lista.length; i++) {
     var item = lista[i] || {};
     var chave = (item.chave || '').toString().trim();
-    if (!chave || chave.length > 200 || !/^[nt]/.test(chave) || vistas[chave]) return { sucesso: false, mensagem: "Arrumação inválida. Clique em ↻ Atualizar e tente de novo." };
+    if (!chave || chave.length > 200 || !/^[nt]/.test(chave) || vistas[chave]) return { sucesso: false, mensagem: "Arrumação inválida. Clique em Atualizar e tente de novo." };
     vistas[chave] = true;
     var l = Number(item.largura) || 0, a = Number(item.altura) || 0;
     var temTamanho = l >= 1 && l <= 4 && a >= 1 && a <= 2;
@@ -1756,14 +1756,14 @@ function salvarPerfil(token, d) {
   var nome = textoCelula_(d.nome), original = textoCelula_(d.nomeOriginal);
   if (!nome || nome.length > 60) return { sucesso: false, mensagem: "Dê um nome ao perfil (até 60 letras)." };
   var novas = regrasValidas_(d.regras, false);
-  if (!novas) return { sucesso: false, mensagem: "Lista de acessos inválida. Clique em ↻ Atualizar e tente de novo." };
+  if (!novas) return { sucesso: false, mensagem: "Lista de acessos inválida. Clique em Atualizar e tente de novo." };
   var trava = travaAcessos_();
   if (!trava) return { sucesso: false, mensagem: MSG_OCUPADO };
   try {
     var regras = lerRegrasAcesso_();
     if (!regras) return { sucesso: false, mensagem: "O acesso por perfil não está ativo." };
     var kNovo = normChave_(nome), kOrig = normChave_(original);
-    if (original && !regras.perfis[kOrig]) return { sucesso: false, mensagem: "Esse perfil não existe mais. Clique em ↻ Atualizar." };
+    if (original && !regras.perfis[kOrig]) return { sucesso: false, mensagem: "Esse perfil não existe mais. Clique em Atualizar." };
     if (kNovo !== kOrig && regras.perfis[kNovo]) return { sucesso: false, mensagem: "Já existe um perfil com esse nome." };
     if (original) {
       delete regras.perfis[kOrig];
@@ -1796,7 +1796,7 @@ function excluirPerfil(token, nome) {
   try {
     var regras = lerRegrasAcesso_();
     var k = normChave_(nome);
-    if (!regras || !regras.perfis[k]) return { sucesso: false, mensagem: "Esse perfil não existe mais. Clique em ↻ Atualizar." };
+    if (!regras || !regras.perfis[k]) return { sucesso: false, mensagem: "Esse perfil não existe mais. Clique em Atualizar." };
     if (regras.nomes.length <= 1) return { sucesso: false, mensagem: "Este é o único perfil. Crie outro antes de excluir." };
     var usando = 0;
     Object.keys(regras.usuarios).forEach(function (u) { if (regras.usuarios[u] === k) usando++; });
@@ -1819,14 +1819,14 @@ function salvarAcessoUsuario(token, d) {
   var linhaLogin = buscarUsuarioLogin_(d.usuario);
   if (!linhaLogin) return { sucesso: false, mensagem: "Usuário não encontrado na aba LOGIN." };
   var excecoes = regrasValidas_(d.excecoes, true);
-  if (!excecoes) return { sucesso: false, mensagem: "Lista de exceções inválida. Clique em ↻ Atualizar e tente de novo." };
+  if (!excecoes) return { sucesso: false, mensagem: "Lista de exceções inválida. Clique em Atualizar e tente de novo." };
   var trava = travaAcessos_();
   if (!trava) return { sucesso: false, mensagem: MSG_OCUPADO };
   try {
     var regras = lerRegrasAcesso_();
     if (!regras) return { sucesso: false, mensagem: "O acesso por perfil não está ativo." };
     var perfil = textoCelula_(d.perfil), kPerfil = normChave_(perfil);
-    if (perfil && !regras.perfis[kPerfil]) return { sucesso: false, mensagem: "Esse perfil não existe mais. Clique em ↻ Atualizar." };
+    if (perfil && !regras.perfis[kPerfil]) return { sucesso: false, mensagem: "Esse perfil não existe mais. Clique em Atualizar." };
     var quem = normalizarUsuario(linhaLogin.nome);
     var planilha = SpreadsheetApp.getActiveSpreadsheet();
 
@@ -2023,7 +2023,7 @@ function salvarAcessoDoLink(token, item, d) {
   try {
     if (!lerRegrasAcesso_()) return { sucesso: false, mensagem: "O acesso por perfil não está ativo." };
     var existe = itensDaBase_().some(function (it) { return normChave_(it.setor) === s && normChave_(it.depto) === dd && normChave_(it.titulo) === t; });
-    if (!existe) return { sucesso: false, mensagem: "Esse link não está mais na base. Clique em ↻ Atualizar." };
+    if (!existe) return { sucesso: false, mensagem: "Esse link não está mais na base. Clique em Atualizar." };
 
     if (Array.isArray(d.perfis)) ajustarRegrasDoLink_(null, { setor: setor, depto: depto, titulo: titulo }, d.perfis);
 
@@ -2094,7 +2094,7 @@ function salvarFavorito(token, link, marcar) {
     for (var b = 1; b < linhasBase.length; b++) {
       if ((linhasBase[b][3] || '').toString().trim() === link) { titulo = (linhasBase[b][2] || '').toString().trim(); break; }
     }
-    if (!titulo) return { sucesso: false, mensagem: "Esse link não está mais na base. Clique em ↻ Atualizar." };
+    if (!titulo) return { sucesso: false, mensagem: "Esse link não está mais na base. Clique em Atualizar." };
   }
 
   var trava = LockService.getScriptLock();
