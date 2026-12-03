@@ -37,11 +37,14 @@ var CABECALHO_NOTAS = ['ID', 'LANÇADO EM', 'DATA DA NOTA', 'LOJA', 'CATEGORIA',
   // endereço da NFC-e na SEFAZ, lido do QR code da foto (abre a nota oficial no navegador)
   'LINK SEFAZ (QR CODE)',
   // CNPJs escritos na nota além do fornecedor (destinatário, transportadora…): cruzados com o CNPJ das lojas
-  'CNPJS NA NOTA (DESTINATÁRIO)'];
+  'CNPJS NA NOTA (DESTINATÁRIO)',
+  // recusada pelo contábil → volta para quem lançou corrigir; cada recusa e cada reenvio ficam registrados aqui
+  'HISTÓRICO DE RECUSAS'];
 var N = { ID: 0, LANCADO: 1, DATA: 2, LOJA: 3, CATEGORIA: 4, DESCRICAO: 5, ESTAB: 6, FORMA: 7, VALOR: 8,
   LINK: 9, ARQ: 10, USUARIO: 11, NOME: 12, STATUS: 13, OBS: 14, ALTERADO: 15, TOTAL_IA: 16, CONFERE_IA: 17, CAT_IA: 18,
   TIPO_DOC: 19, CNPJ: 20, NUM_DOC: 21, CHAVE: 22, VENC_LIDO: 23, DESC_LIDO: 24,
-  PRAZO: 25, DATA_PROG: 26, PAGAMENTO: 27, PAGO_EM: 28, CONF_POR: 29, CONF_EM: 30, TEXTO: 31, SEM_COMP: 32, LINK_SEFAZ: 33, CNPJS_DOC: 34 };
+  PRAZO: 25, DATA_PROG: 26, PAGAMENTO: 27, PAGO_EM: 28, CONF_POR: 29, CONF_EM: 30, TEXTO: 31, SEM_COMP: 32, LINK_SEFAZ: 33, CNPJS_DOC: 34,
+  HIST: 35 };
 var SITUACAO_PAGAMENTO = ['A PAGAR', 'PAGO'];
 
 // Produtos de cada nota, lidos do comprovante pela IA (uma linha por produto)
@@ -281,7 +284,18 @@ function esquecerDireito_(usuario) {
 // Quem lançou a nota NÃO edita por ter lançado.
 function podeEditarNota_(d, nota) {
   if (d.adm) return true;
-  return !!d.edita && podeVerNota_(d, nota) && (tituloLimpo_(nota[N.STATUS]) || 'PENDENTE') === 'PENDENTE';
+  var status = tituloLimpo_(nota[N.STATUS]) || 'PENDENTE';
+  // nota recusada pelo contábil volta como pendência para quem lançou: essa pessoa pode corrigir (ou excluir) mesmo sem "Pode editar"
+  if (status === 'RECUSADA' && normalizarUsuario(nota[N.USUARIO] || '') === normalizarUsuario(d.usuario)) return true;
+  return !!d.edita && podeVerNota_(d, nota) && status === 'PENDENTE';
+}
+
+// Histórico de recusas: uma linha por acontecimento ("03/12/2026 14:10 · Recusada por fulano: motivo")
+function registrarHistorico_(aba, i, atual, texto) {
+  var fuso = Session.getScriptTimeZone();
+  var linha = Utilities.formatDate(new Date(), fuso, 'dd/MM/yyyy HH:mm') + ' · ' + texto;
+  var novo = ((atual || '').toString().trim() ? atual.toString().trim() + '\n' : '') + linha;
+  aba.getRange(i + 1, N.HIST + 1).setValue(textoSeguro_(novo.slice(-5000)));
 }
 
 function lojaPermitida_(d, numero) {
@@ -601,6 +615,9 @@ function notaParaTela_(l, linha, fuso, lojas, d) {
     temTexto: !!l[N.TEXTO],
     semComprovante: (l[N.SEM_COMP] || '').toString(),
     linkSefaz: (l[N.LINK_SEFAZ] || '').toString(),
+    // recusas: o histórico inteiro e se a nota pendente é uma correção depois de recusada
+    historico: (l[N.HIST] || '').toString(),
+    reenviada: status === 'PENDENTE' && /Corrigida e reenviada/.test((l[N.HIST] || '').toString().split('\n').pop()),
     // loja para a qual a nota foi emitida (CNPJ do destinatário = CNPJ cadastrado da loja)
     destino: (function () {
       var dest = lojaDestinoDaNota_(l[N.CNPJS_DOC], lojas);
@@ -777,6 +794,12 @@ function salvarNota(token, d) {
       aba.getRange(i + 1, N.LINK_SEFAZ + 1).setValue(textoSeguro_(qr.url));
       if (!leitura) aba.getRange(i + 1, N.TIPO_DOC + 1, 1, 4).setValues([colunasComQr_({ tipo: l[N.TIPO_DOC], cnpj: l[N.CNPJ], numero: l[N.NUM_DOC], chave: l[N.CHAVE] }, qr).slice(0, 4)]);
     }
+    if (tituloLimpo_(l[N.STATUS]) === 'RECUSADA') {
+      // nota recusada e corrigida: volta para PENDENTE e entra de novo na fila do contábil (o motivo fica no histórico)
+      aba.getRange(i + 1, N.STATUS + 1, 1, 2).setValues([['PENDENTE', '']]);
+      registrarHistorico_(aba, i, l[N.HIST], 'Corrigida e reenviada por ' + s.usuario);
+      return { sucesso: true, id: l[N.ID], reenviada: true, mensagem: 'Nota ' + l[N.ID] + ' corrigida e reenviada para conferência.' };
+    }
     return { sucesso: true, id: l[N.ID], mensagem: 'Nota ' + l[N.ID] + ' alterada.' };
   } finally {
     lock.releaseLock();
@@ -816,6 +839,9 @@ function conferirNota(token, id, status, obs, pag) {
   var situacao = tituloLimpo_(pag.pagamento);
   if (situacao && SITUACAO_PAGAMENTO.indexOf(situacao) === -1) throw new Error('Situação do pagamento inválida.');
   var pagoEm = situacao === 'PAGO' ? (lerDataIso_(pag.pagoEm) || lerDataIso_(Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'))) : '';
+  obs = limitar_(obs, 500);
+  // recusa volta para quem lançou corrigir: o motivo é obrigatório (é o que a pessoa vai ver)
+  if (status === 'RECUSADA' && obs.replace(/\s/g, '').length < 5) throw new Error('Escreva o motivo da recusa: é ele que vai para quem lançou corrigir.');
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
@@ -828,8 +854,13 @@ function conferirNota(token, id, status, obs, pag) {
       dataProg = new Date(base.getFullYear(), base.getMonth(), base.getDate() + prazo, 12, 0, 0);
     }
     var agora = new Date();
-    aba.getRange(i + 1, N.STATUS + 1, 1, 3).setValues([[status, textoSeguro_(limitar_(obs, 500)), agora]]);
+    var antes = tituloLimpo_(v[i][N.STATUS]) || 'PENDENTE';
+    aba.getRange(i + 1, N.STATUS + 1, 1, 3).setValues([[status, textoSeguro_(obs), agora]]);
     aba.getRange(i + 1, N.PRAZO + 1, 1, 6).setValues([[prazo, dataProg || '', situacao === 'A PAGAR' ? 'A PAGAR' : situacao, pagoEm || '', s.usuario, agora]]);
+    if (status === 'RECUSADA' && (antes !== 'RECUSADA' || obs !== (v[i][N.OBS] || '').toString()))
+      registrarHistorico_(aba, i, v[i][N.HIST], 'Recusada por ' + s.usuario + ': ' + obs);
+    else if (status === 'CONFERIDA' && antes !== 'CONFERIDA' && (v[i][N.HIST] || '').toString().trim())
+      registrarHistorico_(aba, i, v[i][N.HIST], 'Conferida por ' + s.usuario);
     return { sucesso: true };
   } finally {
     lock.releaseLock();

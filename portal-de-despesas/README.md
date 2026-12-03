@@ -9,6 +9,7 @@ Web app em Google Apps Script para as lojas lançarem notas, cupons, boletos e r
 - **CNPJ das lojas:** o portal confere se a nota foi emitida para a loja escolhida. Se foi para outra, mostra um aviso com o botão "Trocar".
 - **Notas, Análise e Resumo por responsável.** As caixas do topo filtram, e há gráfico por mês e pagamentos programados.
 - **Conferência (contábil):** situação, observação, prazo ou data programada, A PAGAR / PAGO. A foto abre com zoom (roda do mouse, pinça, girar, tela cheia).
+- **Recusa volta para correção:** ao recusar, o contábil escreve o motivo, que é obrigatório. A nota aparece como pendência para quem lançou, com o motivo e o botão "Corrigir". Essa pessoa pode corrigir ou excluir a nota mesmo sem "Pode editar". Ao reenviar, a nota volta a ficar pendente com a marca "Corrigida". Cada recusa e cada reenvio ficam na coluna "HISTÓRICO DE RECUSAS".
 - **Acesso todo pelo ADM:** por pessoa, define as lojas, o que vê, as abas, se pode editar e se confere notas. Também há parâmetros de campos obrigatórios e cadastro de categorias e lojas, com CNPJ.
 - Dentro do Portal Grupo Meu Prata o portal abre em modo aba, sem rodapé nem dados repetidos. O login é único (SSO).
 

@@ -275,6 +275,21 @@
         .pular-foto { margin-top: 12px; border: 0; background: none; color: var(--steel); font-weight: 600; font-size: 13px; cursor: pointer; text-decoration: underline; }
         .pular-foto:hover { color: var(--navy); }
         .aviso-edicao { background: var(--alerta-bg); border: 1px solid rgba(184,147,74,.45); color: #7A5B1E; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 13.5px; font-weight: 600; }
+        .aviso-edicao.recusa { background: var(--perigo-bg); border-color: rgba(180,35,24,.35); color: var(--perigo); }
+        .aviso-edicao.recusa .motivo { display: block; margin-top: 6px; font-weight: 700; }
+        /* Pendências: notas recusadas pelo contábil que voltaram para quem lançou corrigir */
+        .pendencias { background: #fff; border: 1px solid rgba(180,35,24,.35); border-left: 4px solid var(--perigo); border-radius: 10px; padding: 14px 16px; margin-bottom: 18px; }
+        .pendencias h4 { margin: 0 0 4px; color: var(--perigo); font-size: 14.5px; display: flex; gap: 8px; align-items: center; }
+        .pendencias .pend-sub { font-size: 12.5px; color: var(--steel); margin-bottom: 10px; }
+        .pend-item { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid var(--borda); }
+        .pend-item .d { flex: 1 1 260px; min-width: 0; }
+        .pend-item .d b { display: block; }
+        .pend-item .d small { color: var(--steel); }
+        .pend-item .motivo { display: block; margin-top: 4px; color: var(--perigo); font-weight: 600; font-size: 13px; }
+        .pend-item .v { font-weight: 700; white-space: nowrap; }
+        .pend-item .btn { padding: 6px 12px; font-size: 13px; }
+        .tag-corrigida { display: inline-block; margin-top: 3px; font-size: 10.5px; font-weight: 700; color: #7A5B1E; background: var(--alerta-bg); border-radius: 6px; padding: 1px 6px; }
+        .historico-recusas { white-space: pre-wrap; font-size: 12px; color: var(--steel); }
 
         /* ---------- Filtros + resumo ---------- */
         .filtros { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin-bottom: 16px; }
@@ -554,7 +569,7 @@
                 <span class="slogan">É diferente, é todo seu!</span>
             </div>
             <nav class="nav" id="nav" tabindex="-1"></nav>
-            <div class="versao-app">Versão 30/11 · CNPJ das lojas</div>
+            <div class="versao-app">Versão 03/12 · Recusa volta para correção</div>
         </aside>
         <div class="menu-fundo" onclick="fecharMenu()"></div>
 
@@ -589,6 +604,7 @@
 
                 <!-- LANÇAR NOTA -->
                 <section id="tela-lancar" class="tela hidden">
+                  <div id="pendencias-lancar"></div>
                   <div class="lancar-grid" id="lancar-grid">
                     <div class="cartao form-nota aguardando" id="form-nota">
                         <div class="aviso-edicao hidden" id="aviso-edicao"></div>
@@ -646,6 +662,7 @@
 
                 <!-- NOTAS LANÇADAS -->
                 <section id="tela-notas" class="tela hidden">
+                    <div id="pendencias-notas"></div>
                     <div class="filtros" id="filtros-notas"></div>
                     <div class="kpis" id="kpis-notas"></div>
                     <div id="lista-notas"></div>
@@ -976,12 +993,35 @@
         function desenharMenu() {
             const item = t => '<a class="' + (tela === t ? 'ativo' : '') + '" onclick="mostrarTela(\'' + t + '\')" title="' + esc(nomeTela(t)) + '">' +
                 '<span class="nav-curto">' + ib(TELAS[t].ico) + '</span><span class="nav-resto">' + esc(nomeTela(t)) + '</span>' +
-                (t === 'notas' && dados.direito.confere && pendentes() ? '<span class="nav-contador">' + pendentes() + '</span>' : '') + '</a>';
+                (t === 'notas' && dados.direito.confere && pendentes() ? '<span class="nav-contador">' + pendentes() + '</span>' : '') +
+                // notas minhas recusadas (pendências para corrigir): contador na 1ª aba que a pessoa tem
+                (t === telaInicial() && !(t === 'notas' && dados.direito.confere) && recusadasMinhas().length ? '<span class="nav-contador" title="Notas recusadas para você corrigir">' + recusadasMinhas().length + '</span>' : '') + '</a>';
             let h = ['lancar', 'notas', 'analise', 'resumo'].filter(telaPermitida).map(item).join('');
             if (dados.direito.adm) h += '<div class="nav-group">Administração</div>' + item('acessos') + item('listas') + item('parametros');
             el('nav').innerHTML = h;
         }
         function pendentes() { return dados ? dados.notas.filter(n => n.status === 'PENDENTE').length : 0; }
+        // notas que o contábil recusou e voltaram para esta pessoa corrigir
+        function recusadasMinhas() { return dados ? dados.notas.filter(n => n.minha && n.status === 'RECUSADA').sort((a, b) => b.id.localeCompare(a.id)) : []; }
+        function desenharPendencias(alvo) {
+            const caixa = el(alvo);
+            if (!caixa) return;
+            const lista = recusadasMinhas();
+            caixa.innerHTML = !lista.length ? '' : '<div class="pendencias"><h4>' + ib('alerta') + ' ' + (lista.length === 1 ? '1 nota recusada para você corrigir' : lista.length + ' notas recusadas para você corrigir') + '</h4>' +
+                '<div class="pend-sub">O contábil encontrou um problema. Corrija o que foi pedido e clique em <b>Reenviar para conferência</b>; se a nota não devia existir, abra e exclua.</div>' +
+                lista.slice(0, 3).map(n => '<div class="pend-item"><div class="d"><b>' + esc(n.descricao || 'Nota ' + n.id) + '</b><small>' + esc(n.id) + ' · ' + esc(dataBr(n.data)) + ' · ' + esc(n.lojaNome) +
+                    (n.estabelecimento ? ' · ' + esc(n.estabelecimento) : '') + '</small>' +
+                    '<span class="motivo">' + ib('xis') + ' ' + esc(n.obs || 'Recusada (sem motivo escrito)') + (n.confPor ? ' <span class="kpi-sub">— ' + esc(n.confPor) + '</span>' : '') + '</span></div>' +
+                    '<span class="v">' + esc(moeda(n.valor)) + '</span>' +
+                    '<button class="btn btn-secundario" onclick="abrirNota(\'' + esc(n.id) + '\')">Ver</button>' +
+                    (n.podeEditar ? '<button class="btn btn-primario" onclick="editarNota(\'' + esc(n.id) + '\')">' + ib('lapis') + ' Corrigir</button>' : '') + '</div>').join('') +
+                (lista.length > 3 ? '<div class="pend-item"><button class="btn btn-secundario" onclick="verRecusadasMinhas()">Ver as ' + lista.length + ' recusadas</button></div>' : '') + '</div>';
+        }
+        function verRecusadasMinhas() {
+            Object.assign(filtros.notas, { ano: '0', mes: '0', loja: '', cat: '', pessoa: '', minhas: true, status: 'RECUSADA' });
+            limiteLista = POR_PAGINA;
+            if (tela === 'notas') desenharNotas(); else mostrarTela('notas');
+        }
 
         function irInicio() { mostrarTela(telaInicial()); }
 
@@ -1068,6 +1108,9 @@
             if (!el('f-data').value) el('f-data').value = hojeIso();
             el('f-data').max = hojeIso();
             desenharUltimas();
+            desenharPendencias('pendencias-lancar');
+            // corrigindo uma nota: a caixa de pendências some para não confundir com o formulário
+            if (editandoId) el('pendencias-lancar').innerHTML = '';
         }
 
         function desenharUltimas() {
@@ -1621,6 +1664,7 @@
             semFotoEscolhido = false;
             atualizarEtapas();
             el('aviso-edicao').classList.add('hidden');
+            el('aviso-edicao').classList.remove('recusa');
             el('btn-cancelar-edicao').classList.add('hidden');
             el('btn-enviar').textContent = 'Enviar nota';
             el('dica-ia').classList.toggle('hidden', !(dados && dados.ia));
@@ -1647,9 +1691,15 @@
             el('aviso-edicao').innerHTML = ib('lapis') + ' Editando a nota ' + esc(id) + '. ' + (fotosNaNota
                 ? (fotosNaNota > 1 ? 'As ' + fotosNaNota + ' fotos atuais continuam' : 'A foto atual continua') + ' valendo; as fotos que você anexar agora são somadas a elas.'
                 : 'Esta nota não tem foto; pode anexar agora.');
+            // nota recusada: mostra o motivo no topo do formulário; ao salvar ela volta para a conferência
+            const recusada = n.status === 'RECUSADA';
+            el('aviso-edicao').classList.toggle('recusa', recusada);
+            if (recusada) el('aviso-edicao').innerHTML = ib('xis') + ' Nota ' + esc(id) + ' recusada' + (n.confPor ? ' por ' + esc(n.confPor) : '') + '. Corrija o que foi pedido:' +
+                '<span class="motivo">' + esc(n.obs || 'Sem motivo escrito; fale com o contábil.') + '</span>' +
+                '<span style="display:block;margin-top:6px;font-weight:500">' + (fotosNaNota ? 'Se o problema for a foto, anexe a certa e marque para apagar as atuais.' : 'Pode anexar a foto agora.') + '</span>';
             el('aviso-edicao').classList.remove('hidden');
             el('btn-cancelar-edicao').classList.remove('hidden');
-            el('btn-enviar').textContent = 'Salvar alterações';
+            el('btn-enviar').textContent = recusada ? 'Reenviar para conferência' : 'Salvar alterações';
             el('titulo').textContent = 'Editar nota ' + id;
         }
         function cancelarEdicao() { limparFormulario(); mostrarTela('notas'); }
@@ -1717,6 +1767,7 @@
         // ===================== NOTAS LANÇADAS =====================
         function desenharNotas() {
             el('filtros-notas').innerHTML = htmlFiltros('notas');
+            desenharPendencias('pendencias-notas');
             const f = filtros.notas;
             const termo = semAcento(el('busca').value.trim());
             // "base" = todos os filtros menos a situação: as caixas mostram as contas de cada situação e, ao clicar, filtram
@@ -1754,7 +1805,7 @@
                     '<td class="col-m-esconde">' + esc(n.categoria || '—') + '</td>' +
                     (variasLojas ? '<td class="col-m-esconde">' + esc(n.lojaNome) + '</td>' : '') +
                     '<td class="col-m-esconde">' + esc(capitalizar(n.nome || n.usuario)) + '</td>' +
-                    '<td class="col-status">' + chipStatus(n.status) + (estadoPagamento(n) ? '<br><span class="pag-mini ' + estadoPagamento(n).cls + '">' + ib(estadoPagamento(n).ico) + ' ' + esc(estadoPagamento(n).txt) + '</span>' : '') + '</td>' +
+                    '<td class="col-status">' + chipStatus(n.status) + (n.reenviada ? '<br><span class="tag-corrigida" title="Foi recusada, corrigida e reenviada">Corrigida</span>' : '') + (estadoPagamento(n) ? '<br><span class="pag-mini ' + estadoPagamento(n).cls + '">' + ib(estadoPagamento(n).ico) + ' ' + esc(estadoPagamento(n).txt) + '</span>' : '') + '</td>' +
                     '<td class="num">' + (n.confereIa === 'NAO' ? '<span title="O total lido na nota (' + esc(moeda(n.totalIa)) + ') é diferente do valor informado">' + ib('alerta') + ' </span>' : '') + esc(moeda(n.valor)) + '</td></tr>').join('') +
                 '</tbody><tfoot><tr><td colspan="' + (variasLojas ? 6 : 5) + '">' + lista.length + ' nota(s) · total sem recusadas</td><td class="num">' + esc(moeda(total)) + '</td></tr></tfoot></table></div>' +
                 (lista.length > limiteLista ? '<div class="ver-mais"><button class="btn btn-secundario" onclick="limiteLista+=' + POR_PAGINA + ';desenharNotas()">Mostrar mais (' + (lista.length - limiteLista) + ')</button></div>' : '');
@@ -1773,7 +1824,10 @@
             const adm = dados.direito.adm;
             const linha = (r, v) => v ? '<dt>' + r + '</dt><dd>' + v + '</dd>' : '';
             el('conteudo-nota').innerHTML =
-                '<h2>Nota ' + esc(n.id) + '</h2><div class="modal-sub">' + chipStatus(n.status) + '</div>' +
+                '<h2>Nota ' + esc(n.id) + '</h2><div class="modal-sub">' + chipStatus(n.status) + (n.reenviada ? ' <span class="tag-corrigida">Corrigida e reenviada</span>' : '') + '</div>' +
+                (n.status === 'RECUSADA' ? '<div class="aviso-edicao recusa">' + ib('xis') + ' Recusada' + (n.confPor ? ' por ' + esc(n.confPor) : '') + (n.confEm ? ' em ' + esc(n.confEm) : '') +
+                    '<span class="motivo">' + esc(n.obs || 'Sem motivo escrito.') + '</span>' +
+                    (n.minha && n.podeEditar ? '<span style="display:block;margin-top:6px;font-weight:500">Corrija o que foi pedido e reenvie; ela volta para a conferência.</span>' : '') + '</div>' : '') +
                 '<div class="detalhe"><div><dl>' +
                 linha('Valor', '<span class="valor-grande">' + esc(moeda(n.valor)) + '</span>') +
                 linha('O que é', esc(n.descricao)) +
@@ -1789,7 +1843,8 @@
                 linha('Forma de pagamento', esc(n.forma)) +
                 linha('Lançado por', esc(capitalizar(n.nome || n.usuario))) +
                 linha('Lançado em', esc(n.lancadoEm)) +
-                linha('Obs. do ADM', n.obs ? '<b>' + esc(n.obs) + '</b>' : '') +
+                linha('Obs. do ADM', n.obs && n.status !== 'RECUSADA' ? '<b>' + esc(n.obs) + '</b>' : '') +
+                linha('Histórico', n.historico ? '<div class="historico-recusas">' + esc(n.historico) + '</div>' : '') +
                 linha('Leitura automática', n.confereIa === 'SIM' ? '<span class="ia-selo ok">' + ib('certo') + ' Total lido ' + esc(moeda(n.totalIa)) + ' confere</span>'
                     : n.confereIa === 'NAO' ? '<span class="ia-selo alerta">' + ib('alerta') + ' Total lido na nota: ' + esc(moeda(n.totalIa)) + '</span>' : '') +
                 linha('Categoria lida', n.categoriaIa && n.categoriaIa !== n.categoria ? '<span class="ia-selo alerta">' + ib('alerta') + ' A leitura sugeriu ' + esc(n.categoriaIa) + '</span>'
@@ -1812,10 +1867,12 @@
                 '<div class="visor-acoes" id="visor-acoes"></div></div></div>' +
                 '<div class="modal-rodape">' +
                 (n.podeEditar ? '<button class="btn btn-perigo" id="btn-excluir" onclick="excluirNota(\'' + esc(n.id) + '\', this)">' + ib('lixeira') + ' Excluir</button>' +
-                    '<button class="btn btn-secundario" onclick="editarNota(\'' + esc(n.id) + '\')">' + ib('lapis') + ' Editar</button>' : '') +
+                    (n.status === 'RECUSADA'
+                        ? '<button class="btn btn-primario" onclick="editarNota(\'' + esc(n.id) + '\')">' + ib('lapis') + ' Corrigir e reenviar</button>'
+                        : '<button class="btn btn-secundario" onclick="editarNota(\'' + esc(n.id) + '\')">' + ib('lapis') + ' Editar</button>') : '') +
                 '<button class="btn btn-primario" onclick="fecharModal(\'modal-nota\')">Fechar</button></div>';
             abrirModal('modal-nota');
-            if (n.podeConferir) ajustarCamposPagamento();
+            if (n.podeConferir) { ajustarCamposPagamento(); ajustarCampoMotivo(); }
             fotosAbertas = { id: '', lista: {} };
             if (n.temArquivo) carregarComprovante(n.id, 0);
         }
@@ -1849,9 +1906,9 @@
             const sugerida = n.dataProg || n.vencLido || '';
             const pag = n.pagamento || (sugerida || /boleto|cr[eé]dito/i.test(n.forma) ? 'A PAGAR' : '');
             return '<div class="conferir-caixa"><h4 style="margin:0 0 10px;font-size:13px;color:var(--navy)">' + ib('calculadora') + ' Conferência</h4>' +
-                '<div class="linha-2"><div class="campo" style="margin:0 0 10px"><label>Situação</label><select id="c-status">' +
+                '<div class="linha-2"><div class="campo" style="margin:0 0 10px"><label>Situação</label><select id="c-status" onchange="ajustarCampoMotivo()">' +
                 opcoes([['PENDENTE', 'Pendente'], ['CONFERIDA', 'Conferida'], ['RECUSADA', 'Recusada']], n.status === 'PENDENTE' ? 'CONFERIDA' : n.status) + '</select></div>' +
-                '<div class="campo" style="margin:0 0 10px"><label>Observação</label><input type="text" id="c-obs" maxlength="500" value="' + esc(n.obs) + '" placeholder="Opcional"></div></div>' +
+                '<div class="campo" style="margin:0 0 10px"><label id="c-obs-rotulo">Observação</label><input type="text" id="c-obs" maxlength="500" value="' + esc(n.obs) + '" placeholder="Opcional"></div></div>' +
                 '<div class="linha-2"><div class="campo" style="margin:0 0 10px"><label>Pagamento</label><select id="c-pag" onchange="ajustarCamposPagamento()">' +
                 opcoes([['', '— Não controlar'], ['A PAGAR', 'A pagar'], ['PAGO', 'Já pago']], pag) + '</select></div>' +
                 '<div class="campo c-pago-em" style="margin:0 0 10px"><label>Pago em</label><input type="date" id="c-pago-em" value="' + esc(n.pagoEm || n.data || hojeIso()) + '"></div></div>' +
@@ -1869,6 +1926,12 @@
         function dataProgMudou(dataNota) {
             const d = el('c-data-prog').value;
             if (d && dataNota) { const dias = diasEntre(dataNota, d); el('c-prazo').value = dias >= 0 ? dias : ''; }
+        }
+        // recusa: a observação vira o motivo (obrigatório), que aparece para quem lançou corrigir
+        function ajustarCampoMotivo() {
+            const rec = el('c-status') && el('c-status').value === 'RECUSADA';
+            el('c-obs-rotulo').innerHTML = rec ? 'Motivo da recusa <b style="color:var(--perigo)">(obrigatório)</b>' : 'Observação';
+            el('c-obs').placeholder = rec ? 'Ex.: valor diferente da nota; falta a foto do cupom; nota de outra loja' : 'Opcional';
         }
         function ajustarCamposPagamento() {
             const v = el('c-pag') ? el('c-pag').value : '';
@@ -2042,9 +2105,10 @@
                 dataProgramada: situacao === 'A PAGAR' ? el('c-data-prog').value : '',
                 pagoEm: situacao === 'PAGO' ? el('c-pago-em').value : ''
             };
+            if (status === 'RECUSADA' && obs.replace(/\s/g, '').length < 5) { el('c-obs').focus(); return avisoErro('Escreva o motivo da recusa: é ele que vai para quem lançou corrigir.'); }
             if (situacao === 'A PAGAR' && !pag.prazo && !pag.dataProgramada) return avisoErro('Informe o prazo (dias) ou a data programada do pagamento.');
             chamar('conferirNota', [sessao.token, id, status, obs, pag], function () {
-                avisar('Conferência salva.', 'ok');
+                avisar(status === 'RECUSADA' ? 'Nota recusada. Ela voltou para quem lançou corrigir.' : 'Conferência salva.', 'ok');
                 fecharModal('modal-nota');
                 carregarDados(true);
             });
