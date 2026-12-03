@@ -329,6 +329,28 @@
             background: #fff; border: 1px solid var(--borda); border-radius: 12px; box-shadow: 0 18px 40px -16px rgba(11,37,69,.4); padding: 6px;
         }
         .favoritos-barra.aberta .fav-lista { display: block; }
+        /* QUEM ESTÁ ONLINE (só ADM): botão ao lado de "Editar links" + lista que abre ao clicar */
+        .online-barra { position: relative; flex: none; }
+        .online-dot { width: 8px; height: 8px; border-radius: 50%; background: #3FBF6B; box-shadow: 0 0 0 3px rgba(63,191,107,.25); flex: none; }
+        .online-lista {
+            display: none; position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; width: 310px; max-height: min(70vh, 520px); overflow-y: auto;
+            background: #fff; border: 1px solid var(--borda); border-radius: 12px; box-shadow: 0 18px 40px -16px rgba(11,37,69,.4); padding: 6px;
+            color: var(--navy); text-align: left;
+        }
+        .online-barra.aberta .online-lista { display: block; }
+        .topbar .online-barra.aberta #btn-online { border-color: var(--ouro); background: rgba(255,255,255,.18); }
+        .topbar:has(.online-barra.aberta) { z-index: 46; }
+        .online-nota { font-size: 11.5px; color: var(--texto-suave); padding: 0 10px 8px; font-weight: 500; }
+        .online-item { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px; }
+        .online-item:hover { background: var(--info-bg); }
+        .online-item .avatar { width: 32px; height: 32px; font-size: 12px; }
+        .online-item .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .online-quem { min-width: 0; flex: 1; }
+        .online-quem b { display: block; font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .online-quem small { display: block; font-size: 11.5px; color: var(--texto-suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .online-voce { font-size: 10.5px; font-weight: 700; color: #8A6A2C; background: rgba(184,147,74,.18); border-radius: 10px; padding: 1px 7px; margin-left: 6px; }
+        .online-vazio { padding: 14px 10px; font-size: 13px; color: var(--texto-suave); }
+
         /* com a lista aberta, a barra de cima passa na frente de tudo (inclusive da página de outro portal aberta numa aba) */
         .topbar:has(.favoritos-barra.aberta) { z-index: 46; }
         .fav-lista-topo { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--ouro); padding: 8px 10px 6px; }
@@ -817,6 +839,8 @@
         .painel-imagem img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
         .painel-imagem iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
         .painel-imagem.sem-zoom { cursor: default; }
+        /* vídeo do Drive tocando direto na caixa (caixa com um link só) */
+        .painel-imagem video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
         /* outro portal (Apps Script) numa caixa: a página fica 64px mais alta em cima e 38px embaixo, e a caixa corta
            essas sobras — some a barra de cima e o rodapé do portal de dentro, sem precisar mudar aquele portal */
         .painel-slide.painel-portal { inset: auto; top: -64px; left: 0; width: 100%; height: calc(100% + 102px); }
@@ -1066,6 +1090,7 @@
             .breadcrumb { display: none; }
             .fav-qtd, .fav-seta { display: none; }   /* no celular o botão fica só com a ⭐ */
             .fav-lista { position: fixed; top: calc(var(--topbar-h) + 4px); left: 10px; right: 10px; width: auto; }
+            .online-lista { position: fixed; top: calc(var(--topbar-h) + 4px); left: 10px; right: 10px; width: auto; }
             /* no celular a busca desce para uma 2ª linha da barra de cima */
             body.com-busca { --topbar-h: 112px; }
             .topbar { flex-wrap: wrap; align-content: center; row-gap: 6px; }
@@ -1089,6 +1114,18 @@
             .page-head.compacto .header-title { font-size: 17px; }
             #menu-container { grid-template-columns: 1fr 1fr; gap: 12px; }
             .tile { min-height: 84px; padding: 16px 12px; font-size: 14px; }
+        }
+        /* CELULAR COM UMA ABA ABERTA (outro portal, planilha...): a página aberta fica com quase a tela inteira.
+           Somem a barra de cima (menu, busca, botões) e o rodapé; fica só a linha fina das abas.
+           Tocar em "Portal" volta para os cartões, com a barra de cima e o menu de novo. */
+        @media (max-width: 760px) {
+            body.com-visor .topbar, body.com-visor .rodape { display: none; }
+            body.com-visor .page-head { top: 0; padding: 3px 8px; }
+            body.com-visor .linha-abas, body.com-visor .linha-abas:has(.abas:not(.hidden)) { padding: 2px 0; gap: 6px; border-bottom-width: 1px; }
+            body.com-visor .linha-abas .abas { padding: 0; }
+            body.com-visor .linha-abas .aba { min-height: 30px; }
+            body.com-visor .linha-abas .btn-recarregar, body.com-visor .linha-abas .btn-nova-aba { min-height: 30px; padding: 3px 9px; }
+            body.com-visor .visor { bottom: 0; }
         }
         @media (max-width: 480px) {
             #menu-container { grid-template-columns: 1fr; }
@@ -1135,7 +1172,7 @@
                 <span class="slogan">É diferente, é todo seu!</span>
             </div>
             <nav class="nav" id="nav-setores" tabindex="-1"></nav>
-            <div class="versao-app">Versão 02/12 · salvar sem esperar</div>
+            <div class="versao-app">Versão 03/12 · online, celular e vídeo</div>
         </aside>
         <div class="menu-fundo" onclick="fecharMenu()"></div>
 
@@ -1157,6 +1194,11 @@
                 <div class="usuario-chip"><div class="avatar" id="avatar-usuario">?</div><div class="nome" id="user-name-display"></div></div>
                 <button class="btn btn-secundario hidden" id="btn-organizar" onclick="iniciarOrganizar()" title="Organizar as caixas da tela inicial: arrastar, mudar o tamanho e salvar para todos (ADM)"><span data-ico="organizar"></span><span class="lbl">Organizar</span></button>
                 <button class="btn btn-secundario btn-editar hidden" id="btn-editar" onclick="alternarEdicao()" title="Incluir, editar e excluir links (ADM)"><span data-ico="lapis"></span><span class="lbl">Editar links</span></button>
+                <!-- QUEM ESTÁ ONLINE (só ADM): clique mostra a lista -->
+                <div class="online-barra hidden" id="online-barra">
+                    <button type="button" class="btn btn-secundario" id="btn-online" onclick="alternarListaOnline(event)" aria-haspopup="true" aria-expanded="false" title="Quem está com o portal aberto agora (ADM)"><span class="online-dot"></span><span class="lbl">Online</span><span class="fav-qtd" id="online-qtd">…</span></button>
+                    <div class="online-lista" id="online-lista" role="dialog" aria-label="Quem está online"></div>
+                </div>
                 <button class="btn btn-secundario" id="btn-trocar-senha" onclick="abrirModal()" title="Trocar senha"><span data-ico="chave"></span><span class="lbl">Trocar senha</span></button>
                 <button class="btn btn-secundario btn-sair" id="btn-sair" onclick="sair()" title="Sair do portal"><span data-ico="sair"></span><span class="lbl">Sair</span></button>
             </header>
@@ -1607,7 +1649,22 @@
                         return f;
                     };
                     const imagem = imagemDoDrive(tela);
-                    if (imagem) {
+                    // VÍDEO DO DRIVE em caixa com UM link só: toca sozinho, sem som e repetindo (igual ao do YouTube).
+                    // Não dá para saber pelo link se o arquivo é vídeo: o portal tenta tocar; se não for vídeo (ou o Drive
+                    // não liberar), fica como era — imagem, ou o leitor do Drive quando o título tem "VÍDEO".
+                    const idVideo = total === 1 ? idArquivoDrive(tela.link) : null;
+                    if (!imagem && idVideo && interno) {
+                        // título com "VÍDEO": já começa pelo vídeo; se não tocar, entra o leitor do Drive
+                        el = document.createElement('div');
+                        el.className = 'painel-imagem sem-zoom';
+                        el._pronto = false;
+                        const usarLeitor = () => { el.innerHTML = ''; el.appendChild(novoFrame(interno)); };
+                        el.appendChild(videoDoDrive(idVideo, pronto, usarLeitor));
+                        el._recarregar = () => {
+                            const dentro = el.querySelector('iframe'), v = el.querySelector('video');
+                            if (dentro && dentro._recarregar) dentro._recarregar(); else if (v) { v.load(); v.play().catch(() => {}); }
+                        };
+                    } else if (imagem) {
                         // imagem do Drive: mostra a imagem direto (sem o leitor escuro do Drive); se não abrir como imagem, usa o leitor
                         el = document.createElement('div');
                         el.className = 'painel-imagem';
@@ -1615,15 +1672,26 @@
                         el.innerHTML = `<div class="painel-imagem-fundo"></div><img alt="${esc(tela.titulo)}">`;
                         const img = el.querySelector('img');
                         img.onload = () => { el.firstChild.style.backgroundImage = 'url("' + imagem + '")'; pronto(); };
-                        img.onerror = () => { el.innerHTML = ''; el.classList.add('sem-zoom'); el.appendChild(novoFrame(interno)); };
+                        img.onerror = () => { if (el.querySelector('video')) return; el.innerHTML = ''; el.classList.add('sem-zoom'); el.appendChild(novoFrame(interno)); };
                         img.src = imagem;
                         el.title = 'Clique para ampliar';
                         el.addEventListener('click', () => { if (!el.classList.contains('sem-zoom')) abrirAba(tela.titulo, interno, fora); });
                         el._recarregar = () => {
-                            const dentro = el.querySelector('iframe');
+                            const dentro = el.querySelector('iframe'), v = el.querySelector('video');
                             if (dentro && dentro._recarregar) dentro._recarregar();
+                            else if (v) { v.load(); v.play().catch(() => {}); }
                             else { const im = el.querySelector('img'); if (im) { im.src = ''; im.src = imagem; } }
                         };
+                        // por trás, confere se o arquivo é um vídeo: se for, ele entra no lugar da imagem parada e começa a tocar
+                        if (idVideo) {
+                            const v = videoDoDrive(idVideo, () => {
+                                // (vale também se a imagem não abriu e o leitor do Drive já tinha entrado: o vídeo tocando é melhor)
+                                el.innerHTML = ''; el.classList.add('sem-zoom'); el.title = '';
+                                el.appendChild(v);
+                                v.play().catch(() => {});
+                                pronto();
+                            }, () => {});
+                        }
                     } else if (interno) {
                         const painel = paraPainel(interno);
                         el = novoFrame(painel);
@@ -4070,6 +4138,12 @@
         }
 
         function sair() {
+            // sai da lista de quem está online na hora (sem esperar os 5 minutos)
+            if (userData.token) { try { google.script.run.withFailureHandler(function () {}).sairDoPortal(userData.token); } catch (e) {} }
+            if (timerPresenca) clearInterval(timerPresenca);
+            timerPresenca = null; listaOnline = null;
+            fecharListaOnline();
+            document.getElementById('online-barra').classList.add('hidden');
             apagarLocal('pl_passe_dia'); // sair desliga o "manter conectado" até o próximo login
             apagarLocal(CHAVE_TELA);     // e apaga a última tela guardada neste aparelho
             fecharPopAcesso();
@@ -4201,6 +4275,30 @@
 
         // Caixa da tela inicial com arquivo do Drive: tenta mostrar como imagem (vale para imagens e para a 1ª página de PDFs).
         // Títulos com "VÍDEO" continuam no leitor do Drive, para o vídeo tocar.
+        // ID de um arquivo do Drive a partir do link (/file/d/ID, open?id=ID, uc?id=ID); null se não for arquivo do Drive
+        function idArquivoDrive(link) {
+            let u;
+            try { u = new URL(link); } catch (e) { return null; }
+            if (u.hostname !== 'drive.google.com') return null;
+            const m = u.pathname.match(/\/file\/d\/([^\/]+)/);
+            return m ? m[1] : (/\/(open|uc)$/.test(u.pathname) ? u.searchParams.get('id') : null);
+        }
+        // Tenta tocar um arquivo do Drive como vídeo: sem som (os navegadores só deixam começar sozinho assim), repetindo
+        // e com os controles para a pessoa ligar o som. Chama aoTocar quando o vídeo abriu; aoFalhar se não é vídeo, se o
+        // arquivo não está compartilhado com "qualquer pessoa com o link" ou se é grande demais para o Drive entregar direto.
+        function videoDoDrive(id, aoTocar, aoFalhar) {
+            const v = document.createElement('video');
+            v.muted = true; v.defaultMuted = true; v.autoplay = true; v.loop = true; v.playsInline = true; v.controls = true;
+            v.preload = 'auto';
+            v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+            let decidido = false;
+            const decidir = ok => { if (decidido) return; decidido = true; clearTimeout(limite); if (ok) aoTocar(); else { try { v.removeAttribute('src'); v.load(); } catch (e) {} aoFalhar(); } };
+            const limite = setTimeout(() => decidir(false), 20000);
+            v.addEventListener('loadeddata', () => decidir(true));
+            v.addEventListener('error', () => decidir(false));
+            v.src = 'https://drive.google.com/uc?export=download&id=' + encodeURIComponent(id);
+            return v;
+        }
         function imagemDoDrive(tela) {
             if (/V[IÍ]DEO/i.test(tela.titulo || '')) return null;
             let u;
@@ -4535,6 +4633,7 @@
             if (typeof dados.adm === 'boolean') {
                 userData.adm = dados.adm;
                 document.getElementById('btn-editar').classList.toggle('hidden', !dados.adm);
+                document.getElementById('online-barra').classList.toggle('hidden', !dados.adm);
                 if (!dados.adm && modoEdicao) { modoEdicao = false; document.body.classList.remove('modo-edicao'); }
             }
         }
@@ -4551,7 +4650,72 @@
             marcarHorarioAtualizacao();
             iniciarAutoAtualizacao();
             guardarTela();
+            iniciarPresenca();
         }
+
+        // ================= QUEM ESTÁ ONLINE =================
+        // Todo portal aberto e visível avisa o servidor a cada 2 minutos. O ADM, em vez do aviso simples, pede a lista
+        // (que também conta como aviso) a cada 1 minuto e ao abrir a lista. Quem decide se a pessoa é ADM é o servidor.
+        let timerPresenca = null, voltasPresenca = 0, ultimaPresenca = 0, listaOnline = null;
+        function iniciarPresenca() {
+            if (timerPresenca) clearInterval(timerPresenca);
+            voltasPresenca = 0;
+            timerPresenca = setInterval(function () { voltasPresenca++; baterPresenca(false); }, 60 * 1000);
+            if (userData.adm) buscarOnline(); // o login já contou como aviso; o ADM só precisa da lista
+        }
+        function baterPresenca(agora) {
+            if (!userData.nome || !userData.token || document.visibilityState !== 'visible') return;
+            if (userData.adm) { buscarOnline(); return; }
+            if (!agora && voltasPresenca % 2) return; // quem não é ADM avisa a cada 2 minutos
+            ultimaPresenca = Date.now();
+            google.script.run.withFailureHandler(function () {}).marcarPresenca(userData.token);
+        }
+        // voltou para a aba do portal depois de um tempo: avisa na hora
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible' && userData.nome && Date.now() - ultimaPresenca > 60 * 1000) baterPresenca(true);
+        });
+        function buscarOnline() {
+            ultimaPresenca = Date.now();
+            google.script.run
+                .withSuccessHandler(function (r) {
+                    if (!userData.adm || !r || !r.sucesso) return;
+                    listaOnline = r.online || [];
+                    pintarOnline();
+                })
+                .withFailureHandler(function () {})
+                .usuariosOnline(userData.token);
+        }
+        function pintarOnline() {
+            const qtd = document.getElementById('online-qtd'), caixa = document.getElementById('online-lista');
+            if (!listaOnline) { qtd.innerText = '…'; caixa.innerHTML = '<div class="online-vazio">Buscando quem está online…</div>'; return; }
+            qtd.innerText = listaOnline.length;
+            const tempo = m => m < 1 ? 'entrou agora' : m < 60 ? 'há ' + m + ' min' : 'há ' + Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '');
+            caixa.innerHTML = `<div class="fav-lista-topo">${ib('pessoas')} Online agora (${listaOnline.length})</div>
+                <div class="online-nota">Quem está com o portal aberto nos últimos 5 minutos.</div>` +
+                (listaOnline.length ? listaOnline.map(function (p) {
+                    const nome = p.nome || capitalizar(String(p.usuario).split('@')[0].replace(/[._]+/g, ' '));
+                    const foto = p.foto ? `<img src="${esc(p.foto)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
+                    const sub = [p.setor, 'desde ' + p.desde + ' (' + tempo(p.minutos) + ')'].filter(Boolean).join(' · ');
+                    return `<div class="online-item" title="${esc(p.usuario)}"><div class="avatar">${esc(iniciais(nome))}${foto}</div>
+                        <div class="online-quem"><b>${esc(nome)}${p.voce ? '<span class="online-voce">você</span>' : ''}</b><small>${esc(sub)}</small></div></div>`;
+                }).join('') : '<div class="online-vazio">Ninguém online no momento.</div>');
+        }
+        function alternarListaOnline(e) {
+            if (e) e.stopPropagation();
+            const barra = document.getElementById('online-barra');
+            const abrir = !barra.classList.contains('aberta');
+            barra.classList.toggle('aberta', abrir);
+            document.getElementById('btn-online').setAttribute('aria-expanded', abrir);
+            if (abrir) { fecharListaFavoritos(); pintarOnline(); buscarOnline(); } // mostra o que já tem e busca a lista do momento
+        }
+        function fecharListaOnline() {
+            const barra = document.getElementById('online-barra');
+            if (!barra.classList.contains('aberta')) return;
+            barra.classList.remove('aberta');
+            document.getElementById('btn-online').setAttribute('aria-expanded', 'false');
+        }
+        document.addEventListener('click', e => { if (!e.target.closest('#online-barra')) fecharListaOnline(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharListaOnline(); });
 
         // dados novos vindos do servidor: só redesenha se algo mudou de verdade
         function receberDadosNovos(dados, silencioso) {

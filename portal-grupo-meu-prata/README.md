@@ -20,6 +20,6 @@ Reúne os links de cada setor, abre planilhas e outros portais em abas dentro de
 ## O que NÃO está neste repositório
 
 - A chave do login único (`SSO_CHAVE`) e o ID da planilha central de login (`PLANILHA_LOGIN_ID`): ficam só nas **Propriedades do script**.
-- O ID da pasta de fotos do organograma: no `Codigo.gs` daqui a constante `PASTA_FOTOS_ORGANOGRAMA` está com um texto de exemplo; no projeto de verdade ela tem o ID da pasta.
+- O ID da pasta de fotos do organograma: no `Codigo.gs` daqui a constante `PASTA_FOTOS_ORGANOGRAMA` está com um texto de exemplo; no projeto de verdade ela tem o ID da pasta. O mesmo vale para `ICONE_ID_DRIVE` (ícone da aba do navegador).
 - As planilhas e os dados (usuários, senhas, links, organograma).
 - Nomes de pessoas: os exemplos dos comentários usam nomes fictícios.

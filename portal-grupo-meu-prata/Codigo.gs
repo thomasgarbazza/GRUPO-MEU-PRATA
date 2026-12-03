@@ -27,7 +27,7 @@ function doGet(e) {
 // ÍCONE DA ABA DO NAVEGADOR (favicon)
 // Imagem do Drive (precisa estar compartilhada como "Qualquer pessoa com o link").
 // Para trocar o ícone, troque só o ID abaixo: é o trecho entre /d/ e /view no link do arquivo.
-var ICONE_ID_DRIVE = '1sIsfyFgjW1Q1LApiNDmdk9evgcnymkzj';
+var ICONE_ID_DRIVE = 'COLE_AQUI_O_ID_DO_ICONE';
 var ICONE_RESERVA = 'https://assets.zyrosite.com/cdn-cgi/image/format=png,w=64,fit=crop/mP42MGnerVhR5vEx/logo-A85EM1gzk1tBE23L.png';
 
 // Tenta o ícone do Drive; se o Google recusar o endereço, usa o ícone antigo. Nunca derruba o portal por causa do ícone.
@@ -937,6 +937,7 @@ function dadosDoPortal_(linhaLogin, nivelUsuario) {
   if (linhaLogin) {
     resposta.favoritos = lerFavoritos_(linhaLogin.nome);
     resposta.adm = ehAdm_(linhaLogin);
+    marcarOnline_(linhaLogin.nome); // conta como "online" desde já (botão "Online" do ADM)
     if (resposta.adm) resposta.caixasVazias = caixasVazias; // setores/departamentos criados e ainda sem link
     if (resposta.adm) resposta.acessoPorPerfil = !!regrasAcesso; // a tela 👥 do ADM mostra se o modo novo está ligado
     if (resposta.adm && regrasAcesso) resposta.perfisNomes = regrasAcesso.nomes; // nomes para a etiqueta "quem vê" dos cartões
@@ -2135,7 +2136,7 @@ function salvarFavorito(token, link, marcar) {
 // quando o nome não bater sozinho.
 // A pasta precisa estar compartilhada como "Qualquer pessoa com o link: Leitor".
 // =====================================================================
-var PASTA_FOTOS_ORGANOGRAMA = 'COLOQUE_AQUI_O_ID_DA_PASTA_DE_FOTOS';
+var PASTA_FOTOS_ORGANOGRAMA = 'COLE_AQUI_O_ID_DA_PASTA_DE_FOTOS';
 
 // Lista da pasta guardada por 10 min (o Drive não precisa ser lido toda vez)
 function lerFotosOrganograma_() {
@@ -2412,6 +2413,72 @@ function conferirAbaLogin() {
     Logger.log('Linha ' + (i + 1) + ' · ' + dados[i][COL_LOGIN_USUARIO] + ' · senha ' +
       (!senha ? 'VAZIA' : pareceHash_(senha) ? 'em hash' : 'EM TEXTO (ainda não convertida)') + ' · nível ' + nivel + avisoNivel);
   }
+}
+
+// =====================================================================
+// QUEM ESTÁ ONLINE (botão "Online" do ADM, ao lado de "Editar links")
+//   Cada portal aberto e visível avisa o servidor a cada 2 minutos ("estou aqui"). O aviso fica 5 minutos na
+//   memória rápida do script (uma anotação por pessoa); sem aviso novo, a pessoa sai da lista sozinha.
+//   Nada é gravado na planilha. Só o ADM consegue pedir a lista (conferido pelo passe assinado).
+// =====================================================================
+var ONLINE_SEGUNDOS = 300;
+function chaveOnline_(usuario) {
+  return 'on_' + Utilities.base64EncodeWebSafe(normalizarUsuario(usuario || '')).substring(0, 200);
+}
+// anota "está online agora"; guarda também desde quando (enquanto os avisos não pararem)
+function marcarOnline_(usuario) {
+  try {
+    var cache = CacheService.getScriptCache(), chave = chaveOnline_(usuario), agora = Date.now(), desde = agora;
+    var antes = cache.get(chave);
+    if (antes) { try { desde = Number(JSON.parse(antes).d) || agora; } catch (erro) {} }
+    cache.put(chave, JSON.stringify({ d: desde, t: agora }), ONLINE_SEGUNDOS);
+  } catch (erro) {}
+}
+// chamado pelo navegador de quem está com o portal aberto (o usuário vem do passe assinado, nunca de um nome enviado)
+function marcarPresenca(token) {
+  var usuario = token ? validarTokenSSO_(token) : null;
+  if (!usuario) return { sucesso: false };
+  marcarOnline_(usuario);
+  return { sucesso: true };
+}
+// "Sair": some da lista na hora
+function sairDoPortal(token) {
+  var usuario = token ? validarTokenSSO_(token) : null;
+  if (usuario) { try { CacheService.getScriptCache().remove(chaveOnline_(usuario)); } catch (erro) {} }
+  return { sucesso: true };
+}
+// lista de quem está online (só ADM)
+function usuariosOnline(token) {
+  var adm = admDoPasse_(token);
+  if (!adm) return { sucesso: false, mensagem: "Só o ADM vê quem está online." };
+  marcarOnline_(adm.nome);
+  var usuarios = listarUsuariosLogin_(), chaves = [], porChave = {};
+  usuarios.forEach(function (u) { var k = chaveOnline_(u.usuario); if (!porChave[k]) { porChave[k] = u; chaves.push(k); } });
+  var achados = {};
+  try { for (var i = 0; i < chaves.length; i += 200) { var parte = CacheService.getScriptCache().getAll(chaves.slice(i, i + 200)); for (var k in parte) achados[k] = parte[k]; } } catch (erro) {}
+  var apoio = null, regras = null;
+  try { apoio = apoioListaAcessos_(usuarios); } catch (erro) {}
+  try { regras = comMemoria_('regras', memVersao_(), lerRegrasAcesso_); } catch (erro) {}
+  var agora = Date.now(), eu = normalizarUsuario(adm.nome), lista = [];
+  Object.keys(achados).forEach(function (k) {
+    var u = porChave[k], marca = null;
+    try { marca = JSON.parse(achados[k]); } catch (erro) {}
+    if (!u || !marca) return;
+    var quem = normalizarUsuario(u.usuario);
+    var pessoa = (apoio && apoio.pessoas && apoio.pessoas[quem]) || {};
+    var desde = Number(marca.d) || agora;
+    lista.push({
+      usuario: u.usuario,
+      nome: pessoa.nome || u.nomeReal || '',
+      setor: (regras && regras.setores && regras.setores[quem]) || pessoa.setor || '',
+      foto: pessoa.foto || '',
+      desde: Utilities.formatDate(new Date(desde), Session.getScriptTimeZone(), "HH:mm"),
+      minutos: Math.max(0, Math.floor((agora - desde) / 60000)),
+      voce: quem === eu
+    });
+  });
+  lista.sort(function (a, b) { return (a.nome || a.usuario).toLowerCase() < (b.nome || b.usuario).toLowerCase() ? -1 : 1; });
+  return { sucesso: true, total: lista.length, online: lista };
 }
 
 // Rode UMA vez (no editor, selecione e clique em Executar) para gerar uma chave;
