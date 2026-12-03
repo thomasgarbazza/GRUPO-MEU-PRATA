@@ -990,7 +990,8 @@ function lerFavoritos_(usuario) {
 // CHAMADOS DO PORTAL (sugestões, observações e problemas)
 //   Qualquer pessoa logada abre um chamado e acompanha os SEUS chamados e as respostas.
 //   Só o ADM (nível 0 na aba LOGIN) vê todos os chamados, responde e muda o status.
-//   Aba "CHAMADOS PORTAL":     A ID · B ABERTO EM · C USUÁRIO · D TIPO · E ASSUNTO · F DESCRIÇÃO · G STATUS · H ATUALIZADO EM · I ATUALIZADO POR
+//   Aba "CHAMADOS PORTAL":     A ID · B ABERTO EM · C USUÁRIO · D TIPO · E ASSUNTO · F DESCRIÇÃO · G STATUS · H ATUALIZADO EM · I ATUALIZADO POR · J PORTAL
+//   J PORTAL = sobre qual portal é o chamado (o título do link aberto pelo portal principal); vazio = o próprio portal principal.
 //   Aba "CHAMADOS RESPOSTAS":  A ID · B DATA · C RESPONDIDO POR · D MENSAGEM
 //   As duas abas são criadas sozinhas no primeiro chamado.
 // =====================================================================
@@ -1015,11 +1016,17 @@ function abaChamados_(criar) {
   var aba = planilha.getSheetByName(ABA_CHAMADOS);
   if (!aba && criar) {
     aba = planilha.insertSheet(ABA_CHAMADOS);
-    aba.appendRow(['ID', 'ABERTO EM', 'USUÁRIO', 'TIPO', 'ASSUNTO', 'DESCRIÇÃO', 'STATUS', 'ATUALIZADO EM', 'ATUALIZADO POR']);
-    aba.getRange('A1:I1').setFontWeight('bold');
+    aba.appendRow(['ID', 'ABERTO EM', 'USUÁRIO', 'TIPO', 'ASSUNTO', 'DESCRIÇÃO', 'STATUS', 'ATUALIZADO EM', 'ATUALIZADO POR', 'PORTAL']);
+    aba.getRange('A1:J1').setFontWeight('bold');
     aba.setFrozenRows(1);
     aba.getRange('G2:G').setDataValidation(SpreadsheetApp.newDataValidation()
       .requireValueInList(STATUS_CHAMADO, true).setAllowInvalid(false).build());
+  } else if (aba && criar) {
+    // aba criada antes de existir a coluna PORTAL: só ganha o título da coluna J (os chamados antigos ficam como estão)
+    try {
+      if (aba.getMaxColumns() < 10) aba.insertColumnsAfter(aba.getMaxColumns(), 10 - aba.getMaxColumns());
+      if (!aba.getRange(1, 10).getValue()) aba.getRange(1, 10).setValue('PORTAL').setFontWeight('bold');
+    } catch (erro) {}
   }
   return aba;
 }
@@ -1056,7 +1063,8 @@ function contarChamadosPendentes_() {
 }
 
 // Chamada pelo formulário "Novo chamado"
-function abrirChamado(token, tipo, assunto, descricao) {
+// portal = sobre qual portal é o chamado (título do link); vazio = o próprio portal principal
+function abrirChamado(token, tipo, assunto, descricao, portal) {
   var linhaLogin = loginDoPasse_(token);
   if (!linhaLogin) return { sucesso: false, mensagem: "Sua sessão expirou. Saia e entre de novo para abrir o chamado." };
 
@@ -1067,6 +1075,7 @@ function abrirChamado(token, tipo, assunto, descricao) {
   if (!descricao) return { sucesso: false, mensagem: "Descreva a sugestão ou observação." };
   if (assunto.length > 120) return { sucesso: false, mensagem: "O assunto pode ter até 120 letras." };
   if (descricao.length > 3000) return { sucesso: false, mensagem: "A descrição pode ter até 3000 letras." };
+  portal = (portal || '').toString().replace(/\s+/g, ' ').trim().substring(0, 120);
 
   // limite de 10 chamados por hora por pessoa (evita envio repetido por engano ou abuso)
   var cache = null, chaveLimite = 'chamados_' + Utilities.base64EncodeWebSafe(normalizarUsuario(linhaLogin.nome)).substring(0, 200);
@@ -1084,7 +1093,7 @@ function abrirChamado(token, tipo, assunto, descricao) {
     ids.forEach(function (r) { var m = (r[0] || '').toString().match(/^CH-(\d+)$/); if (m) maior = Math.max(maior, Number(m[1])); });
     var id = 'CH-' + ('000' + (maior + 1)).slice(-4);
     var agora = agoraTexto_();
-    aba.appendRow([id, agora, textoSeguro_(linhaLogin.nome), tipo, textoSeguro_(assunto), textoSeguro_(descricao), 'ABERTO', agora, textoSeguro_(linhaLogin.nome)]);
+    aba.appendRow([id, agora, textoSeguro_(linhaLogin.nome), tipo, textoSeguro_(assunto), textoSeguro_(descricao), 'ABERTO', agora, textoSeguro_(linhaLogin.nome), textoSeguro_(portal)]);
     SpreadsheetApp.flush();
     if (cache) { try { cache.put(chaveLimite, String(abertosNaHora + 1), 3600); } catch (erro) {} }
     return { sucesso: true, mensagem: "Chamado " + id + " aberto. Você acompanha a resposta aqui mesmo.", id: id };
@@ -1111,7 +1120,7 @@ function listarChamados(token) {
       var c = {
         id: r[0].toString(), abertoEm: textoData_(r[1]), usuario: (r[2] || '').toString(), tipo: (r[3] || '').toString(),
         assunto: (r[4] || '').toString(), descricao: (r[5] || '').toString(), status: statusChamado_(r[6]),
-        atualizadoEm: textoData_(r[7]), respostas: []
+        atualizadoEm: textoData_(r[7]), portal: (r[9] || '').toString().trim(), respostas: []
       };
       chamados.push(c);
       porId[c.id] = c;

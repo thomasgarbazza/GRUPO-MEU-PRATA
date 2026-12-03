@@ -421,6 +421,8 @@
         .chamado-id { font-size: 12px; font-weight: 700; color: var(--steel); }
         .chamado-assunto { font-weight: 700; color: var(--navy); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
         .chamado-info { grid-column: 2 / -1; font-size: 12px; color: var(--texto-suave); }
+        .chamado-portal { font-weight: 700; color: var(--navy); }
+        .chamado-filtros select { width: auto; max-width: 240px; min-height: 32px; padding: 4px 10px; font-size: 12.5px; font-weight: 600; border-radius: 16px; }
         .chamado-status { font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: 3px 9px; border-radius: 12px; white-space: nowrap; }
         .st-aberto { background: rgba(184,147,74,.16); color: #8A6A2C; }
         .st-andamento { background: rgba(11,37,69,.1); color: var(--navy); }
@@ -1172,7 +1174,7 @@
                 <span class="slogan">É diferente, é todo seu!</span>
             </div>
             <nav class="nav" id="nav-setores" tabindex="-1"></nav>
-            <div class="versao-app">Versão 03/12 · online, celular e vídeo</div>
+            <div class="versao-app">Versão 03/12 · chamados por portal</div>
         </aside>
         <div class="menu-fundo" onclick="fecharMenu()"></div>
 
@@ -1209,6 +1211,7 @@
                     <!-- abas abertas (a busca fica no cabeçalho de cima) -->
                     <div class="linha-abas">
                         <div class="abas hidden" id="abas"></div>
+                        <button class="btn btn-secundario btn-recarregar" id="btn-chamado-aba" onclick="chamadoDaAba()" title="Abrir um chamado (sugestão, observação ou problema) sobre este portal"><span data-ico="mensagem"></span><span class="lbl">Chamado</span></button>
                         <button class="btn btn-secundario btn-refresh btn-recarregar" id="btn-recarregar" onclick="recarregarAbaAtiva()" title="Recarregar esta página (sem fechar a aba)"><span class="icon" data-ico="recarregar"></span><span class="lbl">Recarregar</span></button>
                         <a class="btn btn-secundario btn-nova-aba" id="btn-nova-aba" href="#" target="_blank" rel="noopener" title="Abrir fora do portal"><span class="lbl">Abrir fora do portal</span><span data-ico="fora"></span></a>
                     </div>
@@ -3773,15 +3776,47 @@
         const STATUS_CHAMADO = ['ABERTO', 'EM ANDAMENTO', 'RESOLVIDO'];
         let listaChamados = null;            // última resposta do servidor
         let filtroChamados = 'pendentes';    // responsáveis: pendentes | resolvidos | todos
+        let filtroPortalChamados = null;     // responsáveis: null = todos os portais; '' = portal principal; ou o nome do portal
+        const PORTAL_PRINCIPAL = 'Portal principal';
+
+        // Opções do campo "Sobre qual portal": o portal principal + os links que a pessoa enxerga, por setor.
+        // escolhido = nome que já vem marcado (o da aba aberta, quando o chamado nasce do botão "Chamado" da aba).
+        function opcoesPortalChamado(escolhido) {
+            const alvo = (escolhido || '').trim().toUpperCase();
+            const vistos = new Set(), grupos = {};
+            (dadosPlanilha.acessos || []).forEach(a => {
+                const t = (a.titulo || '').toString().trim();
+                if (!t || a.provisorio || vistos.has(t.toUpperCase())) return;
+                vistos.add(t.toUpperCase());
+                const setor = (a.setor || '').toString().trim();
+                const g = setor.toUpperCase() === 'TODOS' ? 'Acesso geral' : (setor ? capitalizar(setor) : 'Outros');
+                (grupos[g] = grupos[g] || []).push(t);
+            });
+            let html = `<option value="">${PORTAL_PRINCIPAL} (este)</option>`;
+            if (alvo && !vistos.has(alvo)) html += `<option selected>${esc(escolhido.trim())}</option>`;
+            Object.keys(grupos).sort((a, b) => a.localeCompare(b, 'pt-BR')).forEach(g => {
+                html += `<optgroup label="${esc(g)}">` + grupos[g].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+                    .map(t => `<option ${t.toUpperCase() === alvo ? 'selected' : ''}>${esc(t)}</option>`).join('') + '</optgroup>';
+            });
+            return html;
+        }
+
+        // Botão "Chamado" na linha das abas: abre a tela de chamados já com o portal da aba marcado (a aba continua aberta)
+        function chamadoDaAba() {
+            const aba = abas.find(a => a.id === abaAtiva);
+            renderizarChamados(true, aba ? aba.titulo : '');
+            const campo = document.getElementById('ch-assunto');
+            if (campo) campo.focus();
+        }
         const chamadosAbertos = new Set();   // chamados expandidos na tela (continuam abertos ao atualizar)
 
-        function renderizarChamados(resetaBusca = true) {
+        function renderizarChamados(resetaBusca = true, sobrePortal = '') {
             mostrarPortal(false);
             currentView = { type: 'chamados', setor: null, depto: null };
             if (resetaBusca) { document.getElementById('searchInput').value = ''; window.scrollTo(0, 0); }
 
             pageTitle.innerText = "Sugestões e chamados";
-            pageSubtitle.innerText = "Mande uma sugestão ou observação sobre o portal e acompanhe a resposta por aqui.";
+            pageSubtitle.innerText = "Mande uma sugestão ou observação sobre este portal ou sobre qualquer portal aberto por ele, e acompanhe a resposta por aqui.";
             document.getElementById('mascote-head').classList.add('hidden');
             setVoltar('Voltar ao início', () => renderizarSetores());
             ocultarBusca();
@@ -3797,9 +3832,11 @@
                     <div class="chamado-linha">
                         <div class="campo"><label for="ch-tipo">Tipo</label>
                             <select id="ch-tipo">${TIPOS_CHAMADO.map(t => `<option>${esc(t)}</option>`).join('')}</select></div>
-                        <div class="campo campo-largo"><label for="ch-assunto">Assunto</label>
-                            <input type="text" id="ch-assunto" maxlength="120" placeholder="Ex.: Incluir o link do relatório de estoque"></div>
+                        <div class="campo campo-largo"><label for="ch-portal">Sobre qual portal</label>
+                            <select id="ch-portal">${opcoesPortalChamado(sobrePortal)}</select></div>
                     </div>
+                    <div class="campo"><label for="ch-assunto">Assunto</label>
+                        <input type="text" id="ch-assunto" maxlength="120" placeholder="Ex.: Incluir o link do relatório de estoque"></div>
                     <div class="campo"><label for="ch-descricao">Descrição</label>
                         <textarea id="ch-descricao" maxlength="3000" rows="4" placeholder="Conte com detalhes: o que você sugere ou o que observou, em qual tela ou link."></textarea></div>
                     <div class="chamado-acoes">
@@ -3855,8 +3892,16 @@
             if (r.responsavel) {
                 const pend = r.chamados.filter(c => c.status !== 'RESOLVIDO').length;
                 const opcoes = [['pendentes', 'Pendentes (' + pend + ')'], ['resolvidos', 'Resolvidos'], ['todos', 'Todos']];
-                filtros.innerHTML = opcoes.map(([v, t]) => `<button class="chip-filtro ${filtroChamados === v ? 'ativo' : ''}" data-filtro="${v}">${t}</button>`).join('');
+                // filtro por portal: só aparece quando há chamados de mais de um portal
+                const portais = [...new Set(r.chamados.map(c => c.portal || ''))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+                if (filtroPortalChamados !== null && !portais.includes(filtroPortalChamados)) filtroPortalChamados = null;
+                const seletor = portais.length > 1 ? `<select id="ch-filtro-portal" aria-label="Filtrar por portal"><option value="*">Todos os portais</option>` +
+                    portais.map(p => `<option value="${esc(p)}" ${filtroPortalChamados === p ? 'selected' : ''}>${esc(p || PORTAL_PRINCIPAL)} (${r.chamados.filter(c => (c.portal || '') === p && c.status !== 'RESOLVIDO').length})</option>`).join('') + '</select>' : '';
+                filtros.innerHTML = seletor + opcoes.map(([v, t]) => `<button class="chip-filtro ${filtroChamados === v ? 'ativo' : ''}" data-filtro="${v}">${t}</button>`).join('');
                 filtros.querySelectorAll('[data-filtro]').forEach(b => b.onclick = () => { filtroChamados = b.dataset.filtro; desenharListaChamados(); });
+                const sel = document.getElementById('ch-filtro-portal');
+                if (sel) sel.onchange = () => { filtroPortalChamados = sel.value === '*' ? null : sel.value; desenharListaChamados(); };
+                if (filtroPortalChamados !== null) itens = itens.filter(c => (c.portal || '') === filtroPortalChamados);
                 if (filtroChamados === 'pendentes') itens = itens.filter(c => c.status !== 'RESOLVIDO');
                 if (filtroChamados === 'resolvidos') itens = itens.filter(c => c.status === 'RESOLVIDO');
             } else filtros.innerHTML = '';
@@ -3872,7 +3917,7 @@
                         <span class="chamado-id">${esc(c.id)}</span>
                         <span class="chamado-assunto">${esc(c.assunto)}</span>
                         <span class="chamado-status ${classeStatus(c.status)}">${esc(c.status)}</span>
-                        <span class="chamado-info">${esc(c.tipo)}${r.responsavel ? ' · ' + esc(capitalizar(c.usuario)) : ''} · ${esc(c.abertoEm)}${c.respostas.length ? ' · ' + ib('mensagem') + ' ' + c.respostas.length : ''}</span>
+                        <span class="chamado-info"><span class="chamado-portal">${esc(c.portal || PORTAL_PRINCIPAL)}</span> · ${esc(c.tipo)}${r.responsavel ? ' · ' + esc(capitalizar(c.usuario)) : ''} · ${esc(c.abertoEm)}${c.respostas.length ? ' · ' + ib('mensagem') + ' ' + c.respostas.length : ''}</span>
                     </summary>
                     <div class="chamado-corpo">
                         <p class="chamado-texto">${esc(c.descricao)}</p>
@@ -3900,6 +3945,7 @@
             const tipo = document.getElementById('ch-tipo').value;
             const assunto = document.getElementById('ch-assunto').value.trim();
             const descricao = document.getElementById('ch-descricao').value.trim();
+            const portal = document.getElementById('ch-portal').value;
             const msg = document.getElementById('ch-msg');
             const btn = document.getElementById('ch-enviar');
             msg.className = 'chamado-msg msg-erro';
@@ -3927,7 +3973,7 @@
                     } else devolver((r && r.mensagem) || 'Não foi possível abrir o chamado.');
                 })
                 .withFailureHandler(function() { devolver('Não foi possível abrir o chamado. Tente de novo.'); })
-                .abrirChamado(userData.token, tipo, assunto, descricao);
+                .abrirChamado(userData.token, tipo, assunto, descricao, portal);
         }
 
         function responderChamadoTela(d, btn) {
