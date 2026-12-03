@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prazo de Pagamento — Grupo Meu Prata</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <style>
+    /* =====================================================================
+       TEMA — padrão Grupo Meu Prata (azul-marinho, Inter + Lora)
+       ===================================================================== */
+    :root {
+      --navy: #0B2545;
+      --navy-deep: #071A33;
+      --steel: #5B6B82;
+      --steel-light: #8B96A5;
+      --ouro: #B8934A;
+      --sucesso: #1E7145;  --sucesso-bg: #E8F4EC;
+      --perigo: #A3241C;   --perigo-bg: #FBEAE8;
+      --info-bg: #E9EEF5;
+      --fundo: #F5F6F8;
+      --superficie: #FFFFFF;
+      --texto: #1C2733;
+      --texto-suave: #5B6B82;
+      --borda: #E3E6EB;
+      --raio: 10px;
+      --fonte: 'Inter', -apple-system, 'Segoe UI', sans-serif;
+      --fonte-titulo: 'Lora', Georgia, serif;
+      --sombra: 0 1px 2px rgba(11,37,69,.04), 0 8px 24px -12px rgba(11,37,69,.12);
+      --sombra-hover: 0 10px 28px -12px rgba(11,37,69,.3);
+      --topbar-h: 64px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; color: var(--texto); font-family: var(--fonte); font-size: 15px; line-height: 1.5; }
+    body {
+      background: var(--fundo);
+      background-image: radial-gradient(circle at 100% 0%, rgba(11,37,69,.04), transparent 40%), radial-gradient(circle at 0% 100%, rgba(139,150,165,.08), transparent 40%);
+      background-attachment: fixed;
+    }
+    button, input, select { font: inherit; }
+    .hidden { display: none !important; }
+    :focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+
+    /* ---------- Botões ---------- */
+    .btn {
+      border: 0; border-radius: 8px; padding: 10px 18px; cursor: pointer; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px;
+      white-space: nowrap; flex-shrink: 0; transition: background .2s, border-color .2s, transform .1s;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primario { background: var(--navy); color: #fff; box-shadow: 0 4px 14px -4px rgba(11,37,69,.4); }
+    .btn-primario:hover { background: var(--navy-deep); }
+    .btn-secundario { background: var(--superficie); color: var(--navy); border: 1.5px solid var(--borda); }
+    .btn-secundario:hover { border-color: var(--navy); }
+    .btn-mini { min-height: 34px; padding: 6px 12px; font-size: 12.5px; }
+    .btn:disabled { background: #B3BAC5; color: #fff; box-shadow: none; cursor: not-allowed; border-color: transparent; }
+    .btn-refresh.girando .icon { display: inline-block; animation: girar .9s linear infinite; }
+    @keyframes girar { to { transform: rotate(360deg); } }
+
+    /* ---------- Estrutura: menu lateral + área principal ---------- */
+    .shell { display: flex; min-height: 100vh; max-width: 100%; overflow-x: clip; }
+    .sidebar {
+      width: 250px; flex-shrink: 0; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh;
+      background: linear-gradient(180deg, var(--navy) 0%, var(--navy-deep) 100%); color: #fff; z-index: 40;
+    }
+    .brand { padding: 22px 16px 18px; border-bottom: 1px solid rgba(255,255,255,.1); text-align: center; }
+    .brand-logo { display: block; max-width: 170px; max-height: 60px; margin: 0 auto; object-fit: contain; background: #fff; border-radius: 8px; padding: 6px 10px; }
+    .brand small { display: block; font-weight: 600; color: var(--steel-light); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; margin-top: 10px; }
+    .slogan { display: block; font-family: 'Caveat', cursive; font-weight: 600; font-size: 21px; color: var(--ouro); transform: rotate(-2deg); margin-top: 4px; }
+    .nav { padding: 10px; overflow-y: auto; flex: 1; }
+    .nav-group { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--steel-light); padding: 16px 10px 6px; font-weight: 600; }
+    .nav a {
+      display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 8px; color: #C7D0DE; text-decoration: none;
+      margin-bottom: 2px; cursor: pointer; font-weight: 500; min-height: 44px;
+    }
+    .nav a:hover { background: rgba(255,255,255,.07); color: #fff; }
+    .nav a.ativo { background: #fff; color: var(--navy); font-weight: 700; }
+    .versao-app { padding: 10px 16px 14px; font-size: 10.5px; color: var(--steel-light); text-align: center; border-top: 1px solid rgba(255,255,255,.08); }
+    .menu-fundo { display: none; }
+    .sidebar.aberta + .menu-fundo { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(7,26,51,.35); }
+
+    .main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      height: var(--topbar-h); position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; gap: 10px; padding: 0 20px;
+      background: rgba(255,255,255,.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--borda);
+    }
+    .topbar .espaco { flex: 1; }
+    .menu-btn { display: none; background: none; border: 0; font-size: 22px; cursor: pointer; padding: 6px; color: var(--navy); min-height: 44px; }
+    .breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--steel); overflow: hidden; white-space: nowrap; min-width: 0; }
+    .breadcrumb .crumb-current { color: var(--navy); font-weight: 600; }
+    .breadcrumb .sep { color: var(--steel-light); }
+    .ao-vivo { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--steel); white-space: nowrap; }
+    .pulso-dot { width: 8px; height: 8px; border-radius: 50%; background: #2E7D32; animation: pulso 2s infinite; flex-shrink: 0; }
+    @keyframes pulso { 0% { box-shadow: 0 0 0 0 rgba(46,125,50,.5); } 70% { box-shadow: 0 0 0 10px rgba(46,125,50,0); } 100% { box-shadow: 0 0 0 0 rgba(46,125,50,0); } }
+    .ao-vivo.erro { color: var(--perigo); }
+    .ao-vivo.erro .pulso-dot { background: var(--perigo); animation: none; }
+
+    .content { padding: 0 24px 60px; width: 100%; }
+
+    /* ---------- Cabeçalho fixo ---------- */
+    .page-head {
+      position: sticky; top: var(--topbar-h); z-index: 20;
+      margin: 0 -24px 20px; padding: 22px 24px 16px;
+      display: flex; flex-direction: column; align-items: center;
+      background: rgba(245,246,248,.94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid transparent; transition: padding .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    .page-head.compacto { padding-top: 10px; padding-bottom: 10px; border-bottom-color: var(--borda); box-shadow: 0 8px 20px -14px rgba(11,37,69,.35); }
+    .head-row { width: 100%; display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; align-items: center; gap: 12px; }
+    .head-titles { grid-column: 2; text-align: center; min-width: 0; }
+    .head-filtro { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 8px; }
+    .head-filtro label { margin: 0; white-space: nowrap; }
+    .header-title { font-family: var(--fonte-titulo); color: var(--navy); font-weight: 600; letter-spacing: -.01em; font-size: 28px; margin: 0 0 2px; transition: font-size .2s ease; }
+    .subtitle { font-size: 14.5px; color: var(--texto-suave); margin: 0 auto; }
+    .page-head.compacto .header-title { font-size: 19px; margin-bottom: 0; }
+    .page-head.compacto .subtitle { display: none; }
+
+    label { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin: 0 0 7px; color: var(--steel); }
+    select, input[type=text] {
+      padding: 9px 12px; border: 1.5px solid var(--borda); border-radius: 8px; background: #fff; color: var(--texto);
+      min-height: 42px; transition: border-color .15s; box-shadow: var(--sombra);
+    }
+    select { font-weight: 600; color: var(--navy); cursor: pointer; min-width: 170px; }
+    .head-filtro { flex-wrap: wrap; justify-content: flex-end; gap: 8px 14px; }
+    .filtro { display: flex; align-items: center; gap: 8px; }
+    select:focus, input:focus { outline: none; border-color: var(--navy); }
+
+    /* ---------- Cartões ---------- */
+    .card { background: var(--superficie); border: 1px solid var(--borda); border-top: 4px solid var(--navy); border-radius: var(--raio); box-shadow: var(--sombra); padding: 18px 20px; margin-bottom: 18px; min-width: 0; }
+    .card.ouro { border-top-color: var(--ouro); }
+    .card.cinza { border-top-color: var(--steel-light); }
+    .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .card-title { font-family: var(--fonte-titulo); color: var(--navy); font-weight: 600; font-size: 17px; margin: 0; }
+    .card-dica { font-size: 12.5px; color: var(--texto-suave); }
+    .grafico { position: relative; width: 100%; height: 340px; }
+    .grafico.baixo { height: 240px; }
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+    .grid-2 > .card { margin-bottom: 0; display: flex; flex-direction: column; }
+    /* o gráfico ocupa toda a altura do cartão (que acompanha a tabela ao lado) */
+    .grid-2 .grafico { flex: 1 1 240px; height: auto; min-height: 240px; }
+    .grid-2 .grafico canvas { position: absolute; inset: 0; }
+    .grid-2 { margin-bottom: 18px; }
+
+    /* ---------- Indicadores (KPIs) ---------- */
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .kpi { background: var(--superficie); border: 1px solid var(--borda); border-left: 4px solid var(--navy); border-radius: var(--raio); box-shadow: var(--sombra); padding: 14px 16px; min-width: 0; text-align: center; }
+    .kpi.ouro { border-left-color: var(--ouro); }
+    .kpi.cinza { border-left-color: var(--steel-light); }
+    .kpi-rotulo { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--steel); }
+    .kpi-valor { font-family: var(--fonte-titulo); font-size: 27px; font-weight: 700; color: var(--navy); line-height: 1.2; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi-valor small { font-family: var(--fonte); font-size: 14px; font-weight: 600; color: var(--steel); }
+    .kpi-extra { font-size: 12.5px; color: var(--texto-suave); margin-top: 2px; }
+    .sobe { color: var(--sucesso); font-weight: 700; }
+    .desce { color: var(--perigo); font-weight: 700; }
+
+    /* ---------- Tabelas ---------- */
+    .tabela-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--steel); font-weight: 700; padding: 9px 10px; border-bottom: 2px solid var(--borda); white-space: nowrap; }
+    th.ord { cursor: pointer; user-select: none; }
+    th.ord:hover { color: var(--navy); }
+    td { padding: 9px 10px; border-bottom: 1px solid var(--borda); vertical-align: middle; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #FAFBFC; }
+    td.num, th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .etiqueta { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+    .etiqueta.boa { background: var(--sucesso-bg); color: var(--sucesso); }
+    .etiqueta.ruim { background: var(--perigo-bg); color: var(--perigo); }
+    .barra-peso { height: 6px; background: var(--info-bg); border-radius: 9px; overflow: hidden; min-width: 60px; }
+    .barra-peso > div { height: 100%; background: var(--navy); border-radius: 9px; }
+
+    /* ---------- Chips de mês ---------- */
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .chip { border: 1.5px solid var(--borda); background: #fff; color: var(--navy); border-radius: 18px; padding: 6px 14px; font-size: 13px; font-weight: 600; cursor: pointer; min-height: 36px; }
+    .chip:hover { border-color: var(--navy); }
+    .chip.ativo { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .aviso { background: var(--info-bg); color: var(--navy); border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 14px; }
+
+    /* ---------- Aba fornecedores ---------- */
+    .forn-layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .forn-lista-card { position: sticky; top: calc(var(--topbar-h) + 90px); }
+    .forn-lista { max-height: calc(100vh - var(--topbar-h) - 300px); min-height: 220px; overflow-y: auto; border: 1px solid var(--borda); border-radius: 8px; margin-top: 10px; }
+    .forn-item { display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--borda); cursor: pointer; font-size: 13px; text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--texto); margin: 0; }
+    .forn-item:last-child { border-bottom: 0; }
+    .forn-item:hover { background: #FAFBFC; }
+    .forn-item input { margin-top: 3px; accent-color: var(--navy); width: 16px; height: 16px; flex-shrink: 0; }
+    .forn-item .nome { font-weight: 600; color: var(--navy); }
+    .forn-item .meta { display: block; font-size: 11.5px; color: var(--texto-suave); }
+    .forn-acoes { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .forn-contagem { font-size: 12px; color: var(--texto-suave); margin-top: 8px; }
+    .alternar { display: inline-flex; border: 1.5px solid var(--borda); border-radius: 8px; overflow: hidden; }
+    .alternar button { border: 0; background: #fff; color: var(--navy); padding: 6px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .alternar button.ativo { background: var(--navy); color: #fff; }
+
+    .vazio { padding: 36px; text-align: center; color: var(--texto-suave); }
+    .carregando { padding: 80px 20px; text-align: center; color: var(--texto-suave); }
+
+    .aba-tela { display: none; }
+    .aba-tela.ativa { display: block; }
+
+    /* ---------- Celular ---------- */
+    @media (max-width: 1200px) {
+      .grid-2 { grid-template-columns: minmax(0, 1fr); }
+      .grid-2 > .card + .card { margin-top: 0; }
+    }
+    @media (max-width: 1150px) {
+      .forn-layout { grid-template-columns: minmax(0, 1fr); }
+      .forn-lista-card { position: static; }
+      .forn-lista { max-height: 300px; }
+    }
+    @media (max-width: 900px) {
+      .sidebar { position: fixed; left: -260px; top: 0; bottom: 0; height: auto; transition: left .2s; }
+      .sidebar.aberta { left: 0; box-shadow: 4px 0 20px rgba(0,0,0,.3); }
+      .menu-btn { display: block; }
+      .breadcrumb { display: none; }
+      .topbar { padding: 0 10px; gap: 6px; }
+      .ao-vivo #sync-status, .btn .lbl { display: none; }
+      .topbar .btn { padding: 10px 12px; }
+      .content { padding: 0 14px 50px; }
+      .page-head { margin: 0 -14px 16px; padding: 14px 14px 12px; position: static; }
+      .head-row { grid-template-columns: 1fr; gap: 10px; }
+      .head-titles, .head-filtro { grid-column: 1; }
+      .head-filtro { justify-self: stretch; flex-direction: column; align-items: stretch; gap: 8px; }
+      .filtro { flex-direction: column; align-items: stretch; gap: 4px; }
+      select { min-width: 0; width: 100%; }
+      .header-title { font-size: 23px; }
+      .card { padding: 14px 14px; }
+      .grafico { height: 280px; }
+      .grafico.baixo { height: 210px; }
+      .kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .kpi { padding: 12px; }
+      .kpi-valor { font-size: 21px; }
+    }
+    @media (max-width: 420px) {
+      .kpi-valor { font-size: 19px; }
+      .kpi-rotulo { font-size: 10.5px; }
+    }
+    @media (max-width: 340px) {
+      .kpis { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="shell">
+    <!-- MENU LATERAL -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <img class="brand-logo" src="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=768,fit=crop/A3QEzL24VrhovZWw/logo-colorida-dOqlRrGy4rUyV32P.png" alt="Grupo Meu Prata">
+        <small>Portal Grupo Meu Prata</small>
+        <span class="slogan">É diferente, é todo seu!</span>
+      </div>
+      <nav class="nav" id="nav">
+        <div class="nav-group">Prazo de pagamento</div>
+        <a data-tela="mensal" class="ativo">📅 Visão mensal</a>
+        <a data-tela="semanal">🗓️ Visão semanal</a>
+        <a data-tela="fornecedores">🏭 Por fornecedor</a>
+      </nav>
+      <div class="versao-app">Versão 07/10 · média de compra</div>
+    </aside>
+    <div class="menu-fundo" onclick="fecharMenu()"></div>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="menu-btn" onclick="alternarMenu()" aria-label="Menu">☰</button>
+        <nav class="breadcrumb" id="breadcrumb"></nav>
+        <div class="espaco"></div>
+        <span class="ao-vivo" id="ao-vivo" title="Os dados se atualizam sozinhos a cada minuto"><span class="pulso-dot"></span><span id="sync-status">Carregando...</span></span>
+        <button class="btn btn-secundario btn-refresh" id="btn-atualizar" onclick="atualizarDados(false)" title="Buscar alterações da planilha">
+          <span class="icon">↻</span><span class="lbl">Atualizar</span>
+        </button>
+      </header>
+
+      <main class="content">
+        <!-- CABEÇALHO FIXO -->
+        <div class="page-head" id="page-head">
+          <div class="head-row">
+            <div class="head-titles">
+              <div class="header-title" id="page-title">Prazo de Pagamento</div>
+              <div class="subtitle" id="page-subtitle">Prazo médio ponderado pelo valor comprado</div>
+            </div>
+            <div class="head-filtro">
+              <div class="filtro filtro-rede">
+                <label for="selRede">🏪 Rede</label>
+                <select id="selRede" onchange="aoMudarRede()">
+                  <option value="">Todas as redes</option>
+                </select>
+              </div>
+              <div class="filtro">
+                <label for="selComprador">👤 Comprador</label>
+                <select id="selComprador" onchange="aoMudarComprador()">
+                  <option value="">Todos os compradores</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="carregando" class="carregando">Aguarde, buscando os dados da planilha...</div>
+
+        <!-- ========== VISÃO MENSAL ========== -->
+        <section class="aba-tela ativa" id="tela-mensal">
+          <div class="kpis" id="kpis-mensal"></div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Prazo médio de pagamento por mês</h2>
+              <span class="card-dica">Linha tracejada = média do período</span>
+            </div>
+            <div class="grafico"><canvas id="gMensalPrazo"></canvas></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card cinza">
+              <div class="card-head"><h2 class="card-title">Total comprado por mês</h2><span class="card-dica">Linha tracejada = média de compra</span></div>
+              <div class="grafico baixo"><canvas id="gMensalValor"></canvas></div>
+            </div>
+            <div class="card cinza">
+              <div class="card-head"><h2 class="card-title">Mês a mês</h2></div>
+              <div class="tabela-wrap" id="tabela-mensal"></div>
+            </div>
+          </div>
+
+          <div class="card ouro">
+            <div class="card-head">
+              <h2 class="card-title">🎯 Oportunidades de negociação</h2>
+              <span class="card-dica">Fornecedores com mais peso na compra e prazo abaixo da média</span>
+            </div>
+            <div class="tabela-wrap" id="tabela-oportunidades"></div>
+          </div>
+        </section>
+
+        <!-- ========== VISÃO SEMANAL ========== -->
+        <section class="aba-tela" id="tela-semanal">
+          <div class="card cinza">
+            <div class="card-head">
+              <h2 class="card-title">Meses para comparar</h2>
+              <div class="chips">
+                <button class="btn btn-secundario btn-mini" onclick="marcarMesesSemanal(true)">Todos</button>
+                <button class="btn btn-secundario btn-mini" onclick="marcarMesesSemanal(false)">Nenhum</button>
+              </div>
+            </div>
+            <div class="chips" id="chips-meses"></div>
+          </div>
+
+          <div class="aviso hidden" id="aviso-semanal">ℹ️ A visão semanal mostra o total de todos os compradores (a planilha não separa as semanas por comprador).</div>
+
+          <div class="kpis" id="kpis-semanal"></div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Prazo médio por semana</h2>
+              <span class="card-dica">Linha tracejada = média das semanas escolhidas</span>
+            </div>
+            <div class="grafico"><canvas id="gSemanalPrazo"></canvas></div>
+          </div>
+          <div class="card cinza">
+            <div class="card-head"><h2 class="card-title">Total comprado por semana</h2><span class="card-dica">Linha tracejada = média de compra</span></div>
+            <div class="grafico baixo"><canvas id="gSemanalValor"></canvas></div>
+          </div>
+        </section>
+
+        <!-- ========== POR FORNECEDOR ========== -->
+        <section class="aba-tela" id="tela-fornecedores">
+          <div class="forn-layout">
+            <div class="card cinza forn-lista-card">
+              <h2 class="card-title">Fornecedores</h2>
+              <input type="text" id="buscaForn" placeholder="🔍 Buscar por código ou nome..." oninput="desenharListaFornecedores()" style="width:100%; margin-top:10px;">
+              <div class="forn-acoes">
+                <button class="btn btn-secundario btn-mini" onclick="marcarFornecedores('top5')">Top 5</button>
+                <button class="btn btn-secundario btn-mini" onclick="marcarFornecedores('visiveis')">Marcar visíveis</button>
+                <button class="btn btn-secundario btn-mini" onclick="marcarFornecedores('limpar')">Limpar</button>
+              </div>
+              <div class="forn-lista" id="forn-lista"></div>
+              <div class="forn-contagem" id="forn-contagem"></div>
+            </div>
+
+            <div>
+              <div class="kpis" id="kpis-forn"></div>
+              <div class="card">
+                <div class="card-head">
+                  <h2 class="card-title">Prazo médio mensal</h2>
+                  <div class="alternar" id="alternar-modo">
+                    <button data-modo="somado" class="ativo">Somado</button>
+                    <button data-modo="comparar">Comparar lado a lado</button>
+                  </div>
+                </div>
+                <div class="grafico"><canvas id="gForn"></canvas></div>
+              </div>
+              <div class="card cinza">
+                <div class="card-head">
+                  <h2 class="card-title">Fornecedores selecionados</h2>
+                  <span class="card-dica">Clique no título da coluna para ordenar</span>
+                </div>
+                <div class="tabela-wrap" id="tabela-forn"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // ================= PONTE COM O APPS SCRIPT =================
+    // Fora do Apps Script (teste no navegador) usa dados de exemplo.
+    const EM_APPS_SCRIPT = typeof google !== 'undefined' && google.script && google.script.run;
+    // O servidor devolve { assinatura, geradoEm, json } ou, se nada mudou, só { semMudanca: true }.
+    function buscarDados(assinaturaAtual, forcar) {
+      if (!EM_APPS_SCRIPT) {
+        return new Promise(ok => setTimeout(() => ok(assinaturaAtual === 'demo'
+          ? { assinatura: 'demo', geradoEm: Date.now(), semMudanca: true }
+          : { assinatura: 'demo', geradoEm: Date.now(), json: JSON.stringify(dadosDemo()) }), 300));
+      }
+      return new Promise((ok, falha) => google.script.run.withSuccessHandler(ok).withFailureHandler(falha)
+        .getDashboardData(assinaturaAtual || '', !!forcar));
+    }
+
+    // Últimos dados ficam guardados no navegador: na próxima vez a tela abre na hora
+    const CHAVE_LOCAL = 'prazo_pagamento_v2';
+    function lerLocal() { try { return JSON.parse(localStorage.getItem(CHAVE_LOCAL) || 'null'); } catch (e) { return null; } }
+    function gravarLocal(p) {
+      try { localStorage.setItem(CHAVE_LOCAL, JSON.stringify(p)); }
+      catch (e) { try { localStorage.removeItem(CHAVE_LOCAL); } catch (_) {} }
+    }
+
+    // ================= ESTADO =================
+    const INTERVALO_ATUALIZACAO_MS = 60 * 1000;
+    const CORES = ['#0B2545', '#B8934A', '#1E7145', '#A3241C', '#5B6B82', '#4A7BB7', '#8C5E9E', '#C9772B'];
+    let dados = null, assinatura = '', atualizando = false, geradoEm = 0;
+    let memoForn = { chave: null, dados: null, lista: null };
+    let telaAtual = 'mensal';
+    let mesesSemanal = null;          // Set com os meses escolhidos (null = todos)
+    let fornSel = new Set();          // chaves "codigo|nome"
+    let modoForn = 'somado';
+    let ordemForn = { campo: 'valor', desc: true };
+    const graficos = {};
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    const num = v => { const n = Number(v); return isFinite(n) ? n : 0; };
+    const chave = f => f.codigo + '|' + f.fornecedor;
+    const fmtDias = v => v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const fmtR = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    function fmtCurto(v) {
+      if (v >= 1e6) return 'R$ ' + (v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mi';
+      if (v >= 1e3) return 'R$ ' + Math.round(v / 1e3).toLocaleString('pt-BR') + ' mil';
+      return 'R$ ' + Math.round(v).toLocaleString('pt-BR');
+    }
+    function capitalizar(t) { return String(t || '').toLowerCase().replace(/(^|\s)(\S)/g, (m, e, l) => e + l.toUpperCase()); }
+
+    // prazo médio ponderado pelo valor
+    function ponderar(lista) {
+      let v = 0, p = 0;
+      lista.forEach(x => { v += x.valor; p += x.prazo * x.valor; });
+      return { valor: v, prazo: v > 0 ? p / v : 0 };
+    }
+
+    // ================= GRÁFICOS (padrão visual) =================
+    Chart.register(ChartDataLabels);
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.color = '#5B6B82';
+    Chart.defaults.plugins.tooltip.backgroundColor = '#0B2545';
+    Chart.defaults.plugins.tooltip.padding = 10;
+    Chart.defaults.plugins.tooltip.titleFont = { weight: '700' };
+
+    function desenhar(id, config) {
+      if (graficos[id]) graficos[id].destroy();
+      graficos[id] = new Chart($(id), config);
+    }
+
+    function eixoX() { return { grid: { display: false }, ticks: { color: '#5B6B82', font: { size: 11.5, weight: '600' }, maxRotation: 0, autoSkip: true } }; }
+
+    function graficoPrazo(id, rotulos, prazos) {
+      const media = ponderar(rotulos.map((_, i) => ({ prazo: prazos[i].prazo, valor: prazos[i].valor }))).prazo;
+      const poucos = rotulos.length <= 16;
+      desenhar(id, {
+        type: 'line',
+        data: {
+          labels: rotulos,
+          datasets: [
+            {
+              label: 'Prazo médio', data: prazos.map(p => p.prazo),
+              borderColor: '#0B2545', backgroundColor: 'rgba(11,37,69,.08)', borderWidth: 3, fill: true, tension: .2, cubicInterpolationMode: 'monotone',
+              pointRadius: 5, pointHoverRadius: 7, pointBackgroundColor: '#fff', pointBorderColor: '#0B2545', pointBorderWidth: 2.5,
+              datalabels: {
+                // com muitas semanas o rótulo fica menor e sem o "d", para caber em todos os pontos
+                display: true, align: 'top', offset: poucos ? 6 : 4, clip: false,
+                color: '#0B2545', font: { weight: '700', size: poucos ? 12 : 10 },
+                formatter: v => v ? fmtDias(v) + (poucos ? ' d' : '') : ''
+              }
+            },
+            {
+              label: 'Média do período', data: rotulos.map(() => media),
+              borderColor: '#B8934A', borderWidth: 2, borderDash: [6, 5], pointRadius: 0, pointHoverRadius: 0, fill: false,
+              datalabels: { display: false }
+            }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          layout: { padding: { top: 28, left: 8, right: 16 } },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: {
+              label: c => c.datasetIndex === 0
+                ? ' Prazo: ' + fmtDias(c.parsed.y) + ' dias  ·  Comprado: ' + fmtR(prazos[c.dataIndex].valor)
+                : ' Média do período: ' + fmtDias(c.parsed.y) + ' dias'
+            } }
+          },
+          scales: {
+            x: eixoX(),
+            y: { grace: '15%', grid: { color: '#EEF0F3' }, border: { display: false }, ticks: { callback: v => fmtDias(Number(v)) + ' d', font: { size: 11 }, maxTicksLimit: 8 } }
+          }
+        }
+      });
+    }
+
+    function graficoValor(id, rotulos, valores) {
+      const poucos = rotulos.length <= 14;
+      const media = valores.length ? valores.reduce((s, v) => s + v, 0) / valores.length : 0;
+      desenhar(id, {
+        type: 'bar',
+        data: { labels: rotulos, datasets: [{
+          // linha tracejada com a média de compra do período (o valor aparece na ponta direita)
+          type: 'line', label: 'Média de compra', data: rotulos.map(() => media), order: 0,
+          borderColor: '#B8934A', borderWidth: 2, borderDash: [6, 5], pointRadius: 0, pointHoverRadius: 0, fill: false,
+          datalabels: {
+            display: c => c.dataIndex === rotulos.length - 1, align: 'top', anchor: 'end', offset: 2, clip: false,
+            color: '#8A6A2B', backgroundColor: 'rgba(255,255,255,.9)', borderRadius: 4, padding: { top: 2, bottom: 1, left: 5, right: 5 },
+            font: { weight: '700', size: 11 }, textAlign: 'right',
+            formatter: () => 'Média ' + fmtCurto(media)
+          }
+        }, {
+          order: 1,
+          label: 'Total comprado', data: valores,
+          backgroundColor: 'rgba(11,37,69,.78)', hoverBackgroundColor: '#0B2545', borderRadius: 5, maxBarThickness: 46,
+          // com muitas semanas o rótulo fica em pé e sem o "R$", para caber em cima de cada barra
+          datalabels: {
+            display: true, anchor: 'end', align: 'end', offset: 2, clip: false, rotation: poucos ? 0 : -90,
+            color: '#1C2733', font: { weight: '600', size: poucos ? 11 : 10 },
+            formatter: v => v > 0 ? (poucos ? fmtCurto(v) : fmtCurto(v).replace('R$ ', '')) : ''
+          }
+        }] },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          layout: { padding: { top: poucos ? 22 : 46, left: 8, right: 8 } },
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ' ' + c.dataset.label + ': ' + fmtR(c.parsed.y) } } },
+          scales: { x: eixoX(), y: { display: false, grace: '12%', beginAtZero: true } }
+        }
+      });
+    }
+
+    // ================= INDICADORES =================
+    function kpi(rotulo, valor, extra, cor) {
+      return `<div class="kpi ${cor || ''}"><div class="kpi-rotulo">${rotulo}</div><div class="kpi-valor">${valor}</div>${extra ? `<div class="kpi-extra">${extra}</div>` : ''}</div>`;
+    }
+    // prazo maior = mais folga de caixa (bom); prazo menor = pagando antes (atenção)
+    function variacao(atual, anterior, texto) {
+      if (!anterior) return '';
+      const d = atual - anterior;
+      if (Math.abs(d) < 0.05) return 'Igual ' + texto;
+      return `<span class="${d > 0 ? 'sobe' : 'desce'}">${d > 0 ? '▲' : '▼'} ${fmtDias(Math.abs(d))} d</span> ${texto}`;
+    }
+
+    // ================= NAVEGAÇÃO =================
+    const TELAS = {
+      mensal: { nome: 'Visão mensal', sub: 'Prazo médio ponderado pelo valor comprado, mês a mês' },
+      semanal: { nome: 'Visão semanal', sub: 'Compare as semanas dos meses que quiser' },
+      fornecedores: { nome: 'Por fornecedor', sub: 'Escolha um ou mais fornecedores para analisar' }
+    };
+
+    function irPara(tela) {
+      telaAtual = tela;
+      document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('ativo', a.dataset.tela === tela));
+      document.querySelectorAll('.aba-tela').forEach(s => s.classList.toggle('ativa', s.id === 'tela-' + tela));
+      $('page-title').textContent = 'Prazo de Pagamento';
+      $('page-subtitle').textContent = TELAS[tela].nome + ' · ' + TELAS[tela].sub;
+      $('breadcrumb').innerHTML = `<span>Início</span><span class="sep">›</span><span>Prazo de Pagamento</span><span class="sep">›</span><span class="crumb-current">${TELAS[tela].nome}</span>`;
+      fecharMenu();
+      window.scrollTo(0, 0);
+      desenharTela();
+    }
+    document.querySelectorAll('.nav a').forEach(a => a.onclick = () => irPara(a.dataset.tela));
+
+    function alternarMenu() { $('sidebar').classList.toggle('aberta'); }
+    function fecharMenu() { $('sidebar').classList.remove('aberta'); }
+
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      if (y > 60) $('page-head').classList.add('compacto');
+      else if (y < 10) $('page-head').classList.remove('compacto');
+    }, { passive: true });
+
+    function desenharTela() {
+      if (!dados) return;
+      if (telaAtual === 'mensal') desenharMensal();
+      else if (telaAtual === 'semanal') desenharSemanal();
+      else desenharFornecedores();
+    }
+
+    // ================= REDE (filtro global) =================
+    // Cada rede vem do servidor com os mesmos três blocos do geral (mensal, semanal, fornecedoresAba)
+    const redeSel = () => $('selRede').value;
+    function base() {
+      const r = redeSel();
+      return (r && dados.redes[r]) || dados;
+    }
+
+    function preencherRedes() {
+      const sel = $('selRede'), atual = sel.value;
+      const lista = Object.keys(dados.redes);
+      sel.innerHTML = '<option value="">Todas as redes</option>' +
+        lista.map(r => `<option value="${esc(r)}">${esc(capitalizar(r))}</option>`).join('');
+      if (lista.includes(atual)) sel.value = atual;
+      document.querySelectorAll('.filtro-rede').forEach(e => e.classList.toggle('hidden', !lista.length));
+    }
+
+    function aoMudarRede() {
+      preencherCompradores();   // a lista de compradores muda conforme a rede
+      fornSel = new Set();
+      mesesSemanal = null;
+      desenharTela();
+    }
+
+    // ================= COMPRADOR (filtro global) =================
+    const compradorSel = () => $('selComprador').value;
+
+    function preencherCompradores() {
+      const sel = $('selComprador'), atual = sel.value;
+      const lista = (base().fornecedoresAba && base().fornecedoresAba.compradores) || [];
+      sel.innerHTML = '<option value="">Todos os compradores</option>' +
+        lista.map(c => `<option value="${esc(c)}">${esc(capitalizar(c))}</option>`).join('');
+      if (lista.includes(atual)) sel.value = atual;
+    }
+
+    function aoMudarComprador() {
+      fornSel = new Set();   // a seleção de fornecedores recomeça com o Top 5 do comprador
+      desenharTela();
+    }
+
+    // fornecedores já normalizados e filtrados pelo comprador
+    function fornecedoresDoComprador() {
+      const fa = base().fornecedoresAba || { meses: [], fornecedores: [] };
+      const comp = compradorSel();
+      // a mesma lista é pedida várias vezes por tela: calcula uma vez por rede + comprador
+      const k = redeSel() + '|' + comp;
+      if (memoForn.chave === k && memoForn.dados === dados) return memoForn.lista.slice();
+      const lista = fa.fornecedores
+        .filter(f => !comp || f.comprador === comp)
+        .map(f => {
+          const meses = fa.meses.map((_, i) => { const d = (f.dadosMensais || [])[i] || {}; return { valor: num(d.valor), prazo: num(d.prazo) }; });
+          const tot = ponderar(meses);
+          return { codigo: f.codigo, fornecedor: f.fornecedor, comprador: f.comprador, meses, valor: num(f.totalValor) || tot.valor, prazo: tot.prazo };
+        });
+      memoForn = { chave: k, dados: dados, lista: lista };
+      return lista.slice();
+    }
+
+    // o servidor manda cada fornecedor como uma linha enxuta; aqui volta ao formato usado pela tela
+    function expandirFornecedores(fa) {
+      if (!fa || !fa.lista) return fa;
+      return {
+        meses: fa.meses, compradores: fa.compradores,
+        fornecedores: fa.lista.map(l => ({
+          codigo: l[0], fornecedor: l[1], comprador: fa.nomes[l[2]], prazoNegociado: l[3], totalValor: l[4],
+          dadosMensais: l[5].map((v, i) => ({ valor: v, prazo: l[6][i] }))
+        }))
+      };
+    }
+
+    // ================= VISÃO MENSAL =================
+    function periodosMensais() {
+      if (!compradorSel()) {
+        return (base().mensal.periodos || []).map(p => ({ rotulo: String(p.rotulo || p.periodo || '').toUpperCase(), prazo: num(p.resultado), valor: num(p.valor) }));
+      }
+      const meses = base().fornecedoresAba.meses, fs = fornecedoresDoComprador();
+      return meses.map((m, i) => Object.assign({ rotulo: String(m).toUpperCase() }, ponderar(fs.map(f => f.meses[i]))))
+                  .filter(p => p.valor > 0);
+    }
+
+    function desenharMensal() {
+      const ps = periodosMensais();
+      if (!ps.length) {
+        $('kpis-mensal').innerHTML = '';
+        $('tabela-mensal').innerHTML = $('tabela-oportunidades').innerHTML = '<p class="vazio">Sem dados para este comprador.</p>';
+        graficoPrazo('gMensalPrazo', [], []); graficoValor('gMensalValor', [], []);
+        return;
+      }
+      const tot = ponderar(ps);
+      const ult = ps[ps.length - 1], ant = ps[ps.length - 2];
+      const comDados = ps.filter(p => p.valor > 0);
+      const melhor = comDados.reduce((a, b) => b.prazo > a.prazo ? b : a, comDados[0]);
+      const pior = comDados.reduce((a, b) => b.prazo < a.prazo ? b : a, comDados[0]);
+
+      $('kpis-mensal').innerHTML =
+        kpi('Prazo médio do período', fmtDias(tot.prazo) + ' <small>dias</small>', ps.length + ' meses analisados') +
+        kpi('Último mês · ' + esc(ult.rotulo), fmtDias(ult.prazo) + ' <small>dias</small>', variacao(ult.prazo, ant && ant.prazo, 'vs. mês anterior'), 'ouro') +
+        kpi('Total comprado', fmtCurto(tot.valor), 'Último mês: ' + fmtCurto(ult.valor), 'cinza') +
+        kpi('Maior / menor prazo', fmtDias(melhor.prazo) + ' <small>/ ' + fmtDias(pior.prazo) + ' d</small>', esc(melhor.rotulo) + ' / ' + esc(pior.rotulo), 'cinza');
+
+      const rot = ps.map(p => p.rotulo);
+      graficoPrazo('gMensalPrazo', rot, ps);
+      graficoValor('gMensalValor', rot, ps.map(p => p.valor));
+
+      // tabela mês a mês (mais recente em cima)
+      $('tabela-mensal').innerHTML = `<table><thead><tr><th>Mês</th><th class="num">Prazo</th><th class="num">Variação</th><th class="num">Comprado</th></tr></thead><tbody>` +
+        ps.map((p, i) => {
+          const v = i > 0 ? variacao(p.prazo, ps[i - 1].prazo, '') : '–';
+          return `<tr><td><b>${esc(p.rotulo)}</b></td><td class="num">${fmtDias(p.prazo)} d</td><td class="num">${v}</td><td class="num">${fmtCurto(p.valor)}</td></tr>`;
+        }).reverse().join('') + '</tbody></table>';
+
+      // oportunidades: quem pesa na compra e paga abaixo da média
+      const fs = fornecedoresDoComprador().filter(f => f.valor > 0);
+      const totalForn = fs.reduce((s, f) => s + f.valor, 0) || 1;
+      const media = ponderar(fs).prazo;
+      const ops = fs.filter(f => f.prazo < media).sort((a, b) => (b.valor * (media - b.prazo)) - (a.valor * (media - a.prazo))).slice(0, 10);
+      $('tabela-oportunidades').innerHTML = !ops.length ? '<p class="vazio">Nenhum fornecedor abaixo da média. 👏</p>' :
+        `<table><thead><tr><th>Fornecedor</th><th>Comprador</th><th class="num">Comprado</th><th>Peso na compra</th><th class="num">Prazo</th><th class="num" title="Média: ${fmtDias(media)} dias">vs. média</th></tr></thead><tbody>` +
+        ops.map(f => {
+          const peso = f.valor / totalForn * 100;
+          return `<tr><td><b>${esc(f.codigo)}</b> · ${esc(f.fornecedor)}</td><td>${esc(capitalizar(f.comprador))}</td>
+            <td class="num">${fmtR(f.valor)}</td>
+            <td><div style="display:flex;align-items:center;gap:8px"><div class="barra-peso" style="flex:1"><div style="width:${Math.min(100, peso * 3)}%"></div></div><span style="font-size:12px;white-space:nowrap">${peso.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%</span></div></td>
+            <td class="num">${fmtDias(f.prazo)} d</td><td class="num"><span class="etiqueta ruim">− ${fmtDias(media - f.prazo)} d</span></td></tr>`;
+        }).join('') + '</tbody></table>';
+    }
+
+    // ================= VISÃO SEMANAL =================
+    function mesesDoSemanal() {
+      const vistos = [];
+      (base().semanal.periodos || []).forEach(p => { if (p.mes && !vistos.includes(p.mes)) vistos.push(p.mes); });
+      return vistos;
+    }
+
+    function desenharChipsMeses() {
+      const meses = mesesDoSemanal();
+      if (!mesesSemanal) mesesSemanal = new Set(meses);
+      $('chips-meses').innerHTML = meses.map(m => `<button class="chip ${mesesSemanal.has(m) ? 'ativo' : ''}" data-mes="${esc(m)}">${esc(m)}</button>`).join('')
+        || '<span class="card-dica">Nenhum mês na planilha semanal.</span>';
+      $('chips-meses').querySelectorAll('.chip').forEach(b => b.onclick = () => {
+        const m = b.dataset.mes;
+        mesesSemanal.has(m) ? mesesSemanal.delete(m) : mesesSemanal.add(m);
+        desenharSemanal();
+      });
+    }
+
+    function marcarMesesSemanal(todos) {
+      mesesSemanal = new Set(todos ? mesesDoSemanal() : []);
+      desenharSemanal();
+    }
+
+    function desenharSemanal() {
+      desenharChipsMeses();
+      $('aviso-semanal').classList.toggle('hidden', !compradorSel());
+      const ps = (base().semanal.periodos || [])
+        .filter(p => mesesSemanal.has(p.mes))
+        .map(p => ({ rotulo: String(p.rotulo || p.periodo || ''), prazo: num(p.resultado), valor: num(p.valor) }));
+
+      if (!ps.length) {
+        $('kpis-semanal').innerHTML = '<div class="vazio" style="grid-column:1/-1">Escolha pelo menos um mês acima.</div>';
+        graficoPrazo('gSemanalPrazo', [], []); graficoValor('gSemanalValor', [], []);
+        return;
+      }
+      const tot = ponderar(ps);
+      const comDados = ps.filter(p => p.valor > 0);
+      const melhor = comDados.reduce((a, b) => b.prazo > a.prazo ? b : a, comDados[0] || ps[0]);
+      const pior = comDados.reduce((a, b) => b.prazo < a.prazo ? b : a, comDados[0] || ps[0]);
+      const ult = ps[ps.length - 1], ant = ps[ps.length - 2];
+
+      $('kpis-semanal').innerHTML =
+        kpi('Prazo médio das semanas', fmtDias(tot.prazo) + ' <small>dias</small>', ps.length + ' semanas') +
+        kpi('Última semana', fmtDias(ult.prazo) + ' <small>dias</small>', variacao(ult.prazo, ant && ant.prazo, 'vs. semana anterior'), 'ouro') +
+        kpi('Total comprado', fmtCurto(tot.valor), '', 'cinza') +
+        kpi('Maior / menor prazo', fmtDias(melhor.prazo) + ' <small>/ ' + fmtDias(pior.prazo) + ' d</small>', esc(melhor.rotulo) + ' / ' + esc(pior.rotulo), 'cinza');
+
+      const rot = ps.map(p => p.rotulo);
+      graficoPrazo('gSemanalPrazo', rot, ps);
+      graficoValor('gSemanalValor', rot, ps.map(p => p.valor));
+    }
+
+    // ================= POR FORNECEDOR =================
+    function desenharFornecedores() {
+      const fs = fornecedoresDoComprador();
+      const existentes = new Set(fs.map(chave));
+      fornSel = new Set([...fornSel].filter(k => existentes.has(k)));
+      if (!fornSel.size) fs.slice().sort((a, b) => b.valor - a.valor).slice(0, 5).forEach(f => fornSel.add(chave(f)));
+      desenharListaFornecedores();
+      desenharAnaliseFornecedores();
+    }
+
+    function desenharListaFornecedores() {
+      const termo = $('buscaForn').value.trim().toLowerCase();
+      const fs = fornecedoresDoComprador().sort((a, b) => b.valor - a.valor);
+      const vis = fs.filter(f => !termo || (f.codigo + ' ' + f.fornecedor).toLowerCase().includes(termo));
+      // desenha no máximo 150 por vez (a busca encontra os demais): a lista fica leve mesmo com milhares
+      const LIMITE = 150, total = vis.length;
+      if (total > LIMITE) vis.length = LIMITE;
+      $('forn-lista').innerHTML = vis.length ? vis.map(f => `
+        <label class="forn-item"><input type="checkbox" data-k="${esc(chave(f))}" ${fornSel.has(chave(f)) ? 'checked' : ''}>
+          <span><span class="nome">${esc(f.codigo)} · ${esc(f.fornecedor)}</span>
+          <span class="meta">${fmtR(f.valor)} · ${fmtDias(f.prazo)} d${compradorSel() ? '' : ' · ' + esc(capitalizar(f.comprador))}</span></span>
+        </label>`).join('') + (total > LIMITE ? `<p class="card-dica" style="padding:10px 12px;margin:0">Mostrando os ${LIMITE} maiores de ${total}. Use a busca para achar os outros.</p>` : '')
+        : '<p class="vazio">Nenhum fornecedor encontrado.</p>';
+      $('forn-lista').querySelectorAll('input').forEach(c => c.onchange = () => {
+        c.checked ? fornSel.add(c.dataset.k) : fornSel.delete(c.dataset.k);
+        desenharAnaliseFornecedores();
+      });
+      $('forn-contagem').textContent = fornSel.size + ' selecionado(s) de ' + fs.length + ' fornecedores';
+    }
+
+    function marcarFornecedores(acao) {
+      const fs = fornecedoresDoComprador();
+      if (acao === 'limpar') fornSel = new Set();
+      else if (acao === 'top5') fornSel = new Set(fs.sort((a, b) => b.valor - a.valor).slice(0, 5).map(chave));
+      else $('forn-lista').querySelectorAll('input').forEach(c => fornSel.add(c.dataset.k));
+      desenharListaFornecedores();
+      desenharAnaliseFornecedores();
+    }
+
+    document.querySelectorAll('#alternar-modo button').forEach(b => b.onclick = () => {
+      modoForn = b.dataset.modo;
+      document.querySelectorAll('#alternar-modo button').forEach(x => x.classList.toggle('ativo', x === b));
+      desenharAnaliseFornecedores();
+    });
+
+    function desenharAnaliseFornecedores() {
+      $('forn-contagem').textContent = fornSel.size + ' selecionado(s) de ' + fornecedoresDoComprador().length + ' fornecedores';
+      const meses = base().fornecedoresAba.meses.map(m => String(m).toUpperCase());
+      const sel = fornecedoresDoComprador().filter(f => fornSel.has(chave(f)));
+
+      if (!sel.length) {
+        $('kpis-forn').innerHTML = '<div class="vazio" style="grid-column:1/-1">Marque um ou mais fornecedores na lista.</div>';
+        $('tabela-forn').innerHTML = '';
+        desenhar('gForn', { type: 'line', data: { labels: [], datasets: [] }, options: { maintainAspectRatio: false, plugins: { legend: { display: false } } } });
+        return;
+      }
+
+      const porMes = meses.map((_, i) => ponderar(sel.map(f => f.meses[i])));
+      const tot = ponderar(sel.map(f => ({ valor: f.valor, prazo: f.prazo })));
+      const geral = ponderar(fornecedoresDoComprador());
+      const idx = porMes.map((p, i) => p.valor > 0 ? i : -1).filter(i => i >= 0);
+      const ult = idx.length ? porMes[idx[idx.length - 1]] : null, ant = idx.length > 1 ? porMes[idx[idx.length - 2]] : null;
+
+      $('kpis-forn').innerHTML =
+        kpi('Prazo médio', fmtDias(tot.prazo) + ' <small>dias</small>', variacao(tot.prazo, geral.prazo, 'vs. média geral (' + fmtDias(geral.prazo) + ' d)')) +
+        kpi('Último mês', ult ? fmtDias(ult.prazo) + ' <small>dias</small>' : '–', ult ? variacao(ult.prazo, ant && ant.prazo, 'vs. mês anterior') : '', 'ouro') +
+        kpi('Total de compra', fmtCurto(tot.valor), fmtR(tot.valor), 'cinza') +
+        kpi('Fornecedores', String(sel.length), 'selecionados', 'cinza');
+
+      if (modoForn === 'somado' || sel.length === 1) {
+        graficoPrazo('gForn', idx.map(i => meses[i]), idx.map(i => porMes[i]));
+      } else {
+        // comparar: uma linha por fornecedor (os 8 maiores)
+        const top = sel.slice().sort((a, b) => b.valor - a.valor).slice(0, CORES.length);
+        desenhar('gForn', {
+          type: 'line',
+          data: { labels: idx.map(i => meses[i]), datasets: top.map((f, n) => ({
+            label: f.codigo + ' · ' + f.fornecedor, data: idx.map(i => f.meses[i].valor > 0 ? f.meses[i].prazo : null),
+            borderColor: CORES[n], backgroundColor: CORES[n], borderWidth: 2.5, tension: .3, pointRadius: 4, spanGaps: true,
+            datalabels: { display: false }
+          })) },
+          options: {
+            responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11.5 } } },
+              tooltip: { callbacks: { label: c => ' ' + c.dataset.label + ': ' + fmtDias(c.parsed.y) + ' d' } }
+            },
+            scales: { x: eixoX(), y: { grace: '10%', grid: { color: '#EEF0F3' }, border: { display: false }, ticks: { callback: v => fmtDias(Number(v)) + ' d', maxTicksLimit: 8 } } }
+          }
+        });
+      }
+      desenharTabelaFornecedores(sel, geral.prazo);
+    }
+
+    function desenharTabelaFornecedores(sel, mediaGeral) {
+      const c = ordemForn.campo, s = ordemForn.desc ? -1 : 1;
+      const lista = sel.slice().sort((a, b) => (typeof a[c] === 'string' ? a[c].localeCompare(b[c]) : a[c] - b[c]) * s);
+      const seta = campo => ordemForn.campo === campo ? (ordemForn.desc ? ' ▼' : ' ▲') : '';
+      $('tabela-forn').innerHTML = `<table><thead><tr>
+          <th class="ord" data-c="codigo">Código${seta('codigo')}</th><th class="ord" data-c="fornecedor">Fornecedor${seta('fornecedor')}</th>
+          <th class="ord" data-c="comprador">Comprador${seta('comprador')}</th><th class="ord num" data-c="valor">Comprado${seta('valor')}</th>
+          <th class="ord num" data-c="prazo">Prazo médio${seta('prazo')}</th><th class="num">vs. média</th></tr></thead><tbody>` +
+        lista.map(f => {
+          const d = f.prazo - mediaGeral;
+          return `<tr><td>${esc(f.codigo)}</td><td><b>${esc(f.fornecedor)}</b></td><td>${esc(capitalizar(f.comprador))}</td>
+            <td class="num">${fmtR(f.valor)}</td><td class="num">${fmtDias(f.prazo)} d</td>
+            <td class="num"><span class="etiqueta ${d >= 0 ? 'boa' : 'ruim'}">${d >= 0 ? '+' : '−'} ${fmtDias(Math.abs(d))} d</span></td></tr>`;
+        }).join('') + '</tbody></table>';
+      $('tabela-forn').querySelectorAll('th.ord').forEach(th => th.onclick = () => {
+        ordemForn = { campo: th.dataset.c, desc: ordemForn.campo === th.dataset.c ? !ordemForn.desc : true };
+        desenharTabelaFornecedores(sel, mediaGeral);
+      });
+    }
+
+    // ================= CARREGAR E ATUALIZAR =================
+    function receber(d) {
+      d.mensal = d.mensal || { periodos: [] };
+      d.semanal = d.semanal || { periodos: [] };
+      d.fornecedoresAba = expandirFornecedores(d.fornecedoresAba) || { meses: [], compradores: [], fornecedores: [] };
+      d.redes = d.redes || {};
+      Object.keys(d.redes).forEach(r => {
+        const x = d.redes[r];
+        x.mensal = x.mensal || { periodos: [] };
+        x.semanal = x.semanal || { periodos: [] };
+        x.fornecedoresAba = expandirFornecedores(x.fornecedoresAba) || { meses: [], compradores: [], fornecedores: [] };
+      });
+      if (d.redesErro) console.warn('Separação por rede indisponível: ' + d.redesErro);
+      dados = d;
+      preencherRedes();
+      preencherCompradores();
+      $('carregando').classList.add('hidden');
+    }
+
+    function marcarHorario(prefixo) {
+      // mostra a hora em que o servidor leu a planilha
+      const hora = new Date(geradoEm || Date.now()).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      $('ao-vivo').classList.remove('erro');
+      $('sync-status').textContent = (prefixo ? prefixo + ' · ' : 'Atualizado às ') + hora + (EM_APPS_SCRIPT ? '' : ' (dados de exemplo)');
+    }
+
+    async function atualizarDados(silencioso) {
+      if (atualizando) return;
+      atualizando = true;
+      const btn = $('btn-atualizar');
+      btn.classList.add('girando'); btn.disabled = true;
+      try {
+        // o botão ↻ (silencioso = false) pede para o servidor reler a planilha agora
+        const r = await buscarDados(assinatura, !silencioso);
+        let mudou = false;
+        if (!r.semMudanca) {
+          // (um Código.gs antigo devolve os dados direto, sem "json": também funciona)
+          const json = r.json || JSON.stringify(r);
+          const nova = r.assinatura || json;
+          if (nova !== assinatura) {
+            aplicarDados(json, nova);
+            gravarLocal({ assinatura: nova, geradoEm: r.geradoEm || Date.now(), json: json });
+            mudou = true;
+          }
+        }
+        geradoEm = r.geradoEm || Date.now();
+        marcarHorario(!silencioso && !mudou ? 'Nada novo' : null);
+      } catch (e) {
+        $('ao-vivo').classList.add('erro');
+        $('sync-status').textContent = 'Falha ao atualizar';
+        if (!dados) $('carregando').textContent = 'Erro ao carregar dados: ' + (e && e.message ? e.message : e);
+      } finally {
+        atualizando = false;
+        btn.classList.remove('girando'); btn.disabled = false;
+      }
+    }
+
+    setInterval(() => { if (document.visibilityState === 'visible') atualizarDados(true); }, INTERVALO_ATUALIZACAO_MS);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && dados) atualizarDados(true); });
+
+    function aplicarDados(json, novaAssinatura) {
+      const y = window.scrollY;
+      receber(JSON.parse(json));
+      assinatura = novaAssinatura;
+      desenharTela();
+      window.scrollTo(0, y);
+    }
+
+    irPara('mensal');
+    // abre na hora com os últimos dados guardados neste navegador e confere o servidor em seguida
+    (function () {
+      const salvo = lerLocal();
+      if (!salvo || !salvo.json) return;
+      try {
+        aplicarDados(salvo.json, salvo.assinatura);
+        geradoEm = salvo.geradoEm || 0;
+        $('sync-status').textContent = 'Conferindo novidades...';
+      } catch (e) { dados = null; assinatura = ''; }
+    })();
+    atualizarDados(true);
+
+    // ================= DADOS DE EXEMPLO (só fora do Apps Script) =================
+    function dadosDemo() {
+      const d = gerarDemo(7, 1);
+      d.redes = { 'MEU PRATA': gerarDemo(11, .8), 'REDEFRUTI': gerarDemo(23, .2) };
+      return d;
+    }
+    function gerarDemo(s, escala) {
+      const meses = ['Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro'];
+      const compradores = ['ANA', 'BRUNO', 'CARLA'];
+      const nomes = ['Distribuidora Alfa', 'Laticínios Serra', 'Frigorífico Boa Carne', 'Hortifruti Central', 'Bebidas Sul', 'Higiene Total',
+        'Mercearia Brasil', 'Padaria Industrial', 'Congelados Norte', 'Limpeza Max', 'Doces & Cia', 'Grãos do Campo', 'Pet Mais', 'Frios Premium'];
+      const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+      const fornecedores = nomes.map((n, i) => {
+        const prazoBase = 18 + r() * 40, tam = (40000 + r() * 400000) * escala;
+        const dm = meses.map(() => ({ valor: Math.round(tam * (0.6 + r() * 0.8)), prazo: Math.round((prazoBase + (r() - .5) * 10) * 10) / 10 }));
+        return { codigo: String(1001 + i), fornecedor: n.toUpperCase(), comprador: compradores[i % 3], dadosMensais: dm, totalValor: dm.reduce((t, d) => t + d.valor, 0) };
+      });
+      const mensal = meses.map((m, i) => {
+        const p = fornecedores.reduce((a, f) => { a.v += f.dadosMensais[i].valor; a.p += f.dadosMensais[i].valor * f.dadosMensais[i].prazo; return a; }, { v: 0, p: 0 });
+        return { rotulo: m.toUpperCase(), resultado: p.p / p.v, valor: p.v };
+      });
+      const semanal = [];
+      meses.forEach((m, i) => { for (let w = 1; w <= 4; w++) semanal.push({ periodo: m.slice(0, 3).toUpperCase() + ' S' + w, mes: m.toUpperCase(), resultado: mensal[i].resultado + (r() - .5) * 8, valor: mensal[i].valor / 4 * (0.7 + r() * 0.6) }); });
+      return { mensal: { periodos: mensal }, semanal: { periodos: semanal }, fornecedoresAba: { meses, compradores, fornecedores } };
+    }
+  </script>
+</body>
+</html>
