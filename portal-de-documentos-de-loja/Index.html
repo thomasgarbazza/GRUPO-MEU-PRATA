@@ -169,7 +169,7 @@
             .sidebar:not(:hover):not(:focus-within) .nav-resto { display: none; }
             .sidebar:not(:hover):not(:focus-within) .nav-curto { font-size: 17px; }
             /* títulos dos grupos viram uma linha fina (mesma altura, para nada pular ao abrir) */
-            .sidebar:not(:hover):not(:focus-within) .nav-group { color: transparent; position: relative; }
+            .sidebar:not(:hover):not(:focus-within) .nav-group { color: transparent; position: relative; white-space: nowrap; overflow: hidden; } /* uma linha só: não empurra os itens */
             .sidebar:not(:hover):not(:focus-within) .nav-group::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 12px; height: 1px; background: rgba(255,255,255,.18); }
             /* contador vira bolinha no canto do ícone */
             .sidebar:not(:hover):not(:focus-within) .nav a .conta { position: absolute; top: 3px; right: 3px; min-width: 18px; height: 18px; padding: 0 5px; font-size: 10px; line-height: 18px; text-align: center; }
@@ -266,6 +266,16 @@
         html.dentro-portal .aviso { bottom: 16px; }
         html.dentro-portal .page-head .search-box { width: 100%; margin-top: 12px; }
         html.dentro-portal .page-head .search-box input { background: #fff; box-shadow: var(--sombra); min-height: 44px; }
+        /* dentro do Portal a foto e o "Olá, Nome" já aparecem no canto do Portal: no menu deste site fica só a logo
+           (topo do menu mais baixo e com a mesma altura recolhido ou aberto: nada pula) */
+        html.dentro-portal .sidebar .avatar.brand-foto, html.dentro-portal .sidebar .brand-ola { display: none !important; }
+        @media (min-width: 901px) {
+            html.dentro-portal .sidebar .brand { height: 132px; }
+            html.dentro-portal .sidebar:not(:hover):not(:focus-within) .brand { justify-content: center; padding: 8px 6px; }
+            html.dentro-portal .sidebar:not(:hover):not(:focus-within) .brand-logo { margin-top: 0; }
+            html.dentro-portal .sidebar:is(:hover, :focus-within) .brand { justify-content: center; padding: 10px 16px; }
+            html.dentro-portal .sidebar:is(:hover, :focus-within) .brand-logo { max-width: 170px; max-height: 48px; margin: 0 auto; }
+        }
         @media (min-width: 901px) {
             html.dentro-portal .topbar { display: none; }
             html.dentro-portal .shell { --topbar-h: 0px; }
@@ -589,7 +599,7 @@
                 <span class="slogan">É diferente, é todo seu!</span>
             </div>
             <nav class="nav" id="nav-setores" tabindex="-1"></nav>
-            <div class="versao-app">Versão 03/12 · sem emoji (ícones SVG) · barra azul · sem barra dentro do Portal</div>
+            <div class="versao-app">Versão 03/12 · dentro do Portal sem foto no menu</div>
         </aside>
         <div class="menu-fundo" onclick="fecharMenu()"></div>
 
