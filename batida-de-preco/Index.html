@@ -1034,7 +1034,7 @@
                 <span class="slogan">É diferente, é todo seu!</span>
             </div>
             <nav class="nav" id="nav"></nav>
-            <div class="versao-app">Versão 03/12 · aba Pricing</div>
+            <div class="versao-app">Versão 03/12b · aba Pricing</div>
         </aside>
         <div class="menu-fundo" onclick="fecharMenu()"></div>
 
@@ -1391,7 +1391,15 @@
 
         // Chamada ao servidor com Promise
         function servidor(funcao, ...args) {
-            return new Promise((ok, falha) => google.script.run.withSuccessHandler(ok).withFailureHandler(falha)[funcao](...args));
+            return new Promise((ok, falha) => {
+                const run = google.script.run.withSuccessHandler(ok).withFailureHandler(falha);
+                // tela nova com servidor antigo: o Portal.gs publicado ainda não tem esta função
+                if (typeof run[funcao] !== 'function') {
+                    falha(new Error(`O servidor publicado ainda não tem a função "${funcao}". O ADM precisa colar o Portal.gs mais novo no Apps Script e publicar uma Nova versão (Implantar › Gerenciar implantações).`));
+                    return;
+                }
+                run[funcao](...args);
+            });
         }
         function tratarErro(e) {
             const msg = (e && e.message) || String(e);
