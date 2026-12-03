@@ -8,7 +8,7 @@ Site dos compradores para revisar o preço simulado de cada produto, cluster por
 |---|---|
 | `Portal.gs` | Servidor do site: login (padrão e usuários externos), leitura dos clusters, decisões, finalização, preços travados, promoções, chamados e fechamento da semana. |
 | `Atualizacao.gs` | Atualização da planilha: abas IMPOSTO, BASE LOJA, 482, PESQ BH (pesquisa BH) e PRODUTOS PROMO (Scanntech, Mercafácil e Folheto). |
-| `Index.html` | A tela do site (padrão visual dos portais do Grupo Meu Prata). |
+| `Index.html` | A tela do site (padrão visual dos portais do Grupo Meu Prata), com a aba **Pricing**: alterações da semana e das anteriores por cluster, comprador e seção, correções e histórico. |
 
 ## Como instalar
 

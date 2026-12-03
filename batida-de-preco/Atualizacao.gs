@@ -1000,7 +1000,12 @@ function naoEsvaziar_(sh, novas, arquivo, fracaoMin) {
       `parece incompleto (ainda sendo exportado?). A aba NÃO foi trocada. Confira o arquivo e rode de novo.`);
 }
 
+// Abas que a ATUALIZAÇÃO nunca regrava: a COMPRADORES é uma fórmula (IMPORTRANGE) e se atualiza sozinha.
+const ABAS_NUNCA_GRAVAR = ["COMPRADORES"];
+
 function gravarAba_(sh, cabecalho, linhas, ajustarTamanho) {
+  if (ABAS_NUNCA_GRAVAR.indexOf(semAcento_(sh.getName()).replace(/[^A-Z0-9 ]/g, "").trim()) >= 0)
+    throw new Error(`A aba ${sh.getName()} é uma fórmula e não pode ser regravada pela atualização.`);
   const t0 = Date.now();
   const tudo = [cabecalho].concat(linhas);
   const nCol = cabecalho.length;

@@ -1124,28 +1124,7 @@ function lerDecisoes_(ss, nomeAba) {
   return mapa;
 }
 
-/** Memória rápida para textos maiores que 100 KB (em pedaços). */
-function gravarCacheGrande_(chave, obj, seg) {
-  try {
-    var txt = JSON.stringify(obj), TAM = 90000, versao = Date.now().toString(36), itens = {}, n = 0;
-    if (txt.length > TAM * 50) return;
-    for (var i = 0; i < txt.length; i += TAM) itens[chave + '_' + versao + '_' + (n++)] = txt.slice(i, i + TAM);
-    var cache = CacheService.getScriptCache();
-    cache.putAll(itens, seg + 30);
-    cache.put(chave, JSON.stringify({ v: versao, n: n }), seg);
-  } catch (e) {}
-}
-function lerCacheGrande_(chave) {
-  try {
-    var cache = CacheService.getScriptCache(), ind = cache.get(chave);
-    if (!ind) return null;
-    var info = JSON.parse(ind), nomes = [];
-    for (var i = 0; i < info.n; i++) nomes.push(chave + '_' + info.v + '_' + i);
-    var partes = cache.getAll(nomes), txt = '';
-    for (var j = 0; j < nomes.length; j++) { if (partes[nomes[j]] === undefined) return null; txt += partes[nomes[j]]; }
-    return JSON.parse(txt);
-  } catch (e) { return null; }
-}
+// (memória rápida em pedaços: gravarCacheGrande_ / lerCacheGrande_ ficam na parte de ALTERAÇÕES)
 
 function textoSeguro_(texto) {
   var s = texto === null || texto === undefined ? '' : String(texto);
@@ -2040,6 +2019,95 @@ function registrosSemana(token) {
   var fech = lerRegistro_(ss.getSheetByName('FECHAMENTOS'), 8);
   return { sucesso: true, semana: semanaAtual_(), decisoes: dec, finalizacoes: fin, ultimosFechamentos: fech.linhas.slice(-5).reverse(),
     geradoEm: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm') };
+}
+
+// ---------------- PRICING (todo o time, só leitura) ----------------
+// Alterações de preço da semana atual ou de uma semana já fechada (aba HISTORICO ALTERACOES), por cluster, comprador
+// e seção, as CORREÇÕES (produto que teve o preço decidido mais de uma vez na semana) e o histórico das semanas.
+
+/** Seção de cada código de item (aba COMPRADORES, coluna G) — só LEITURA; guardado 30 min. */
+function secoesPorCodigo_(ss) {
+  var c = lerCacheGrande_('secoes_cod'); if (c) return c;
+  var mapa = {}, aba = ss.getSheetByName('COMPRADORES');
+  if (aba && aba.getLastRow() > 1) {
+    aba.getRange(2, 1, aba.getLastRow() - 1, 7).getValues().forEach(function (r) {
+      var k = normId_(r[0]); if (k && r[6] && !mapa[k]) mapa[k] = String(r[6]).trim();
+    });
+  }
+  gravarCacheGrande_('secoes_cod', mapa, 1800);
+  return mapa;
+}
+
+/** Correções: decisões de pessoas (não do SISTEMA) do mesmo produto mais de uma vez, com preço diferente. */
+function correcoesDe_(linhas) { // linhas: [data, usuário, cluster, chave, produto, decisão, AJ, AN, atual, ...]
+  var grupos = {};
+  linhas.forEach(function (r) {
+    if (!r[3] || /^SISTEMA$/i.test(String(r[1]).trim())) return;
+    var k = r[2] + '|' + r[3];
+    (grupos[k] = grupos[k] || []).push(r);
+  });
+  var lista = [];
+  Object.keys(grupos).forEach(function (k) {
+    var g = grupos[k];
+    if (g.length < 2) return;
+    var passo = function (r) { return { t: r[5], preco: r[5] === 'AJ' ? numero_(r[6]) : numero_(r[7]), u: r[1], d: r[0] }; };
+    var passos = g.map(passo), valores = {};
+    passos.forEach(function (p) { valores[p.t + '|' + p.preco] = 1; });
+    if (Object.keys(valores).length < 2) return; // repetiu a mesma decisão: não é correção
+    var usuarios = {};
+    g.forEach(function (r) { usuarios[r[1]] = 1; });
+    lista.push({ cluster: String(g[0][2]).trim(), chave: g[0][3], produto: g[g.length - 1][4], vezes: g.length,
+      primeiro: passos[0], ultimo: passos[passos.length - 1], atual: numero_(g[g.length - 1][8]), usuarios: Object.keys(usuarios) });
+  });
+  lista.sort(function (a, b) { return b.vezes - a.vezes || dataBR_(b.ultimo.d) - dataBR_(a.ultimo.d); });
+  return lista;
+}
+
+/** semana: 'atual' (ou vazio) = a semana em andamento · o rótulo de um fechamento = semana já fechada. */
+function getPricing(token, semana, forcar) {
+  var usuario = usuarioDoToken_(token);
+  if (infoAcesso_(usuario).barrado) throw new Error('BLOQUEADO: o site está bloqueado pelo administrador.');
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), atual = !semana || semana === 'atual';
+  var chave = 'pricing_' + (atual ? 'atual' : String(semana).slice(0, 80));
+  var guardado = forcar ? null : lerCacheGrande_(chave); // ↻ Atualizar: busca de novo
+  if (guardado) return guardado;
+  var fech = lerRegistro_(ss.getSheetByName('FECHAMENTOS'), 8).linhas;
+  var semanas = fech.slice().reverse().map(function (r) {
+    return { id: r[0], data: r[1], familias: numero_(r[3]) || 0, etiquetas: numero_(r[4]) || 0, decisoes: numero_(r[5]) || 0, ajustes: numero_(r[7]) || 0 };
+  });
+  if (!atual && !semanas.some(function (s) { return s.id === semana; })) throw new Error('Semana não encontrada: ' + semana);
+  var familias = [], linhasDec;
+  if (atual) {
+    var c482 = carregar482_(ss, false);
+    abasCluster_(ss).forEach(function (aba) {
+      var r = alteracoesDoCluster_(ss, aba, c482, false);
+      r.familias.forEach(function (f) {
+        familias.push({ cluster: r.nome, codFam: f.codFam, cod: f.cod, desc: f.desc, depto: f.depto, secao: f.secao, comprador: f.comprador,
+          atual: f.atual, novo: f.novo, origem: f.origem, situacao: f.situacao, promo: !!f.promo, etiq: f.produtos.length, qtd: f.qtd || 0 });
+      });
+    });
+    linhasDec = lerRegistro_(abaDecisoes_(ss, false), 12).linhas;
+  } else {
+    var secoes = secoesPorCodigo_(ss), h = ss.getSheetByName('HISTORICO ALTERACOES');
+    if (h && h.getLastRow() > 1) {
+      h.getRange(2, 1, h.getLastRow() - 1, 14).getDisplayValues().forEach(function (r) {
+        if (r[0] !== semana) return;
+        familias.push({ cluster: String(r[2]).trim(), codFam: r[3], cod: r[4], desc: r[5], depto: r[6],
+          secao: secoes[normId_(r[4])] || secoes[normId_(r[3])] || '', comprador: r[7], atual: numero_(r[8]), novo: numero_(r[9]),
+          origem: r[10], situacao: r[11], promo: !!String(r[12]).trim(), etiq: numero_(r[13]) || 1, qtd: 0 });
+      });
+    }
+    var hd = ss.getSheetByName('HISTORICO DECISOES');
+    linhasDec = [];
+    if (hd && hd.getLastRow() > 1) {
+      hd.getRange(2, 1, hd.getLastRow() - 1, 12).getDisplayValues().forEach(function (r) { if (r[0] === semana) linhasDec.push(r.slice(1)); });
+    }
+  }
+  var resultado = { sucesso: true, semana: atual ? 'atual' : semana, semanaAtual: semanaAtual_(), semanas: semanas,
+    familias: familias, correcoes: correcoesDe_(linhasDec),
+    geradoEm: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm') };
+  gravarCacheGrande_(chave, resultado, atual ? 300 : 3600); // semana fechada não muda mais
+  return resultado;
 }
 
 /** Venda média em unidades, como aparece na planilha: "4.658" = quatro mil (não 4,658) · "97,5" · 120. */

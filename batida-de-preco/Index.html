@@ -424,6 +424,19 @@
         .ra-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 12px; margin-top: 6px; }
         .ra-bloco { background: #FBFCFD; border: 1px solid var(--borda); border-radius: 10px; padding: 10px 12px; min-width: 0; overflow-x: auto; }
         .ra-tab { width: 100%; }
+        /* PRICING */
+        .pr-semana { min-height: 40px; padding: 6px 12px; font-size: 13px; max-width: 320px; }
+        .pr-clicavel { cursor: pointer; } .pr-clicavel:hover { box-shadow: var(--sombra-hover); }
+        .pr-card-sel { outline: 2px solid var(--navy); outline-offset: -2px; }
+        .pr-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 8px; }
+        .pr-barra input[type=search] { flex: 1 1 280px; min-width: 200px; min-height: 38px; padding: 6px 12px; font-size: 13px; }
+        .pr-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-radius: 16px; background: var(--navy); color: #fff; font-size: 12.5px; }
+        .pr-chip button { border: 0; background: rgba(255,255,255,.2); color: #fff; border-radius: 50%; width: 20px; height: 20px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+        .pr-tab td, .pr-tab th { padding: 5px 8px; font-size: 12.5px; vertical-align: top; text-align: left; }
+        .pr-tab .pr-prod { min-width: 220px; font-weight: 600; color: var(--navy); }
+        .pr-tab .pr-prod .num-sub, .pr-tab .pr-passo .num-sub { display: block; font-weight: 400; }
+        .pr-rolagem { max-height: 560px; overflow: auto; }
+        .pr-rolagem thead th { position: sticky; top: 0; background: #fff; z-index: 2; }
         .ra-tab tr.ra-linha { cursor: pointer; }
         .ra-tab tr.ra-linha:hover td { background: #EEF2F8; }
         .ra-tab tr.ra-sel td { background: var(--navy) !important; color: #fff !important; }
@@ -969,6 +982,7 @@
         <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></symbol>
         <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></symbol>
         <symbol id="i-crown" viewBox="0 0 24 24"><path d="m3 7 4.5 4L12 4l4.5 7L21 7l-2 11H5z"/></symbol>
+        <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
         <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="currentColor" stroke="none"/></symbol>
     </svg>
 
@@ -1020,7 +1034,7 @@
                 <span class="slogan">É diferente, é todo seu!</span>
             </div>
             <nav class="nav" id="nav"></nav>
-            <div class="versao-app">Versão 02/12 · ícones SVG</div>
+            <div class="versao-app">Versão 03/12 · aba Pricing</div>
         </aside>
         <div class="menu-fundo" onclick="fecharMenu()"></div>
 
@@ -1293,7 +1307,7 @@
             '⏳': 'clock', '⌛': 'clock', '⏱': 'clock', '🔥': 'flame fogo', '💬': 'message', '🏁': 'flag', '✏': 'pencil',
             '⚠': 'alert', '⬇': 'download', '✕': 'x', '✖': 'x', '🏪': 'store', '📰': 'newspaper', '📦': 'package',
             '🔄': 'refresh', '🔁': 'refresh', '❔': 'help', '👁': 'eye', '📊': 'chart', '🔍': 'search', '🔎': 'search',
-            '⏭': 'skip', '🏷': 'tag', '⚙': 'settings', '🌐': 'globe', '⭐': 'star estrela', '👥': 'users', '👑': 'crown',
+            '⏭': 'skip', '🏷': 'tag', '⚙': 'settings', '🌐': 'globe', '⭐': 'star estrela', '👥': 'users', '👑': 'crown', '📈': 'trend',
             '🔵': 'dot azul', '🟢': 'dot verde', '🟡': 'dot amarelo', '🔴': 'dot vermelho', '🟠': 'dot laranja', '🟣': 'dot roxo'
         };
         const RE_EMOJI = new RegExp('(' + Object.keys(EMOJI_ICONE).join('|') + ')️?', 'gu');
@@ -1588,6 +1602,7 @@
                 itemMenu('📊', '', 'Resumo dos clusters', "abrirVista('resumo')", estado.vista === 'resumo') +
                 itemMenu('✅', '', 'Acompanhamento', "abrirVista('acomp')", estado.vista === 'acomp') +
                 itemMenu('🔒', '', 'Preços travados', "abrirVista('travas')", estado.vista === 'travas') +
+                itemMenu('📈', '', 'Pricing', "abrirVista('pricing')", estado.vista === 'pricing') +
                 itemMenu('📰', '', 'Folhetos do concorrente', 'abrirFolhetos()', false);
             if (sessao && sessao.adm) h += itemMenu('🏷', '', 'Alterações e etiquetas', "abrirVista('alteracoes')", estado.vista === 'alteracoes');
             if (sessao && sessao.adm) h += itemMenu('🔄', '', 'Atualizar planilha', 'abrirAtualizacao()', false);
@@ -1612,6 +1627,7 @@
             if (estado.vista === 'cluster') carregar(estado.aba, true);
             else if (estado.vista === 'alteracoes') carregarAlteracoes(true);
             else if (estado.vista === 'chamados') carregarChamados(true);
+            else if (estado.vista === 'pricing') carregarPricing(true);
             else if (estado.vista === 'travas') { promocoesDados = null; carregarTravas(true); }
             else carregarPainel(true);
         }
@@ -2391,6 +2407,14 @@ ${lista ? '' : thOrdem('unit', `${unid || 'R$/un'}<small>vs grupo</small>`)}
                 carregarTravas(false);
                 return;
             }
+            if (v === 'pricing') {
+                $('titulo').textContent = '📈 Pricing';
+                $('subtitulo').textContent = 'Alterações de preço da semana e das semanas anteriores: por cluster, comprador e seção, e as correções';
+                $('breadcrumb').innerHTML = '<span>Batida de Preço</span><span class="sep">›</span><span class="atual">Pricing</span>';
+                desenharPricing();
+                carregarPricing(false);
+                return;
+            }
             if (v === 'chamados') {
                 $('titulo').textContent = '💬 Chamados';
                 $('subtitulo').textContent = sessao.adm ? 'Dúvidas e problemas enviados pelos compradores' : 'Fale com o ADM: custo errado, cadastro, promoção, sugestões';
@@ -2997,6 +3021,141 @@ ${lista ? '' : thOrdem('unit', `${unid || 'R$/un'}<small>vs grupo</small>`)}
             h += `<div class="ra-grade ra-top">${sobeF.length ? `<div class="ra-bloco">${titulo('↑ Maiores aumentos', sobeF)}<ol>${top(sobeF, (a, b) => varPct(b) - varPct(a))}</ol></div>` : (fl.campo ? vazioBloco('↑ Maiores aumentos') : '')}${desceF.length ? `<div class="ra-bloco">${titulo('↓ Maiores reduções', desceF)}<ol>${top(desceF, (a, b) => varPct(a) - varPct(b))}</ol></div>` : (fl.campo ? vazioBloco('↓ Maiores reduções') : '')}</div>`;
             return h;
         }
+        // ---------------- PRICING (todo o time): alterações da semana e das anteriores, por cluster/comprador/seção, correções ----------------
+        var pricingDados = null, pricingSemana = 'atual', pricingPedido = 0, pricingTudo = false;
+        var pricingFiltro = { campo: '', valor: '', busca: '', dir: '' };
+        function carregarPricing(manual) {
+            const meu = ++pricingPedido, sem = pricingSemana;
+            if (!pricingDados || pricingDados.semana !== sem) $('painel').innerHTML = '<div class="carregando">Juntando as alterações de preço' + (sem === 'atual' ? ' de todos os clusters' : ' da semana escolhida') + '…</div>';
+            const btn = $('btn-atualizar'); btn.classList.add('girando'); btn.disabled = true;
+            servidorComPrazo(180000, 'getPricing', sessao.token, sem, !!manual).then(r => {
+                if (meu !== pricingPedido) return;
+                btn.classList.remove('girando'); btn.disabled = false;
+                pricingDados = r;
+                if (estado.vista !== 'pricing') return;
+                $('sync-status').textContent = 'Atualizado às ' + ((r.geradoEm.match(/\d{2}:\d{2}/) || [''])[0]);
+                desenharPricing();
+                if (manual) aviso('Pricing atualizado.');
+            }).catch(e => {
+                if (meu !== pricingPedido) return;
+                btn.classList.remove('girando'); btn.disabled = false;
+                if (estado.vista === 'pricing' && (!pricingDados || pricingDados.semana !== sem))
+                    $('painel').innerHTML = '<div class="vazio">Não foi possível carregar. ' + esc(((e && e.message) || '').replace(/^Error:\s*/, '')) +
+                        '<br><button class="btn btn-primario" style="margin-top:12px" onclick="carregarPricing(true)">↻ Tentar de novo</button></div>';
+                else tratarErro(e);
+            });
+        }
+        function trocarSemanaPricing(id) { pricingSemana = id; pricingFiltro = { campo: '', valor: '', busca: '', dir: '' }; pricingTudo = false; carregarPricing(false); }
+        function filtrarPricing(campo, valor) {
+            if (campo === 'dir') pricingFiltro.dir = pricingFiltro.dir === valor ? '' : valor;
+            else if (!campo || (pricingFiltro.campo === campo && pricingFiltro.valor === valor)) { pricingFiltro.campo = ''; pricingFiltro.valor = ''; }
+            else { pricingFiltro.campo = campo; pricingFiltro.valor = valor; }
+            pricingTudo = false;
+            desenharPricing();
+        }
+        const rotuloSemana = s => { const m = String(s.id || '').match(/fechada em ([\d\/]+)/); return m ? 'Fechada em ' + m[1] : s.id; };
+        function familiasPricing() {
+            const f = pricingFiltro, t = semAcento(f.busca || '').trim();
+            return (pricingDados.familias || []).filter(x => (!f.campo || (x[f.campo] || '—') === f.valor)
+                && (!f.dir || (f.dir === 'sobe' ? x.novo > x.atual : x.novo < x.atual))
+                && (!t || semAcento([x.desc, x.cod, x.codFam, x.comprador, x.secao, x.cluster].join(' ')).includes(t)));
+        }
+        function desenharPricing() {
+            const r = pricingDados;
+            if (!r) { $('painel').innerHTML = '<div class="carregando">Juntando as alterações de preço…</div>'; return; }
+            const n = v => Number(v || 0).toLocaleString('pt-BR'), varPct = x => x.atual ? x.novo / x.atual - 1 : 0;
+            const todas = r.familias || [], sobe = todas.filter(x => x.novo > x.atual), desce = todas.filter(x => x.novo < x.atual);
+            const media = l => l.length ? l.reduce((s, x) => s + varPct(x), 0) / l.length : 0, etiq = l => l.reduce((s, x) => s + (x.etiq || 1), 0);
+            const comp = todas.filter(x => /COMPRADOR/.test(x.origem)).length;
+            const card = (cls, num, rot, sub, acao, ativo) => `<div class="ra-card ${cls} ${acao ? 'pr-clicavel' : ''} ${ativo ? 'pr-card-sel' : ''}" ${acao ? `onclick="${acao}"` : ''}><b>${num}</b><span>${rot}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
+            const opcoes = [`<option value="atual" ${r.semana === 'atual' ? 'selected' : ''}>Semana atual (em andamento)</option>`]
+                .concat((r.semanas || []).map(s => `<option value="${esc(s.id)}" ${r.semana === s.id ? 'selected' : ''}>${esc(rotuloSemana(s))} · ${n(s.familias)} famílias</option>`)).join('');
+            let h = `<section class="painel-card total"><div class="pc-topo"><div><div class="pc-nome">📈 Pricing · ${r.semana === 'atual' ? 'semana atual' : esc(rotuloSemana({ id: r.semana }))}</div>
+                    <div class="pc-sub">${r.semana === 'atual' ? 'Preço novo = ajuste do comprador (AJ) ou o simulado da planilha · muda enquanto os compradores decidem' : 'Como ficou registrado no fechamento da semana'}</div></div>
+                    <div class="fo-acoes"><select class="pr-semana" onchange="trocarSemanaPricing(this.value)" title="Escolha a semana">${opcoes}</select>
+                    <button class="btn btn-secundario" onclick="exportarPricing()">⬇ Excel</button></div></div>
+                <div class="ra-cards">` +
+                card('etq', n(todas.length), 'famílias alteradas', n(etiq(todas)) + ' etiquetas') +
+                card('sobe', n(sobe.length), '↑ aumentos', 'média ' + pct(media(sobe)) + ' · clique para filtrar', "filtrarPricing('dir','sobe')", pricingFiltro.dir === 'sobe') +
+                card('desce', n(desce.length), '↓ reduções', 'média −' + pct(Math.abs(media(desce))) + ' · clique para filtrar', "filtrarPricing('dir','desce')", pricingFiltro.dir === 'desce') +
+                card('comp', n(comp), '✏️ pelo comprador', 'ajuste digitado (AJ)') +
+                card('sist', n(todas.length - comp), '⚙ pelo sistema', 'preço simulado (AN)') +
+                card((r.correcoes || []).length ? 'alerta' : '', n((r.correcoes || []).length), '🔁 correções', 'produtos com o preço mudado mais de uma vez', (r.correcoes || []).length ? "document.getElementById('pr-correcoes').scrollIntoView({behavior:'smooth'})" : '') +
+                '</div>';
+            // por cluster / comprador / seção: clicar filtra a lista
+            const agrupar = campo => {
+                const m = new Map();
+                todas.forEach(x => { const k = x[campo] || '—', g = m.get(k) || { k, fam: 0, etq: 0, sobe: 0, desce: 0, comp: 0 };
+                    g.fam++; g.etq += x.etiq || 1; if (x.novo > x.atual) g.sobe++; else g.desce++; if (/COMPRADOR/.test(x.origem)) g.comp++; m.set(k, g); });
+                return [...m.values()].sort((a, b) => b.fam - a.fam || String(a.k).localeCompare(String(b.k)));
+            };
+            const q = s => esc(s).replace(/'/g, "\\'");
+            const tabela = (titulo, campo, max) => {
+                const gs = agrupar(campo), mostra = gs.slice(0, max);
+                return `<div class="ra-bloco"><span class="pc-rot">${titulo}</span><table class="mini-tabela ra-tab"><thead><tr><th></th><th title="Famílias alteradas">Fam.</th><th title="Etiquetas">Etiq.</th><th title="Aumentos">↑</th><th title="Reduções">↓</th><th title="Ajustes do comprador (AJ)">✏️</th></tr></thead><tbody>${
+                    mostra.map(g => `<tr class="ra-linha ${pricingFiltro.campo === campo && pricingFiltro.valor === g.k ? 'ra-sel' : ''}" onclick="filtrarPricing('${campo}','${q(g.k)}')" title="Ver só ${esc(g.k)} (clique de novo para ver todos)"><td>${esc(g.k)}</td><td>${n(g.fam)}</td><td><b>${n(g.etq)}</b></td><td class="txt-sobe">${n(g.sobe)}</td><td class="txt-desce">${n(g.desce)}</td><td>${n(g.comp)}</td></tr>`).join('')
+                    }</tbody></table>${gs.length > max ? `<span class="num-sub">+ ${gs.length - max} outras (use a busca)</span>` : ''}</div>`;
+            };
+            h += `<div class="ra-grade">${tabela('Por cluster', 'cluster', 10)}${tabela('Por comprador', 'comprador', 12)}${tabela('Por seção', 'secao', 12)}</div>`;
+            // lista das alterações (busca e filtros)
+            const rotCampo = { cluster: 'cluster', comprador: 'comprador', secao: 'seção' }[pricingFiltro.campo] || '';
+            h += `<div class="pr-barra"><input type="search" id="pr-busca" placeholder="Buscar produto, código, comprador ou seção…" value="${esc(pricingFiltro.busca)}"
+                    oninput="pricingFiltro.busca=this.value;pricingTudo=false;desenharListaPricing()" onkeydown="if(event.key==='Escape'){this.value='';pricingFiltro.busca='';desenharListaPricing()}">
+                ${pricingFiltro.campo ? `<span class="pr-chip">${rotCampo}: <b>${esc(pricingFiltro.valor)}</b> <button onclick="filtrarPricing('','')" title="Tirar o filtro">✕</button></span>` : ''}
+                ${pricingFiltro.dir ? `<span class="pr-chip">${pricingFiltro.dir === 'sobe' ? '↑ só aumentos' : '↓ só reduções'} <button onclick="filtrarPricing('dir','${pricingFiltro.dir}')" title="Tirar o filtro">✕</button></span>` : ''}
+                <span class="num-sub" id="pr-contagem"></span></div>
+                <div id="pr-lista"></div>`;
+            // correções
+            const cor = r.correcoes || [];
+            const passo = p => `<span class="${p.t === 'AJ' ? '' : 'num-sub'}">${p.t === 'AJ' ? brl(p.preco) : 'acatou (AN)' + (p.preco ? ' ' + brl(p.preco) : '')}</span><span class="num-sub">${esc(nomeBonito(p.u).split(' ')[0])} · ${esc(String(p.d).slice(0, 16))}</span>`;
+            h += `<div class="ra-bloco" id="pr-correcoes" style="margin-top:14px"><span class="pc-rot">🔁 Correções da semana · ${n(cor.length)}</span>
+                <div class="num-sub" style="margin-bottom:6px">Produtos em que alguém decidiu o preço mais de uma vez (mudanças automáticas do sistema não contam).</div>
+                ${cor.length ? `<div class="tabela"><table class="mini-tabela pr-tab"><thead><tr><th>Cluster</th><th>Produto</th><th>Vezes</th><th>1ª decisão</th><th>Última</th><th>Quem</th></tr></thead><tbody>${
+                    cor.slice(0, 300).map(c => `<tr><td>${esc(nomeCurtoCluster(c.cluster))}</td><td class="pr-prod">${esc(c.produto)}<span class="num-sub">${esc(c.chave)}</span></td><td><b>${c.vezes}</b></td>
+                        <td class="pr-passo">${passo(c.primeiro)}</td><td class="pr-passo">${passo(c.ultimo)}</td><td>${esc(c.usuarios.map(u => nomeBonito(u).split(' ')[0]).join(', '))}</td></tr>`).join('')
+                    }</tbody></table></div>` : '<div class="vazio">Nenhuma correção nesta semana.</div>'}</div>`;
+            // histórico das semanas fechadas
+            const sems = r.semanas || [];
+            h += `<div class="ra-bloco" style="margin-top:14px"><span class="pc-rot">Histórico das semanas · clique para abrir</span>
+                ${sems.length ? `<div class="tabela"><table class="mini-tabela pr-tab"><thead><tr><th>Semana</th><th>Famílias alteradas</th><th>Etiquetas</th><th>Decisões</th><th>Ajustes (AJ)</th></tr></thead><tbody>
+                    <tr class="ra-linha ${r.semana === 'atual' ? 'ra-sel' : ''}" onclick="trocarSemanaPricing('atual')"><td><b>Semana atual</b> <span class="num-sub" style="display:inline">(em andamento)</span></td><td colspan="4" class="num-sub">—</td></tr>${
+                    sems.map(s => `<tr class="ra-linha ${r.semana === s.id ? 'ra-sel' : ''}" onclick="trocarSemanaPricing('${q(s.id)}')"><td>${esc(rotuloSemana(s))}</td><td>${n(s.familias)}</td><td>${n(s.etiquetas)}</td><td>${n(s.decisoes)}</td><td>${n(s.ajustes)}</td></tr>`).join('')
+                    }</tbody></table></div>` : '<div class="vazio">Nenhuma semana fechada ainda.</div>'}</div></section>`;
+            const digitando = document.activeElement && document.activeElement.id === 'pr-busca';
+            $('painel').innerHTML = h;
+            desenharListaPricing();
+            if (digitando) { const b = $('pr-busca'); b.focus(); b.setSelectionRange(b.value.length, b.value.length); }
+        }
+        function desenharListaPricing() {
+            const area = $('pr-lista'); if (!area || !pricingDados) return;
+            const varPct = x => x.atual ? x.novo / x.atual - 1 : 0;
+            const vis = familiasPricing().sort((a, b) => Math.abs(varPct(b)) - Math.abs(varPct(a)));
+            const total = (pricingDados.familias || []).length;
+            $('pr-contagem').textContent = vis.length === total ? total.toLocaleString('pt-BR') + ' famílias' : vis.length.toLocaleString('pt-BR') + ' de ' + total.toLocaleString('pt-BR');
+            if (!vis.length) { area.innerHTML = '<div class="vazio">Nenhuma alteração com esses filtros.</div>'; return; }
+            const LIM = 300, mostra = pricingTudo ? vis : vis.slice(0, LIM);
+            area.innerHTML = `<div class="tabela pr-rolagem"><table class="mini-tabela pr-tab"><thead><tr><th>Cluster</th><th>Produto</th><th>Comprador</th><th>Seção</th><th>Atual → Novo</th><th>Variação</th><th>Origem</th><th>Etiq.</th></tr></thead><tbody>${
+                mostra.map(x => { const v = varPct(x);
+                    return `<tr><td>${esc(nomeCurtoCluster(x.cluster))}</td><td class="pr-prod">${esc(x.desc)}${x.promo ? ' <span class="tag promo">🔥 promo</span>' : ''}<span class="num-sub">Cód ${esc(x.cod)}${x.codFam && String(x.codFam) !== String(x.cod) ? ' · família ' + esc(x.codFam) : ''}</span></td>
+                        <td>${esc(x.comprador || '—')}</td><td>${esc(x.secao || '—')}</td><td>${brl(x.atual)} → <b>${brl(x.novo)}</b></td>
+                        <td class="${v > 0 ? 'txt-sobe' : 'txt-desce'}"><b>${v > 0 ? '+' : '−'}${pct(Math.abs(v))}</b></td>
+                        <td><span class="num-sub" style="display:inline">${/COMPRADOR/.test(x.origem) ? '✏️ comprador' : '⚙ sistema'}</span></td><td>${x.etiq || 1}</td></tr>`; }).join('')
+                }</tbody></table></div>${vis.length > mostra.length ? `<div style="text-align:center;margin-top:8px"><button class="btn btn-secundario btn-pequeno" onclick="pricingTudo=true;desenharListaPricing()">Mostrar todas as ${vis.length.toLocaleString('pt-BR')}</button></div>` : ''}`;
+        }
+        async function exportarPricing() {
+            if (!pricingDados) return;
+            let X; try { X = await carregarXLSX(); } catch (e) { aviso(e.message, true); return; }
+            const vis = familiasPricing(), wb = X.utils.book_new();
+            X.utils.book_append_sheet(wb, X.utils.json_to_sheet(vis.map(x => ({ 'Cluster': nomeCurtoCluster(x.cluster), 'Cód família': x.codFam, 'Cód item': x.cod, 'Produto': x.desc,
+                'Comprador': x.comprador, 'Seção': x.secao, 'Preço atual': x.atual, 'Preço novo': x.novo, 'Variação %': x.atual ? Math.round((x.novo / x.atual - 1) * 10000) / 100 : '',
+                'Origem': x.origem, 'Situação': x.situacao, 'Em promoção': x.promo ? 'SIM' : '', 'Etiquetas': x.etiq }))), 'Alterações');
+            X.utils.book_append_sheet(wb, X.utils.json_to_sheet((pricingDados.correcoes || []).map(c => ({ 'Cluster': nomeCurtoCluster(c.cluster), 'Chave': c.chave, 'Produto': c.produto,
+                'Vezes': c.vezes, '1ª decisão': (c.primeiro.t === 'AJ' ? c.primeiro.preco : 'AN') , '1ª quando': c.primeiro.d, 'Última decisão': (c.ultimo.t === 'AJ' ? c.ultimo.preco : 'AN'),
+                'Última quando': c.ultimo.d, 'Quem': c.usuarios.join(', ') }))), 'Correções');
+            const nome = pricingDados.semana === 'atual' ? 'semana-atual' : rotuloSemana({ id: pricingDados.semana }).replace(/[^\w]+/g, '-');
+            X.writeFile(wb, 'Pricing-' + nome + '.xlsx');
+        }
+
         // RESUMO GERAL: clicar num cluster, comprador ou departamento mostra só as maiores variações dele (clicar de novo tira)
         var filtroResumoAlt = { campo: '', valor: '' };
         function filtrarResumoAlt(campo, valor) {
