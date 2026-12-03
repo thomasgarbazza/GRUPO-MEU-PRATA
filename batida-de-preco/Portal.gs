@@ -559,6 +559,119 @@ function compradorNaAcesso_(usuario) {
   return nome;
 }
 
+// ---------------- GESTÃO DE ACESSO (só ADM, pelo site) ----------------
+// A aba ACESSO continua sendo a fonte: A = login · B = papel (ADM, AUXILIAR, COMPRADOR) · C = nome do comprador nos clusters.
+// O site só edita essas 3 colunas, uma linha por vez, com a trava da planilha.
+var PAPEIS_ACESSO = ['ADM', 'AUXILIAR', 'COMPRADOR'];
+
+function admOuRecusa_(token) {
+  var usuario = usuarioDoToken_(token);
+  if (!ehAdm_(papelDe_(usuario))) throw new Error('Só usuários com ADM na coluna B da aba ACESSO fazem a gestão de acesso.');
+  return usuario;
+}
+function limparCacheAcesso_(usuarios) {
+  try {
+    var ks = [];
+    usuarios.forEach(function (u) { var n = normalizarUsuario_(u).slice(0, 200); if (n) ks.push('pap_' + n, 'cmp_' + n); });
+    CacheService.getScriptCache().removeAll(ks.concat(['painel']));
+  } catch (e) {}
+}
+function lerAcessos_(ss) {
+  var aba = ss.getSheetByName(ABA_ACESSO), lista = [];
+  if (!aba || aba.getLastRow() < 2) return { aba: aba, lista: lista };
+  aba.getRange(2, 1, aba.getLastRow() - 1, 3).getValues().forEach(function (r, i) {
+    if (!String(r[0]).trim()) return;
+    lista.push({ linha: i + 2, usuario: String(r[0]).trim(), papel: normTitulo_(r[1]) || 'ACESSO', comprador: normTitulo_(r[2]) });
+  });
+  return { aba: aba, lista: lista };
+}
+
+/** Só ADM: a aba ACESSO, os nomes de comprador dos clusters (sugestões) e os usuários externos (só para ver). */
+function listarAcessos(token) {
+  var eu = admOuRecusa_(token);
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), a = lerAcessos_(ss);
+  var central = usuariosCentrais_();
+  var noPortal = function (u) { var k = normalizarUsuario_(u); return !central ? null : !!(central.login[k] || central.externos[k]); };
+  var nomes = {};
+  abasCluster_(ss).forEach(function (aba) {
+    try { compradoresDaAba_(dadosAba_(ss, aba, false)).forEach(function (n) { nomes[n] = 1; }); } catch (e) {}
+  });
+  var externos = central ? Object.keys(central.externos).filter(function (k) { return !central.login[k]; }).map(function (k) {
+    var e = central.externos[k], s = situacaoExterno_(e);
+    return { usuario: e.usuario, nome: e.nome, entra: s.entra, motivo: s.motivo };
+  }) : [];
+  return { sucesso: true, eu: eu, papeis: PAPEIS_ACESSO, compradores: Object.keys(nomes).sort(),
+    acessos: a.lista.map(function (x) { x.noPortal = noPortal(x.usuario); x.externo = ehExterno_(x.usuario); return x; }),
+    externos: externos, centralOk: !!central };
+}
+
+/** Só ADM: cria ou altera UMA linha. info: { linha (0 = nova), usuarioOriginal, usuario, papel, comprador } */
+function salvarAcesso(token, info) {
+  var eu = admOuRecusa_(token);
+  info = info || {};
+  var usuario = String(info.usuario || '').trim().toLowerCase().replace(/\s+/g, '');
+  var papel = normTitulo_(info.papel), comprador = normTitulo_(info.comprador);
+  if (!usuario || usuario.length < 3) return { sucesso: false, mensagem: 'Informe o login (o mesmo do Portal).' };
+  if (PAPEIS_ACESSO.indexOf(papel) < 0) return { sucesso: false, mensagem: 'Escolha o papel: ' + PAPEIS_ACESSO.join(', ') + '.' };
+  if (papel === 'COMPRADOR' && !comprador) return { sucesso: false, mensagem: 'Para COMPRADOR, informe o nome como está na coluna COMPRADOR dos clusters.' };
+  if (ehExterno_(usuario)) return { sucesso: false, mensagem: 'Este login é de um usuário externo: externos são sempre só leitura e não entram na aba ACESSO.' };
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var trava = LockService.getScriptLock();
+  try { trava.waitLock(20000); } catch (e) { return { sucesso: false, mensagem: 'A planilha está ocupada. Tente de novo.' }; }
+  var mudouAdm = false, linha = Number(info.linha) || 0;
+  try {
+    var a = lerAcessos_(ss);
+    if (!a.aba) return { sucesso: false, mensagem: 'Aba ACESSO não encontrada.' };
+    var alvo = normalizarUsuario_(usuario);
+    var repetido = a.lista.filter(function (x) { return normalizarUsuario_(x.usuario) === alvo && x.linha !== linha; })[0];
+    if (repetido) return { sucesso: false, mensagem: 'Este login já está na aba ACESSO (linha ' + repetido.linha + ').' };
+    var atual = null;
+    if (linha) {
+      atual = a.lista.filter(function (x) { return x.linha === linha; })[0];
+      if (!atual || normalizarUsuario_(atual.usuario) !== normalizarUsuario_(info.usuarioOriginal || ''))
+        return { sucesso: false, mensagem: 'A aba ACESSO mudou desde que a tela foi aberta. Clique em ↻ Atualizar e tente de novo.' };
+      // não deixa o ADM tirar o próprio ADM (ficaria sem acesso à gestão)
+      if (normalizarUsuario_(atual.usuario) === normalizarUsuario_(eu) && ehAdm_(atual.papel) && !ehAdm_(papel))
+        return { sucesso: false, mensagem: 'Você não pode tirar o seu próprio papel de ADM. Peça para outro ADM.' };
+      mudouAdm = ehAdm_(atual.papel) !== ehAdm_(papel) || (ehAdm_(papel) && normalizarUsuario_(atual.usuario) !== alvo);
+      a.aba.getRange(linha, 1, 1, 3).setValues([[textoSeguro_(usuario), papel, papel === 'COMPRADOR' || comprador ? textoSeguro_(comprador) : '']]);
+    } else {
+      linha = Math.max(a.aba.getLastRow(), 1) + 1;
+      a.aba.getRange(linha, 1, 1, 3).setValues([[textoSeguro_(usuario), papel, comprador ? textoSeguro_(comprador) : '']]);
+      mudouAdm = ehAdm_(papel);
+    }
+    SpreadsheetApp.flush();
+    limparCacheAcesso_([usuario, atual ? atual.usuario : '']);
+  } finally { trava.releaseLock(); }
+  // quem edita a planilha direto (proteção das abas) acompanha a lista de ADMs
+  var aviso = '';
+  if (mudouAdm) { try { aplicarTrava_(ss); } catch (e) { aviso = ' (a proteção das abas será atualizada na próxima execução automática)'; } }
+  var central = usuariosCentrais_();
+  var semLogin = central && !central.login[normalizarUsuario_(usuario)];
+  return { sucesso: true, linha: linha, mensagem: 'Acesso salvo' + aviso + '.' + (semLogin ? ' Atenção: este login ainda não existe no Portal (aba LOGIN): a pessoa não consegue entrar até ser criada lá.' : '') };
+}
+
+/** Só ADM: remove UMA linha da aba ACESSO (a pessoa passa a só ver). */
+function excluirAcesso(token, linha, usuarioOriginal) {
+  var eu = admOuRecusa_(token);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var trava = LockService.getScriptLock();
+  try { trava.waitLock(20000); } catch (e) { return { sucesso: false, mensagem: 'A planilha está ocupada. Tente de novo.' }; }
+  var eraAdm = false;
+  try {
+    var a = lerAcessos_(ss), atual = a.lista.filter(function (x) { return x.linha === Number(linha); })[0];
+    if (!atual || normalizarUsuario_(atual.usuario) !== normalizarUsuario_(usuarioOriginal))
+      return { sucesso: false, mensagem: 'A aba ACESSO mudou desde que a tela foi aberta. Clique em ↻ Atualizar e tente de novo.' };
+    if (normalizarUsuario_(atual.usuario) === normalizarUsuario_(eu)) return { sucesso: false, mensagem: 'Você não pode remover o seu próprio acesso.' };
+    eraAdm = ehAdm_(atual.papel);
+    a.aba.deleteRow(atual.linha);
+    SpreadsheetApp.flush();
+    limparCacheAcesso_([atual.usuario]);
+  } finally { trava.releaseLock(); }
+  if (eraAdm) { try { aplicarTrava_(ss); } catch (e) {} }
+  return { sucesso: true, mensagem: 'Acesso removido: a pessoa continua entrando no site, mas só para ver.' };
+}
+
 /**
  * Qual COMPRADOR (nome da coluna COMPRADOR dos clusters) é este login:
  * 1º coluna C da aba ACESSO · 2º a parte do e-mail que bate com um comprador do cluster

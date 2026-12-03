@@ -424,6 +424,20 @@
         .ra-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 12px; margin-top: 6px; }
         .ra-bloco { background: #FBFCFD; border: 1px solid var(--borda); border-radius: 10px; padding: 10px 12px; min-width: 0; overflow-x: auto; }
         .ra-tab { width: 100%; }
+        /* GESTÃO DE ACESSO */
+        .ac-papeis { display: flex; flex-wrap: wrap; gap: 6px 10px; }
+        .ac-papel { font-size: 12.5px; padding: 4px 10px; border-radius: 8px; background: var(--fundo); border: 1px solid var(--borda); }
+        .ac-papel.ac-adm b { color: var(--ouro); } .ac-papel.ac-auxiliar b { color: var(--navy); } .ac-papel.ac-comprador b { color: var(--sucesso); }
+        .ac-novo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--borda); }
+        .ac-novo input, .ac-novo select { min-height: 36px; padding: 5px 10px; font-size: 13px; }
+        .ac-novo #ac-n-usuario { flex: 2 1 240px; } .ac-novo #ac-n-comprador { flex: 1 1 180px; } .ac-novo select { flex: 0 0 150px; }
+        .ac-tab td, .ac-tab th { padding: 5px 8px; font-size: 13px; vertical-align: middle; text-align: left; }
+        .ac-tab select, .ac-tab input[type=text] { min-height: 32px; padding: 3px 8px; font-size: 13px; width: 100%; max-width: 220px; }
+        .ac-tab .ac-login { font-weight: 600; color: var(--navy); word-break: break-all; }
+        .ac-tab .ac-acoes { text-align: right; white-space: nowrap; }
+        .tag.ac-alerta { background: var(--alerta-bg); color: var(--alerta); }
+        .tag.ac-externo { background: #EEF2F8; color: var(--navy); }
+        .ac-remover:hover { border-color: var(--perigo); color: var(--perigo); }
         /* PRICING */
         /* caixinhas da Pricing fixas logo abaixo da barra de cima ao rolar */
         .pr-cards-fixas { position: sticky; top: var(--topbar-h); z-index: 15; background: #fff; margin: 4px -16px; padding: 8px 16px; border-bottom: 1px solid var(--borda); box-shadow: 0 8px 16px -14px rgba(11,37,69,.35); }
@@ -1085,7 +1099,7 @@
                 <span class="slogan">É diferente, é todo seu!</span>
             </div>
             <nav class="nav" id="nav"></nav>
-            <div class="versao-app">Versão 03/12e · pricing abre o produto</div>
+            <div class="versao-app">Versão 03/12f · gestão de acesso</div>
         </aside>
         <div class="menu-fundo" onclick="fecharMenu()"></div>
 
@@ -1666,6 +1680,7 @@
             if (sessao && sessao.adm) h += itemMenu('🏷', '', 'Alterações e etiquetas', "abrirVista('alteracoes')", estado.vista === 'alteracoes');
             if (sessao && sessao.adm) h += itemMenu('🔄', '', 'Atualizar planilha', 'abrirAtualizacao()', false);
             if (sessao && sessao.adm) h += itemMenu('📦', '', 'Fechar semana', 'abrirFechamento()', false);
+            if (sessao && sessao.adm) h += itemMenu('👥', '', 'Gestão de acesso', "abrirVista('acessos')", estado.vista === 'acessos');
             if (sessao && sessao.adm) h += itemMenu('🔐', '', 'Bloqueio do site', 'abrirBloqueio()', false, `<span class="conta">${NOMES_BLOQUEIO[(sessao.bloqueio || {}).modo || 'livre'].split(' ')[0]}</span>`);
             const nCh = contaChamados();
             h += '<div class="nav-group">Ajuda</div>' +
@@ -1687,6 +1702,7 @@
             else if (estado.vista === 'alteracoes') carregarAlteracoes(true);
             else if (estado.vista === 'chamados') carregarChamados(true);
             else if (estado.vista === 'pricing') carregarPricing(true);
+            else if (estado.vista === 'acessos') carregarAcessos(true);
             else if (estado.vista === 'travas') { promocoesDados = null; carregarTravas(true); }
             else carregarPainel(true);
         }
@@ -2490,6 +2506,14 @@ ${lista ? '' : thOrdem('unit', `${unid || 'R$/un'}<small>vs grupo</small>`)}
                 carregarTravas(false);
                 return;
             }
+            if (v === 'acessos') {
+                $('titulo').textContent = '👥 Gestão de acesso';
+                $('subtitulo').textContent = 'Quem pode alterar preços no site e com qual papel (aba ACESSO da planilha)';
+                $('breadcrumb').innerHTML = '<span>Batida de Preço</span><span class="sep">›</span><span class="atual">Gestão de acesso</span>';
+                desenharAcessos();
+                carregarAcessos(false);
+                return;
+            }
             if (v === 'pricing') {
                 $('titulo').textContent = '📈 Análise Batida Pricing';
                 $('subtitulo').textContent = 'Alterações de preço da semana e das semanas anteriores: por cluster, comprador e divisão, e as correções';
@@ -3104,6 +3128,92 @@ ${lista ? '' : thOrdem('unit', `${unid || 'R$/un'}<small>vs grupo</small>`)}
             h += `<div class="ra-grade ra-top">${sobeF.length ? `<div class="ra-bloco">${titulo('↑ Maiores aumentos', sobeF)}<ol>${top(sobeF, (a, b) => varPct(b) - varPct(a))}</ol></div>` : (fl.campo ? vazioBloco('↑ Maiores aumentos') : '')}${desceF.length ? `<div class="ra-bloco">${titulo('↓ Maiores reduções', desceF)}<ol>${top(desceF, (a, b) => varPct(a) - varPct(b))}</ol></div>` : (fl.campo ? vazioBloco('↓ Maiores reduções') : '')}</div>`;
             return h;
         }
+        // ---------------- GESTÃO DE ACESSO (só ADM): a aba ACESSO pelo site ----------------
+        var acessosDados = null, buscaAcessos = '';
+        const PAPEL_INFO = { ADM: 'altera sempre, bloqueia o site e faz esta gestão', AUXILIAR: 'pricing: altera, inclusive depois que o comprador finaliza (com observação)', COMPRADOR: 'altera os produtos dele; o nome precisa ser igual ao da coluna COMPRADOR dos clusters' };
+        function carregarAcessos(manual) {
+            if (!acessosDados) $('painel').innerHTML = '<div class="carregando">Buscando os acessos…</div>';
+            servidorComPrazo(60000, 'listarAcessos', sessao.token).then(r => {
+                acessosDados = r;
+                if (estado.vista === 'acessos') desenharAcessos();
+                if (manual) aviso('Lista de acessos atualizada.');
+            }).catch(e => {
+                if (estado.vista !== 'acessos') return;
+                $('painel').innerHTML = '<div class="vazio">Não foi possível carregar. ' + esc(((e && e.message) || '').replace(/^Error:\s*/, '')) +
+                    '<br><button class="btn btn-primario" style="margin-top:12px" onclick="carregarAcessos(true)">↻ Tentar de novo</button></div>';
+            });
+        }
+        function desenharAcessos() {
+            const r = acessosDados;
+            if (!r) { $('painel').innerHTML = '<div class="carregando">Buscando os acessos…</div>'; return; }
+            const opPapel = sel => r.papeis.map(p => `<option value="${p}" ${p === sel ? 'selected' : ''}>${p}</option>`).join('');
+            const lista = r.acessos.slice().sort((a, b) => r.papeis.indexOf(a.papel) - r.papeis.indexOf(b.papel) || String(a.usuario).localeCompare(String(b.usuario)));
+            const cont = p => r.acessos.filter(x => x.papel === p).length;
+            let h = `<section class="painel-card total"><div class="pc-topo"><div><div class="pc-nome">Acessos ao site</div>
+                    <div class="pc-sub">Quem não está aqui entra no site só para ver. A mudança vale na hora (no máximo em 5 minutos para quem já está com o site aberto).</div></div></div>
+                <div class="ac-papeis">${r.papeis.map(p => `<span class="ac-papel ac-${p.toLowerCase()}"><b>${p}</b> ${cont(p)} · <span class="num-sub" style="display:inline">${PAPEL_INFO[p]}</span></span>`).join('')}</div>
+                <datalist id="ac-compradores">${(r.compradores || []).map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+                <div class="ac-novo"><span class="pc-rot">＋ Novo acesso</span>
+                    <input type="text" id="ac-n-usuario" placeholder="login do Portal (ex.: nome.sobrenome@…)" autocomplete="off">
+                    <select id="ac-n-papel" onchange="document.getElementById('ac-n-comprador').disabled = this.value !== 'COMPRADOR' && !document.getElementById('ac-n-comprador').value">${opPapel('COMPRADOR')}</select>
+                    <input type="text" id="ac-n-comprador" list="ac-compradores" placeholder="nome do comprador (ex.: BRENO)" autocomplete="off">
+                    <button class="btn btn-primario btn-pequeno" onclick="novoAcesso()">Adicionar</button></div></section>
+                <div class="ch-busca"><input type="search" id="ac-busca" placeholder="Buscar login, papel ou comprador…" value="${esc(buscaAcessos)}" oninput="buscaAcessos=this.value;filtrarAcessos()"><span class="num-sub" id="ac-contagem"></span></div>
+                <div class="tabela"><table class="mini-tabela ac-tab"><thead><tr><th>Login</th><th>Papel</th><th>Comprador</th><th>Situação</th><th></th></tr></thead><tbody>${
+                lista.map(x => { const i = r.acessos.indexOf(x), sou = String(x.usuario).toLowerCase() === String(r.eu).toLowerCase();
+                    return `<tr class="ac-linha" data-busca="${esc(semAcento([x.usuario, x.papel, x.comprador].join(' ')))}">
+                        <td class="ac-login">${esc(x.usuario)}${sou ? ' <span class="tag">você</span>' : ''}</td>
+                        <td><select id="ac-p-${i}" onchange="acessoMudou(${i})">${opPapel(x.papel)}</select></td>
+                        <td><input type="text" id="ac-c-${i}" list="ac-compradores" value="${esc(x.comprador || '')}" placeholder="${x.papel === 'COMPRADOR' ? 'obrigatório' : '—'}" oninput="acessoMudou(${i})" autocomplete="off"></td>
+                        <td>${x.noPortal === false ? '<span class="tag ac-alerta" title="Este login não está na aba LOGIN do Portal: a pessoa não consegue entrar">sem login no Portal</span>' : x.noPortal ? '<span class="num-sub" style="display:inline">✔ entra no Portal</span>' : ''}</td>
+                        <td class="ac-acoes"><button class="btn btn-primario btn-pequeno hidden" id="ac-s-${i}" onclick="salvarLinhaAcesso(${i})">Salvar</button>
+                            ${sou ? '' : `<button class="btn btn-secundario btn-pequeno ac-remover" onclick="removerAcesso(${i})" title="Tirar da aba ACESSO: a pessoa passa a só ver">Remover</button>`}</td></tr>`; }).join('')
+                }</tbody></table></div>`;
+            // usuários externos: só para ver (são criados e liberados no Portal de Links)
+            const ex = r.externos || [];
+            h += `<section class="painel-card" style="margin-top:14px"><div class="pc-nome">🌐 Usuários externos <span class="num-sub" style="display:inline">· criados no Portal de Links · sempre só leitura</span></div>
+                ${!r.centralOk ? '<div class="vazio">Não consegui ler a planilha central de login agora.</div>' : ex.length ? `<div class="tabela"><table class="mini-tabela ac-tab"><thead><tr><th>Login</th><th>Nome</th><th>Situação neste site</th></tr></thead><tbody>${
+                    ex.map(e => `<tr><td class="ac-login">${esc(e.usuario)} <span class="tag ac-externo">externo</span></td><td>${esc(e.nome || '—')}</td><td>${e.entra ? '✔ entra (só leitura)' : '<span class="num-sub" style="display:inline">' + esc(e.motivo) + '</span>'}</td></tr>`).join('')
+                }</tbody></table></div>` : '<div class="vazio">Nenhum usuário externo.</div>'}</section>`;
+            $('painel').innerHTML = h;
+            filtrarAcessos();
+        }
+        function filtrarAcessos() {
+            const t = semAcento(buscaAcessos).trim(); let n = 0;
+            document.querySelectorAll('.ac-linha').forEach(tr => { const v = !t || tr.dataset.busca.includes(t); tr.classList.toggle('hidden', !v); if (v) n++; });
+            const c = $('ac-contagem'); if (c) c.textContent = n + ' acesso' + (n === 1 ? '' : 's');
+        }
+        function acessoMudou(i) {
+            const x = acessosDados.acessos[i], b = $('ac-s-' + i); if (!x || !b) return;
+            const mudou = $('ac-p-' + i).value !== x.papel || semAcento($('ac-c-' + i).value) !== semAcento(x.comprador || '');
+            b.classList.toggle('hidden', !mudou);
+        }
+        function gravarAcesso(info, depois) {
+            servidor('salvarAcesso', sessao.token, info).then(r => {
+                if (!r || !r.sucesso) { aviso((r && r.mensagem) || 'Não foi salvo.', true); return; }
+                aviso('✔ ' + r.mensagem, /Atenção/.test(r.mensagem));
+                if (depois) depois();
+                carregarAcessos(false);
+            }).catch(tratarErro);
+        }
+        function salvarLinhaAcesso(i) {
+            const x = acessosDados.acessos[i];
+            gravarAcesso({ linha: x.linha, usuarioOriginal: x.usuario, usuario: x.usuario, papel: $('ac-p-' + i).value, comprador: $('ac-c-' + i).value.trim() });
+        }
+        function novoAcesso() {
+            const usuario = $('ac-n-usuario').value.trim(), papel = $('ac-n-papel').value, comprador = $('ac-n-comprador').value.trim();
+            if (!usuario) { aviso('Digite o login do Portal.', true); $('ac-n-usuario').focus(); return; }
+            gravarAcesso({ linha: 0, usuario, papel, comprador }, () => { $('ac-n-usuario').value = ''; $('ac-n-comprador').value = ''; });
+        }
+        function removerAcesso(i) {
+            const x = acessosDados.acessos[i];
+            if (!confirm('Remover o acesso de ' + x.usuario + '? A pessoa continua entrando no site, mas só para ver.')) return;
+            servidor('excluirAcesso', sessao.token, x.linha, x.usuario).then(r => {
+                if (!r || !r.sucesso) { aviso((r && r.mensagem) || 'Não foi removido.', true); return; }
+                aviso('✔ ' + r.mensagem); carregarAcessos(false);
+            }).catch(tratarErro);
+        }
+
         // ---------------- PRICING (todo o time): alterações da semana e das anteriores, por cluster/comprador/seção, correções ----------------
         var pricingDados = null, pricingSemana = 'atual', pricingPedido = 0, pricingTudo = false;
         var pricingFiltro = { campo: '', valor: '', busca: '', dir: '' };
