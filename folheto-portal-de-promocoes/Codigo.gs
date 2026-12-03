@@ -11,7 +11,7 @@
 //   SSO_CHAVE = a mesma chave dos outros portais
 // Funções terminadas em "_" não podem ser chamadas pelo navegador.
 // =====================================================================
-var VERSAO_PORTAL = 'Versão 27/11 · barra azul 2';
+var VERSAO_PORTAL = 'Versão 02/12 · nome Folheto';
 var ID_PLANILHA_DADOS = 'COLE_AQUI_O_ID_DA_PLANILHA_DE_PROMOCOES';
 var ID_PLANILHA_LOGIN = 'COLE_AQUI_O_ID_DA_PLANILHA_DE_LOGIN';
 
@@ -63,7 +63,7 @@ function doGet(e) {
   template.versao = VERSAO_PORTAL;
 
   var pagina = template.evaluate()
-      .setTitle('Promoções - Grupo Meu Prata')
+      .setTitle('Folheto - Portal de Promoções')
       .addMetaTag('viewport', 'width=device-width, initial-scale=1')
       .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
   definirIcone_(pagina);
@@ -469,7 +469,7 @@ function loginDoPasse_(token) {
   return linha;
 }
 
-var MSG_SEM_ACESSO = "Seu usuário ainda não tem acesso ao Portal de Promoções. Peça ao ADM para incluir você na aba ACESSOS PORTAL.";
+var MSG_SEM_ACESSO = "Seu usuário ainda não tem acesso ao Folheto - Portal de Promoções. Peça ao ADM para incluir você na aba ACESSOS PORTAL.";
 
 // comDados = true: junta os dados da abertura na mesma resposta (login com senha e "manter conectado")
 function montarSessao_(linha, comDados) {
