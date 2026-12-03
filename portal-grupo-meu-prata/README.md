@@ -1,4 +1,4 @@
-# Portal de Links
+# Portal Grupo Meu Prata
 
 Portal interno do Grupo Meu Prata: um web app em Google Apps Script ligado a uma planilha Google.
 Reúne os links de cada setor, abre planilhas e outros portais em abas dentro dele e controla quem vê o quê.
