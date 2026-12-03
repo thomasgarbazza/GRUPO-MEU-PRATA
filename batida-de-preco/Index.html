@@ -440,6 +440,10 @@
         .pr-tab .pr-prod { min-width: 220px; font-weight: 600; color: var(--navy); }
         .pr-tab .pr-prod .num-sub, .pr-tab .pr-passo .num-sub { display: block; font-weight: 400; }
         .pr-rolagem { max-height: 620px; overflow: auto; }
+        .pr-tab tr.pr-abre { cursor: pointer; }
+        .pr-tab tr.pr-abre:hover td { background: #EEF2F8; }
+        .pr-tab tr.pr-abre .ra-abrir { font-size: 11px; font-weight: 600; color: var(--steel); opacity: 0; }
+        .pr-tab tr.pr-abre:hover .ra-abrir { opacity: 1; }
         /* caixas: cluster e comprador empilhados numa coluna, divisão na outra · lista e correções lado a lado */
         .pr-grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 12px; align-items: start; }
         .pr-pilha { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -1081,7 +1085,7 @@
                 <span class="slogan">É diferente, é todo seu!</span>
             </div>
             <nav class="nav" id="nav"></nav>
-            <div class="versao-app">Versão 03/12d · pricing pós-finalização</div>
+            <div class="versao-app">Versão 03/12e · pricing abre o produto</div>
         </aside>
         <div class="menu-fundo" onclick="fecharMenu()"></div>
 
@@ -3213,13 +3217,24 @@ ${lista ? '' : thOrdem('unit', `${unid || 'R$/un'}<small>vs grupo</small>`)}
             $('pr-contagem').textContent = vis.length === total ? total.toLocaleString('pt-BR') + ' famílias' : vis.length.toLocaleString('pt-BR') + ' de ' + total.toLocaleString('pt-BR');
             if (!vis.length) { area.innerHTML = '<div class="vazio">Nenhuma alteração com esses filtros.</div>'; return; }
             const LIM = 300, mostra = pricingTudo ? vis : vis.slice(0, LIM);
+            pricingMostradas = mostra;
             area.innerHTML = `<div class="tabela pr-rolagem"><table class="mini-tabela pr-tab"><thead><tr><th>Cluster</th><th>Produto</th><th>Comprador</th><th>Divisão</th><th>Atual → Novo</th><th>Variação</th><th>Origem</th><th>Etiq.</th></tr></thead><tbody>${
-                mostra.map(x => { const v = varPct(x);
-                    return `<tr><td>${esc(nomeCurtoCluster(x.cluster))}</td><td class="pr-prod">${esc(x.desc)}${x.promo ? ' <span class="tag promo">🔥 promo</span>' : ''}<span class="num-sub">Cód ${esc(x.cod)}${x.codFam && String(x.codFam) !== String(x.cod) ? ' · família ' + esc(x.codFam) : ''}</span></td>
+                mostra.map((x, i) => { const v = varPct(x);
+                    return `<tr class="pr-abre" onclick="abrirProdutoPricing(${i})" title="Abrir no ${esc(nomeCurtoCluster(x.cluster))}"><td>${esc(nomeCurtoCluster(x.cluster))}</td><td class="pr-prod">${esc(x.desc)} <span class="ra-abrir">abrir ›</span>${x.promo ? ' <span class="tag promo">🔥 promo</span>' : ''}<span class="num-sub">Cód ${esc(x.cod)}${x.codFam && String(x.codFam) !== String(x.cod) ? ' · família ' + esc(x.codFam) : ''}</span></td>
                         <td>${esc(x.comprador || '—')}</td><td>${esc(x.divisao || '—')}${x.secao ? `<span class="num-sub">${esc(x.secao)}</span>` : ''}</td><td class="pr-preco">${brl(x.atual)} → <b>${brl(x.novo)}</b></td>
                         <td class="pr-preco ${v > 0 ? 'txt-sobe' : 'txt-desce'}"><b>${v > 0 ? '+' : '−'}${pct(Math.abs(v))}</b></td>
                         <td><span class="num-sub" style="display:inline">${/COMPRADOR/.test(x.origem) ? '✏️ comprador' : '⚙ sistema'}</span></td><td>${x.etiq || 1}</td></tr>`; }).join('')
                 }</tbody></table></div>${vis.length > mostra.length ? `<div style="text-align:center;margin-top:8px"><button class="btn btn-secundario btn-pequeno" onclick="pricingTudo=true;desenharListaPricing()">Mostrar todas as ${vis.length.toLocaleString('pt-BR')}</button></div>` : ''}`;
+        }
+        // clicar num produto da lista: vai para o cluster dele já buscando o produto (pela chave; nas semanas fechadas, pelo código da família)
+        var pricingMostradas = [];
+        function abrirProdutoPricing(i) {
+            const x = pricingMostradas[i]; if (!x) return;
+            const lista = (estado.dados && estado.dados.clusters) || [];
+            const alvo = lista.find(c => c.aba === x.aba) || lista.find(c => String(c.nome).trim() === String(x.cluster).trim()) ||
+                lista.find(c => numeroCluster(c.nome) === numeroCluster(x.cluster));
+            if (!alvo) { aviso('Não achei o cluster ' + x.cluster + ' no site.', true); return; }
+            irParaProduto(alvo.aba, x.chave || String(x.codFam || x.cod));
         }
         async function exportarPricing() {
             if (!pricingDados) return;

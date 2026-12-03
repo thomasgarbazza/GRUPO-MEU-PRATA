@@ -2109,7 +2109,7 @@ function getPricing(token, semana, forcar) {
     abasCluster_(ss).forEach(function (aba) {
       var r = alteracoesDoCluster_(ss, aba, c482, false);
       r.familias.forEach(function (f) {
-        familias.push({ cluster: r.nome, codFam: f.codFam, cod: f.cod, desc: f.desc, depto: f.depto, divisao: f.divisao, secao: f.secao, comprador: f.comprador,
+        familias.push({ cluster: r.nome, aba: r.aba, chave: f.chave, codFam: f.codFam, cod: f.cod, desc: f.desc, depto: f.depto, divisao: f.divisao, secao: f.secao, comprador: f.comprador,
           atual: f.atual, novo: f.novo, origem: f.origem, situacao: f.situacao, promo: !!f.promo, etiq: f.produtos.length, qtd: f.qtd || 0 });
       });
     });
