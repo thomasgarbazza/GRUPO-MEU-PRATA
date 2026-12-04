@@ -50,9 +50,9 @@ var SESSAO_HORAS = 10;
 // O externo entra aqui se ATIVO = SIM e a coluna PROJETOS LIBERADOS tiver o ID deste projeto (trecho do link entre /s/ e /exec).
 // Ele só CONSULTA. Exceção por pessoa, marcada pelo ADM no Portal de Links: se a coluna PROJETOS QUE ALTERAM (H)
 // tiver o ID deste projeto, a pessoa também lança férias e afastamentos (nunca edita quadro nem aprova).
-var PLANILHA_LOGIN_ID = '13vEMWYvJKSSylhoUSYg7KLf_bi-DQMw8ruRq7cdbJ-Y';
+var PLANILHA_LOGIN_ID = 'COLE_AQUI_ID_DA_PLANILHA_CENTRAL_DE_LOGIN';
 var ABA_EXTERNOS = 'USUARIOS EXTERNOS';
-var ID_IMPLANTACAO = 'AKfycbzdA_as3uylsfiHLd0i7pHBZuB6fAthNTIkWRHEWK3jm7MoxxdxoJgPktxfcchbwK9U';
+var ID_IMPLANTACAO = 'COLE_AQUI_ID_DA_IMPLANTACAO';
 var EXTERNOS_CACHE_SEG = 300;
 
 // NÍVEIS DE ACESSO POR PROJETO (usuários da aba LOGIN), definidos pelo ADM no Portal de Links.
@@ -174,7 +174,7 @@ function descreverSessao_(a, token) {
     podeEditar: podeEditar_(a),
     autQuadro: podeAutorizarQuadro_(a),            // pode criar posição nova (aumento de quadro)
     aprFerias: podeAprovarFerias_(a),              // aprova / recusa férias
-    podeParam: podeAlterarParametros_(a),          // altera a tela 🛠 Parâmetros
+    podeParam: podeAlterarParametros_(a),          // altera a tela Parâmetros
     feriasComAprovacao: feriasPrecisamAprovacao_(), // férias lançadas ficam pendentes até alguém aprovar
     externo: !!a.externo,                           // usuário externo (criado no Portal de Links)
     externoLanca: !!a.externo && !!a.podeAlterar,   // externo liberado no Portal para lançar férias/afastamentos
@@ -191,7 +191,7 @@ function descreverSessao_(a, token) {
 // A pasta precisa estar compartilhada como "Qualquer pessoa com o link: Leitor".
 // Na 1ª vez, rode testarFotos no editor para autorizar o acesso ao Drive.
 // =====================================================================
-var PASTA_FOTOS = '1Mn7Ryv4Cf0w7BvFD4RluBbYDcFCpz2D6';
+var PASTA_FOTOS = 'COLE_AQUI_ID_DA_PASTA_DE_FOTOS';
 
 function lerFotos_() {
   var cache = CacheService.getScriptCache();
@@ -601,7 +601,7 @@ function listarExternos() {
   chaves.forEach(function (k) {
     var x = mapa[k], s = situacaoExterno_(x);
     var naLogin = logins[k] && k !== '__regras';
-    Logger.log((naLogin ? '⚠ ' : (s.entra ? '✔ ' : '✖ ')) + x.login + (x.nome ? ' (' + x.nome + ')' : '') + ' — ' +
+    Logger.log((naLogin ? 'ATENCAO: ' : (s.entra ? 'OK: ' : 'NAO: ')) + x.login + (x.nome ? ' (' + x.nome + ')' : '') + ' — ' +
       (naLogin ? 'também está na aba LOGIN: vale o cadastro da LOGIN' : (s.entra ? 'ENTRA: ' : 'NÃO ENTRA: ') + s.motivo +
         (s.entra ? (x.altera.indexOf(idProj) >= 0 ? ' · pode lançar férias e afastamentos' : ' · só consulta') : '')));
   });
@@ -621,9 +621,9 @@ function listarNiveis() {
     if (n) definidos++;
     var oQue = !a.ativo ? 'bloqueado na LOGIN' : a.perfil === 'LOJA' ? 'LOJA — só ' + (a.loja || '(unidade não encontrada!)') :
       (a.nivelProjeto === 'CONSULTA' ? 'CONSULTA — todas, sem alterar' : podeEditar_(a) ? (a.nivelProjeto === 'ADM' ? 'ADM — tudo' : 'EDIÇÃO — edita o quadro') : 'todas as unidades');
-    Logger.log((n ? '● ' : '○ ') + a.login + ' — ' + oQue + (n ? '' : '  (regra de sempre)'));
+    Logger.log((n ? 'DEFINIDO: ' : 'REGRA DE SEMPRE: ') + a.login + ' — ' + oQue + '');
   });
-  Object.keys(niveis).forEach(function (k) { if (!logins[k]) Logger.log('⚠ ' + k + ' tem nível na aba ' + ABA_NIVEIS + ', mas não está na aba LOGIN (não vale aqui)'); });
+  Object.keys(niveis).forEach(function (k) { if (!logins[k]) Logger.log('ATENCAO: ' + k + ' tem nível na aba ' + ABA_NIVEIS + ', mas não está na aba LOGIN (não vale aqui)'); });
   Logger.log(definidos + ' usuário(s) com nível definido no Portal.');
 }
 
@@ -806,7 +806,7 @@ var CAB_CARGOS = ['CARGO', 'SETOR', 'LIGADO A', 'COMO', 'ORDEM', 'NOME NA CAIXA'
 var COMO_VALIDOS = ['', 'RAMO', 'ABAIXO', 'COLADO', 'ESQUERDA', 'DIREITA'];
 
 /**
- * Salva a estrutura dos cargos (tela ⚙ Estrutura do site) na aba CARGOS E SETORES.
+ * Salva a estrutura dos cargos (tela Estrutura do site) na aba CARGOS E SETORES.
  * linhas: [{cargo, setor, ligado, como, ordem, rotulo, sempre}]
  */
 function salvarEstruturaGravar_(token, linhas) {
@@ -1178,7 +1178,7 @@ function salvarQuadroLojaGravar_(token, loja, linhas, motivo, obsUnidade) {
 }
 
 /**
- * Transfere uma pessoa de uma unidade para outra (tela ✎ Editar quadro → ⇄).
+ * Transfere uma pessoa de uma unidade para outra (tela Editar quadro, botão Transferir).
  * - Na origem a posição fica VAGA (a vaga continua existindo).
  * - No destino ocupa a 1ª vaga do cargo escolhido; se não houver, cria a posição no fim do quadro.
  * - Registra TRANSFERIDO PARA / TRANSFERIDO DE na trajetória (a aba DADOS não é alterada).
@@ -1435,7 +1435,7 @@ function buscarTrajetoria(token, nome) {
 
 /**
  * Acha a aba pelo nome ignorando emoji, espaços, acentos e símbolos:
- * "⚠️ OBS_GERENTE", "OBS GERENTE" e "obs_gerente" são a mesma aba. Guarda o resultado por execução.
+ * "OBS_GERENTE com emoji no nome", "OBS GERENTE" e "obs_gerente" são a mesma aba. Guarda o resultado por execução.
  */
 var CACHE_ABAS_ = {};
 function aba_(nome) {
@@ -1804,7 +1804,7 @@ function lerParametros_() {
 /** Quem altera os parâmetros pelo site: quem aprova férias (SIM em APROVA FÉRIAS). Enquanto ninguém estiver marcado, quem edita. */
 function podeAlterarParametros_(a) { if (a.externo) return false; if (a.nivelProjeto === 'ADM') return true; return feriasPrecisamAprovacao_() ? !!a.aprFerias : podeEditar_(a); }
 
-/** Grava os parâmetros pela tela 🛠 Parâmetros. Escreve só a célula VALOR de cada linha. d: { diasFerias } */
+/** Grava os parâmetros pela tela Parâmetros. Escreve só a célula VALOR de cada linha. d: { diasFerias } */
 function salvarParametrosGravar_(token, d) {
   var a = exigirSessao_(token);
   exigirAlteracao_(a, 'PARAM');
@@ -1983,7 +1983,7 @@ function getAusencias(token, loja) {
  */
 function lancarSituacaoGravar_(token, d) {
   var a = exigirSessao_(token);
-  exigirAlteracao_(a, 'AUSENCIAS');   // externo: só se a tela 🛠 Parâmetros liberar
+  exigirAlteracao_(a, 'AUSENCIAS');   // externo: só se a tela Parâmetros liberar
   var loja = String(d.loja || '').trim();
   if (!podeVerLoja_(a, loja)) throw new Error('Você só pode lançar para a sua unidade.');
   var sit = chave_(d.sit), mot = String(d.sitMot || '').trim().slice(0, 80);

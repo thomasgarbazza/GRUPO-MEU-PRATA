@@ -1132,7 +1132,7 @@
         .barra .busca-topo input::placeholder, .slot-cab .busca-topo input::placeholder { color: var(--steel); }
         .barra .busca-topo input:focus, .slot-cab .busca-topo input:focus { outline: none; border-color: var(--navy); background: #fff; color: #1C2733; }
         .busca-topo .busca-res { min-width: 300px; }
-        /* dentro do Portal: busca no menu, logo abaixo da Unidade (no menu recolhido vira 🔍) */
+        /* dentro do Portal: busca no menu, logo abaixo da Unidade (no menu recolhido vira a lupa) */
         .menu .busca-topo { margin: 8px 0 2px; flex: none; min-width: 0; }
         .menu .busca-topo input { background: rgba(255,255,255,.14); color: #fff; border: 0; min-height: 42px; }
         .menu .busca-topo input::placeholder { color: #C7D0DE; }
@@ -1140,7 +1140,7 @@
         .menu .busca-topo .busca-res { min-width: 0; }
         @media (min-width: 901px) {
             .menu:not(:hover):not(:focus-within) .busca-topo input, .menu:not(:hover):not(:focus-within) .busca-topo .busca-res { display: none; }
-            .menu:not(:hover):not(:focus-within) .busca-topo::before { content: "🔍"; display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 8px; background: rgba(255,255,255,.1); font-size: 17px; }
+            .menu:not(:hover):not(:focus-within) .busca-topo::before { content: ""; display: block; height: 44px; border-radius: 8px; background: rgba(255,255,255,.1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23DDE4EE' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.500-4.500'/%3E%3C/svg%3E") no-repeat center / 18px 18px; }
         }
         /* rodapé da página: fixo embaixo, na cor do menu */
         .rodape-pag { position: fixed; left: 0; right: 0; bottom: 0; height: var(--rodape-h); z-index: 55; display: flex; align-items: center; justify-content: center; gap: 10px;
@@ -1217,6 +1217,30 @@
             .menu { scrollbar-color: rgba(255,255,255,.35) transparent; }
         }
 
+        /* ícones SVG (padrão: sem emoji) */
+        .ico { width: 1.15em; height: 1.15em; flex: none; display: inline-block; vertical-align: -0.2em; }
+        .ico-b { width: 16px; height: 16px; vertical-align: -3px; }
+        .btn-rh .ic { display: inline-flex; align-items: center; justify-content: center; }
+        .btn-rh .ic .ico-b { width: 19px; height: 19px; }
+        .menu-unid .ic-col .ico-b { width: 20px; height: 20px; }
+        .impr-op .ic .ico-b { width: 28px; height: 28px; color: var(--navy); }
+        .impr-op .ic.ic-dois .ico-b { width: 22px; height: 22px; }
+        .impr-op .ic { letter-spacing: 0; display: inline-flex; justify-content: center; gap: 2px; }
+        .r .bolo .ico-b { width: 12px; height: 12px; color: #BE185D; vertical-align: -2px; }
+        .ferias-pend .ico-b { width: 12px; height: 12px; color: #B45309; }
+        .rs-caixa h3 .ico-b { width: 16px; height: 16px; color: var(--navy); }
+        .rs-aniv h3 .ico-b { color: #DB2777; } .rs-fer h3 .ico-b { color: var(--c-ferias); }
+        .rs-pi .ic .ico-b { width: 15px; height: 15px; color: var(--navy); }
+        .rs-pi.forte .ic .ico-b { color: var(--danger); }
+        .rs-pend-tag .ico-b { width: 11px; height: 11px; vertical-align: -1.5px; }
+        .rs-ok .ico-b, .rs-vazio .ico-b { width: 16px; height: 16px; }
+        .aniv-caixa .t .ico-b, .an-cab-tit .ico-b, .pr-obs-h .ico-b { width: 15px; height: 15px; vertical-align: -2px; }
+        .btn-chamados .ico-b { width: 17px; height: 17px; }
+        .aviso-chamados > .ico-b { width: 18px; height: 18px; flex: none; }
+        .mini .ico-b { width: 13px; height: 13px; vertical-align: middle; }
+        /* busca com lupa desenhada (sem emoji) */
+        input.com-lupa { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C7D0DE' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.500-4.500'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: 11px center !important; background-size: 16px 16px !important; padding-left: 34px !important; }
+
         /* busca de funcionário no menu */
         .busca-func { position: relative; margin-top: 6px; }
         .busca-func input { width: 100%; box-sizing: border-box; min-height: 40px; padding: 8px 10px; border: 0; border-radius: 8px; background: rgba(255,255,255,.12); color: #fff; font-size: 13px; }
@@ -1286,7 +1310,7 @@
         <div class="menu-corpo">
         <div class="slot-portal" id="slot-portal"></div>
         <div class="menu-unid">
-            <span class="ic-col" title="Unidade (passe o mouse para trocar)">🏬</span>
+            <span class="ic-col" title="Unidade (passe o mouse para trocar)" data-ico="loja"></span>
             <div class="unid-campo">
                 <label class="menu-rotulo" for="sel-loja">Unidade</label>
                 <select id="sel-loja"></select>
@@ -1299,22 +1323,22 @@
         </button>
 
         <div class="menu-rotulo">Equipe</div>
-        <button class="btn-rh" onclick="abrirAusencias()" title="Lançar férias, licenças e afastamentos da unidade"><i class="ic">🗓</i><span class="txt">Férias e afastamentos</span></button>
-        <button class="btn-rh" onclick="abrirAniversariantes()" title="Lista de aniversariantes de um período"><i class="ic">🎂</i><span class="txt">Aniversariantes</span></button>
-        <button class="btn-rh so-param" onclick="abrirParametros()" title="Ajustes do site (ex.: dias de aviso das férias)"><i class="ic">🛠</i><span class="txt">Parâmetros</span></button>
-        <button class="btn-rh so-todas" onclick="abrirGeral()" title="Resumo de todas as lojas: vagas, ocupação e liderança"><i class="ic">📊</i><span class="txt">Visão geral das lojas</span></button>
+        <button class="btn-rh" onclick="abrirAusencias()" title="Lançar férias, licenças e afastamentos da unidade"><i class="ic" data-ico="calendario"></i><span class="txt">Férias e afastamentos</span></button>
+        <button class="btn-rh" onclick="abrirAniversariantes()" title="Lista de aniversariantes de um período"><i class="ic" data-ico="bolo"></i><span class="txt">Aniversariantes</span></button>
+        <button class="btn-rh so-param" onclick="abrirParametros()" title="Ajustes do site (ex.: dias de aviso das férias)"><i class="ic" data-ico="ferramenta"></i><span class="txt">Parâmetros</span></button>
+        <button class="btn-rh so-todas" onclick="abrirGeral()" title="Resumo de todas as lojas: vagas, ocupação e liderança"><i class="ic" data-ico="grafico"></i><span class="txt">Visão geral das lojas</span></button>
 
         <div class="menu-grupo menu-rh">
             <div class="menu-rotulo">Gestão</div>
-            <button class="btn-rh" onclick="abrirEditor()" title="Editar o quadro desta unidade"><i class="ic">✎</i><span class="txt">Editar quadro</span></button>
+            <button class="btn-rh" onclick="abrirEditor()" title="Editar o quadro desta unidade"><i class="ic" data-ico="lapis"></i><span class="txt">Editar quadro</span></button>
             <button class="btn-rh" onclick="abrirTrajetoria()" title="Histórico de um funcionário"><i class="ic">⟲</i><span class="txt">Trajetória</span></button>
-            <button class="btn-rh" onclick="abrirEstrutura()" title="Como os cargos aparecem no organograma"><i class="ic">⚙</i><span class="txt">Estrutura</span></button>
-            <button class="btn-rh" onclick="abrirMotivos()" title="Lista de motivos de férias, licença e afastamento"><i class="ic">📋</i><span class="txt">Motivos de afastamento</span></button>
+            <button class="btn-rh" onclick="abrirEstrutura()" title="Como os cargos aparecem no organograma"><i class="ic" data-ico="engrenagem"></i><span class="txt">Estrutura</span></button>
+            <button class="btn-rh" onclick="abrirMotivos()" title="Lista de motivos de férias, licença e afastamento"><i class="ic" data-ico="prancheta"></i><span class="txt">Motivos de afastamento</span></button>
         </div>
 
         </div>
         <div class="menu-rodape">
-            <div class="versao">Versão 02/12 · imprimir lista de experiência</div>
+            <div class="versao">Versão 04/12 · ícones SVG no lugar de emoji</div>
         </div>
     </aside>
     <div class="menu-fundo" onclick="fecharMenu()"></div>
@@ -1356,13 +1380,13 @@
         <button class="menu-btn" onclick="alternarMenu()" aria-label="Menu">☰</button>
         <div class="caminho">Organograma<span class="sep">›</span><b id="caminho-loja"></b></div>
         <div class="busca-func busca-topo">
-            <input id="busca-func" type="search" placeholder="🔍 Buscar funcionário…  ( / )" autocomplete="off">
+            <input id="busca-func" type="search" class="com-lupa" placeholder="Buscar funcionário…  ( / )" autocomplete="off">
             <div class="busca-res" id="busca-res"></div>
         </div>
         <div class="espaco"></div>
         <span class="ao-vivo" title="O organograma se atualiza sozinho"><span class="pulso-dot"></span><span class="sync-status" id="sync-status">Carregando…</span></span>
         <button class="btn btn-secundario btn-refresh" id="btn-refresh" onclick="carregar(true)" title="Buscar alterações da planilha"><span class="icon">↻</span><span class="lbl">Atualizar</span></button>
-        <button class="btn btn-secundario btn-chamados" id="btn-chamados" onclick="abrirChamados()" title="Observações das lojas aguardando resposta" style="display:none">🔔<span class="lbl">Chamados</span><b id="chamados-n">0</b></button>
+        <button class="btn btn-secundario btn-chamados" id="btn-chamados" onclick="abrirChamados()" title="Observações das lojas aguardando resposta" style="display:none"><span data-ico="sino"></span><span class="lbl">Chamados</span><b id="chamados-n">0</b></button>
         <div class="user-chip" id="user-chip"></div>
         <button class="btn btn-secundario btn-sair" onclick="sair()" title="Sair">Sair</button>
       </header>
@@ -1416,9 +1440,9 @@
             </div>
             <div class="modal-body">
                 <div class="impr-opcoes">
-                    <button class="impr-op" onclick="imprimirComo('org')"><span class="ic">🗂</span><b>Organograma</b><small>O quadro da unidade, como hoje (A4 deitado)</small></button>
-                    <button class="impr-op" id="impr-op-lista" onclick="imprimirComo('lista')"><span class="ic">📋</span><b>Lista de experiência</b><small id="impr-lista-sub">Funcionários em experiência, com o fim do 1º e do 2º período</small></button>
-                    <button class="impr-op" id="impr-op-dois" onclick="imprimirComo('dois')"><span class="ic">🗂📋</span><b>Os dois</b><small>Organograma e, na folha seguinte, a lista de experiência</small></button>
+                    <button class="impr-op" onclick="imprimirComo('org')"><span class="ic" data-ico="organograma"></span><b>Organograma</b><small>O quadro da unidade, como hoje (A4 deitado)</small></button>
+                    <button class="impr-op" id="impr-op-lista" onclick="imprimirComo('lista')"><span class="ic" data-ico="prancheta"></span><b>Lista de experiência</b><small id="impr-lista-sub">Funcionários em experiência, com o fim do 1º e do 2º período</small></button>
+                    <button class="impr-op" id="impr-op-dois" onclick="imprimirComo('dois')"><span class="ic ic-dois"><span data-ico="organograma"></span><span data-ico="prancheta"></span></span><b>Os dois</b><small>Organograma e, na folha seguinte, a lista de experiência</small></button>
                 </div>
             </div>
         </div>
@@ -1432,14 +1456,14 @@
                 <h2 id="ed-titulo">Editar quadro</h2>
                 <input id="ed-busca" class="ed-busca" placeholder="Buscar nome ou cargo…">
                 <button class="btn-sec" onclick="edAdicionar()">+ Adicionar posição</button>
-                <button class="btn-sec" onclick="edOrganizar()" title="Ordena por cargo, na ordem do organograma: liderança primeiro (não mexe nos números)">⇅ Organizar</button>
+                <button class="btn-sec" onclick="edOrganizar()" title="Ordena por cargo, na ordem do organograma: liderança primeiro (não mexe nos números)"><span data-ico="ordenar"></span> Organizar</button>
                 <button class="btn-sec" onclick="fecharModal('modal-editor')">Cancelar</button>
                 <button class="btn-primary" id="ed-salvar" onclick="edSalvar()">Salvar quadro</button>
             </div>
             <div class="modal-body">
                 <!-- transferência para outra unidade -->
                 <div class="ed-transf" id="ed-transf">
-                    <div class="ed-transf-tit">⇄ Transferir <b id="tf-nome"></b> <span id="tf-de"></span></div>
+                    <div class="ed-transf-tit"><span data-ico="trocar"></span> Transferir <b id="tf-nome"></b> <span id="tf-de"></span></div>
                     <div class="ed-transf-campos">
                         <label>Para a unidade<select id="tf-destino"></select></label>
                         <label>No cargo<input id="tf-cargo" list="ed-cargos"></label>
@@ -1517,7 +1541,7 @@
                     <option value="ocup">Ordem: menor ocupação primeiro</option>
                     <option value="lid">Ordem: mais vagas de liderança</option>
                 </select>
-                <button class="btn-primary" onclick="vgImprimir()" title="Imprimir ou salvar em PDF (A4 deitado)">🖨 Imprimir</button>
+                <button class="btn-primary" onclick="vgImprimir()" title="Imprimir ou salvar em PDF (A4 deitado)"><span data-ico="impressora"></span> Imprimir</button>
                 <button class="btn-sec" onclick="fecharModal('modal-geral')">Fechar</button>
             </div>
             <div class="modal-body" id="vg-corpo"></div>
@@ -1573,8 +1597,8 @@
         <div class="modal-box" style="max-width:980px">
             <div class="modal-head">
                 <h2>Aniversariantes</h2>
-                <button class="btn-sec" id="an-xlsx" onclick="anivExcel()" title="Baixar a lista em Excel (.xlsx)">⬇ Excel</button>
-                <button class="btn-primary" onclick="anivImprimir()" title="Imprimir ou salvar em PDF">🖨 Imprimir</button>
+                <button class="btn-sec" id="an-xlsx" onclick="anivExcel()" title="Baixar a lista em Excel (.xlsx)"><span data-ico="baixar"></span> Excel</button>
+                <button class="btn-primary" onclick="anivImprimir()" title="Imprimir ou salvar em PDF"><span data-ico="impressora"></span> Imprimir</button>
                 <button class="btn-sec" onclick="fecharModal('modal-aniv')">Fechar</button>
             </div>
             <div class="modal-body">
@@ -1586,7 +1610,7 @@
                         <option value="data">Por loja, em ordem de data</option>
                         <option value="setor">Por loja e setor</option>
                     </select></label>
-                    <div class="an-atalhos"><button class="btn-sec" onclick="anivMesTodas()" title="Todos os aniversariantes do mês, todas as lojas, por data">📅 Mês inteiro</button><button class="btn-sec" onclick="anivAtalho(0)">Este mês</button><button class="btn-sec" onclick="anivAtalho(1)">Próximo mês</button></div>
+                    <div class="an-atalhos"><button class="btn-sec" onclick="anivMesTodas()" title="Todos os aniversariantes do mês, todas as lojas, por data"><span data-ico="calendario"></span> Mês inteiro</button><button class="btn-sec" onclick="anivAtalho(0)">Este mês</button><button class="btn-sec" onclick="anivAtalho(1)">Próximo mês</button></div>
                 </div>
                 <div class="an-cab" id="an-cab"></div>
                 <div id="an-lista"></div>
@@ -1681,6 +1705,97 @@
             </div>
         </div>
     </div>
+    <!-- ÍCONES SVG (padrão dos portais: nada de emoji na tela). Biblioteca igual à do Portal de Links. -->
+    <script>
+        const ICONES = {
+            grafico: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+            maleta: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+            foguete: '<path d="M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9s-2.1-.8-2.9-.1z"/><path d="M12 15l-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22 22 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/>',
+            lampada: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/>',
+            megafone: '<path d="M3 11v2a1 1 0 0 0 1 1h3l8 5V5L7 10H4a1 1 0 0 0-1 1z"/><path d="M18.5 8.5a5 5 0 0 1 0 7"/>',
+            pessoas: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.3 3.1-6 7-6s7 2.7 7 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.3.8 4 2.9 4 5.7"/>',
+            carrinho: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H6"/>',
+            caminhao: '<path d="M1 5h13v11H1zM14 9h4l4 4v3h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',
+            caixa: '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+            ferramenta: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+            balanca: '<path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3.5 3.5 0 0 0 6 0zM19 7l-3 7a3.5 3.5 0 0 0 6 0z"/>',
+            dinheiro: '<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.4-1-1.5-1.5-3-1.5-1.7 0-3 .8-3 2s1 1.8 3 2 3 .8 3 2-1.3 2-3 2c-1.5 0-2.6-.5-3-1.5M12 6v2M12 16v2"/>',
+            loja: '<path d="M3 9l1.5-5h15L21 9M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 12v8h14v-8M10 20v-5h4v5"/>',
+            casa: '<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',
+            estrela: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/>',
+            mensagem: '<path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/>',
+            pasta: '<path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+            link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.5 1.5"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.5-1.5"/>',
+            arquivo: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+            planilha: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/>',
+            prancheta: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6"/>',
+            calendario: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+            mapa: '<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.800 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+            video: '<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/>',
+            imagem: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-9 9"/>',
+            etiqueta: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.500" r="1.2"/>',
+            alvo: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+            telefone: '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+            globo: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z"/>',
+            monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+            escudo: '<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.800-1-8-4.500-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+            livro: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 7h6"/>',
+            folha: '<path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15"/><path d="M5 19c2-5 5-8 9-10"/>',
+            portal: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+            organograma: '<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M5 16v-4h14v4"/>',
+            talheres: '<path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v5M9 3v5M17 3c-2 1-3 3-3 6v4h3zM17 13v8"/>',
+            porcentagem: '<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+            sino: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+            engrenagem: '<circle cx="12" cy="12" r="2.800"/><circle cx="12" cy="12" r="6.800"/><path d="M12 2.500v2.700M12 18.800v2.700M2.500 12h2.700M18.800 12h2.700M5.300 5.300l1.900 1.900M16.800 16.800l1.900 1.900M5.300 18.700l1.900-1.900M16.800 7.200l1.900-1.900"/>',
+            cadeado: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+            coroa: '<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',
+            relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+            // ícones dos BOTÕES
+            lapis: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+            chave: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M13.500 9.500l2 2"/>',
+            lupa: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.500-4.500"/>',
+            recarregar: '<path d="M20 11a8 8 0 1 0-2.300 6.300"/><path d="M20 4v7h-7"/>',
+            fora: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',
+            ampliar: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+            sair: '<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4M19 12H9"/>',
+            organizar: '<rect x="3" y="3" width="8" height="18" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="13" width="7" height="8" rx="1.5"/>',
+            copiar: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+            menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+            mais: '<path d="M12 5v14M5 12h14"/>',
+            calculadora: '<rect x="5" y="3" width="14" height="18" rx="2"/><rect x="8" y="6" width="8" height="3.500" rx=".5"/><path d="M8.500 13.500h.01M12 13.500h.01M15.500 13.500h.01M8.500 17.500h.01M12 17.500h.01M15.500 17.500h.01"/>',
+            trofeu: '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/><path d="M12 14v4M9 18h6M8 21h8"/>',
+            processo: '<path d="M20 11A8 8 0 0 0 6.300 6.300L4 8.500"/><path d="M4 4v4.500h4.500"/><path d="M4 13a8 8 0 0 0 13.700 4.700L20 15.500"/><path d="M20 20v-4.500h-4.500"/><circle cx="12" cy="12" r="2.200"/><path d="M12 8.300v1.500M12 14.200v1.500M8.300 12h1.500M14.200 12h1.500"/>',
+            certo: '<path d="M5 12.500l4.500 4.500L19 7.500"/>',
+            proibido: '<circle cx="12" cy="12" r="9"/><path d="M5.700 5.700l12.600 12.600"/>',
+            pessoa: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.600-7 8-7s8 3 8 7"/>',
+            alerta: '<path d="M12 3L2 20h20z"/><path d="M12 10v4M12 17v.500"/>',
+            xis: '<path d="M6 6l12 12M18 6L6 18"/>',
+            // nota (folha) indo para o sistema (globo da rede) — AUTONOTAS
+            notaenvio: '<path d="M12 21H5.500A1.500 1.500 0 0 1 4 19.500v-15A1.500 1.500 0 0 1 5.500 3H11l4 4v2.500"/><path d="M11 3v4h4"/><path d="M6.500 13h4M8.800 11l2 2-2 2"/><circle cx="17.500" cy="16.500" r="4.500"/><path d="M13 16.500h9M17.500 12c-1.800 1.300-1.800 7.700 0 9c1.800-1.300 1.800-7.700 0-9"/>',
+            // desenhos do Portal de Organograma
+            bolo: '<path d="M4 21h16M5 21v-6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6"/><path d="M5 17c1.500 1 3 1 4.500 0s3-1 4.500 0 3 1 5 0"/><path d="M12 13V9M12 6.500c-.800-.800-.800-2 0-3 .800 1 .800 2.200 0 3z"/>',
+            impressora: '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>',
+            baixar: '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
+            sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/>',
+            predio: '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 21v-4h6v4M8 7h2M14 7h2M8 11h2M14 11h2"/>',
+            ordenar: '<path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/>',
+            trocar: '<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>'
+        };
+        // ícone de BOTÃO / etiqueta: desenho na cor do texto
+        function ib(nome, classe) {
+            return '<svg class="ico ico-b' + (classe ? ' ' + classe : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+                + (ICONES[nome] || '') + '</svg>';
+        }
+        // elementos escritos direto na página: <span data-ico="lapis"></span> vira o desenho
+        function aplicarIconesFixos(raiz) {
+            (raiz || document).querySelectorAll('[data-ico]').forEach(function (el) {
+                if (!el.firstChild) el.innerHTML = ib(el.getAttribute('data-ico'));
+            });
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { aplicarIconesFixos(); });
+        else setTimeout(function () { aplicarIconesFixos(); }, 0);
+    </script>
+
 
 <script>
     // Vem do doGet: { loja, sessao (entrada pelo Portal), erro }
@@ -1912,10 +2027,10 @@
     }
     function caixaAniversariantes(lista, mes) {
         var hoje = new Date();
-        return '<div class="aniv-caixa"><div class="t">🎂 ANIVERSARIANTES DE ' + MESES[mes].toUpperCase() + ' (' + lista.length + ')</div>' +
+        return '<div class="aniv-caixa"><div class="t">' + ib('bolo') + ' ANIVERSARIANTES DE ' + MESES[mes].toUpperCase() + ' (' + lista.length + ')</div>' +
             (lista.length ? lista.map(function (p) {
                 var eHoje = p.nasc.getDate() === hoje.getDate() && mes === hoje.getMonth();
-                return '<div class="av' + (eHoje ? " hoje" : "") + '"><b>' + ("0" + p.nasc.getDate()).slice(-2) + '/' + ("0" + (mes + 1)).slice(-2) + '</b><span>' + esc(p.nome) + '</span><small>' + esc(p.cargo) + '</small>' + (eHoje ? '<i>hoje! 🎉</i>' : '') + '</div>';
+                return '<div class="av' + (eHoje ? " hoje" : "") + '"><b>' + ("0" + p.nasc.getDate()).slice(-2) + '/' + ("0" + (mes + 1)).slice(-2) + '</b><span>' + esc(p.nome) + '</span><small>' + esc(p.cargo) + '</small>' + (eHoje ? '<i>hoje!</i>' : '') + '</div>';
             }).join("") : '<p class="sem-obs">Nenhum aniversariante neste mês' + (BASE.some(function (p) { return p.nasc; }) ? "." : " (preencha a data de nascimento no Editar quadro).") + '</p>') + '</div>';
     }
 
@@ -2091,7 +2206,7 @@
         }
         // 3) tela de login
         sair(INICIO.erro || "");
-        if (INICIO.resumo) el("resumo").innerHTML = '<div class="rs-vazio">🎂 Aniversariantes e férias<br><small>Abra pelo Portal para ver os dados da sua unidade.' + (INICIO.erro ? '<br>' + esc(INICIO.erro) : '') + '</small></div>';
+        if (INICIO.resumo) el("resumo").innerHTML = '<div class="rs-vazio">' + ib('bolo') + ' Aniversariantes e férias<br><small>Abra pelo Portal para ver os dados da sua unidade.' + (INICIO.erro ? '<br>' + esc(INICIO.erro) : '') + '</small></div>';
     }
 
     // ---------- Carregamento + atualização automática ----------
@@ -2229,7 +2344,7 @@
             if (fpend) tip = ' title="' + esc(p.nome + " — férias " + fmtData(p.sitIni) + " a " + fmtData(p.sitFim) + " aguardando aprovação") + '"';
             if (df) tip = ' title="' + esc(p.nome + " — sai de férias em " + df + " dia" + (df === 1 ? "" : "s") + ": " + fmtData(p.sitIni) + " a " + fmtData(p.sitFim)) + '"';
             var fase = faseExperiencia(p), falta = dadosFaltando(p);
-            return '<div class="r ' + cls + (df ? " pre-ferias" : "") + (fase ? " exp exp" + fase : "") + (falta.length ? " falta" : "") + '"' + attrP + tip + '>' + (fase ? '<i class="tag-ex" title="Em experiência — ' + (fase === 1 ? "1º período (até 45 dias)" : "2º período (até 90 dias)") + '">EX</i>' : '') + '<span class="n' + (n && ehLider(p.cargo) ? " lid" : "") + '">' + esc(n) + '</span><span>' + esc(p.nome) + (ehAniversarioHoje(p) ? ' <span class="bolo" title="Aniversário hoje!">🎂</span>' : '') + '</span>' + (df ? '<i class="bola-ferias"></i>' : '') + (fpend ? '<i class="ferias-pend">⏳</i>' : '') + (falta.length ? '<i class="falta-dado" title="Falta preencher: ' + esc(falta.join(" e ")) + '">!</i>' : '') + '</div>';
+            return '<div class="r ' + cls + (df ? " pre-ferias" : "") + (fase ? " exp exp" + fase : "") + (falta.length ? " falta" : "") + '"' + attrP + tip + '>' + (fase ? '<i class="tag-ex" title="Em experiência — ' + (fase === 1 ? "1º período (até 45 dias)" : "2º período (até 90 dias)") + '">EX</i>' : '') + '<span class="n' + (n && ehLider(p.cargo) ? " lid" : "") + '">' + esc(n) + '</span><span>' + esc(p.nome) + (ehAniversarioHoje(p) ? ' <span class="bolo" title="Aniversário hoje!">' + ib('bolo') + '</span>' : '') + '</span>' + (df ? '<i class="bola-ferias"></i>' : '') + (fpend ? '<i class="ferias-pend" title="Férias aguardando aprovação">' + ib('relogio') + '</i>' : '') + (falta.length ? '<i class="falta-dado" title="Falta preencher: ' + esc(falta.join(" e ")) + '">!</i>' : '') + '</div>';
         }).join("");
         var qtd = QTD_RAMO; QTD_RAMO = 0;
         return '<div class="box' + (extraCls || "") + (extraCls ? "" : corSetor(k)) + '"><div class="h' + (qtd ? " com-qtd" : "") + '" title="' + esc(titulo + (qtd ? " — " + qtd + " pessoa(s) no ramo" : "")) + '">' + esc(titulo) +
@@ -2644,8 +2759,8 @@
             caixaObs.className = "pr-obs pr-obs-flutua";
             // cada assunto numa caixa própria: afastados/licenças, observações e (separada, em rosa) aniversariantes do mês
             caixaObs.innerHTML = (foraImp ? '<div class="pr-bloco pr-bloco-fora"><div class="pr-obs-h">AFASTAMENTOS E LICENÇAS — FORA DO ORGANOGRAMA</div><div class="pr-obs-b pr-fora">' + foraImp + '</div></div>' : '') +
-                '<div class="pr-obs-dupla' + (anivImp ? " com-aniv" : "") + '"><div class="pr-col pr-bloco"><div class="pr-obs-h">🔺 OBSERVAÇÕES DA LOJA 🔺</div><div class="pr-obs-b">' + obsLoja + '</div></div>' +
-                (anivImp ? '<div class="pr-col pr-bloco pr-bloco-aniv"><div class="pr-obs-h">🎂 ANIVERSARIANTES DE ' + MESES[new Date().getMonth()].toUpperCase() + '</div><div class="pr-obs-b pr-aniv">' + anivImp + '</div></div>' : '') + '</div>';
+                '<div class="pr-obs-dupla' + (anivImp ? " com-aniv" : "") + '"><div class="pr-col pr-bloco"><div class="pr-obs-h">OBSERVAÇÕES DA LOJA</div><div class="pr-obs-b">' + obsLoja + '</div></div>' +
+                (anivImp ? '<div class="pr-col pr-bloco pr-bloco-aniv"><div class="pr-obs-h">' + ib('bolo') + ' ANIVERSARIANTES DE ' + MESES[new Date().getMonth()].toUpperCase() + '</div><div class="pr-obs-b pr-aniv">' + anivImp + '</div></div>' : '') + '</div>';
             ch.appendChild(caixaObs);
             posicionarObs(ch, caixaObs);
             var w = ch.scrollWidth, h = Math.max(ch.scrollHeight, ch.offsetHeight);
@@ -2830,14 +2945,14 @@
                             '<div class="resp-bot">' +
                                 '<button class="btn-sec" data-a="salvar">Salvar resposta</button>' +
                                 (o.resolvido
-                                    ? '<button class="btn-sec" data-a="reabrir">↺ Reabrir</button>'
-                                    : '<button class="btn-ok" data-a="finalizar">✔ Finalizar</button>') +
+                                    ? '<button class="btn-sec" data-a="reabrir">' + ib('recarregar') + ' Reabrir</button>'
+                                    : '<button class="btn-ok" data-a="finalizar">' + ib('certo') + ' Finalizar</button>') +
                             '</div>' +
                         '</div>';
                     return '<div class="item' + (o.resolvido ? ' ok' : '') + '"><div class="meta"><b>' + esc(o.gerente) + '</b> · ' + esc(o.data) +
-                        (o.resolvido ? ' <span class="selo-ok">✔ Resolvido</span>' : ' <span class="selo-pend">Pendente</span>') +
+                        (o.resolvido ? ' <span class="selo-ok">✓ Resolvido</span>' : ' <span class="selo-pend">Pendente</span>') +
                         '</div><div class="txt">' + esc(o.obs) + '</div>' +
-                        (!responde && o.retorno ? '<div class="ret">↳ Retorno: ' + esc(o.retorno) + '</div>' : '') +
+                        (!responde && o.retorno ? '<div class="ret">Retorno: ' + esc(o.retorno) + '</div>' : '') +
                         quem + controles + '</div>';
                 }).join("")
                 : '<div class="empty-state">Nenhuma observação registrada para esta loja.</div>';
@@ -2992,7 +3107,7 @@
                 '<td class="c-acoes">' +
                     '<button class="mini" title="Subir" data-a="sobe">▲</button> ' +
                     '<button class="mini" title="Descer" data-a="desce">▼</button> ' +
-                    (podeTransferir ? '<button class="mini tf" title="Transferir para outra unidade" data-a="tf">⇄</button> ' : '') +
+                    (podeTransferir ? '<button class="mini tf" title="Transferir para outra unidade" data-a="tf">' + ib('trocar') + '</button> ' : '') +
                     (o && !mudou && emExperiencia(l) ? '<button class="mini efet" title="Efetivação antecipada (antes dos 90 dias)" data-a="efet">✓</button> ' : '') +
                     '<button class="mini" title="Deixar a vaga em aberto" data-a="vago">∅</button> ' +
                     '<button class="mini del" title="Remover a posição" data-a="del">✕</button>' +
@@ -3049,7 +3164,7 @@
         var nrep = ED.linhas.filter(function (l) { return !marcador(l.nome) && nomes[chave(l.nome)] > 1; })
             .map(function (l) { return l.nome; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
         if (nrep.length) avisos.push("Nomes repetidos: " + nrep.join(", ") + ".");
-        if (Object.keys(semLugar).length) avisos.push("Cargos fora da ⚙ Estrutura: " + Object.keys(semLugar).join(", ") + ".");
+        if (Object.keys(semLugar).length) avisos.push("Cargos fora da Estrutura: " + Object.keys(semLugar).join(", ") + ".");
         // situação sem período completo ou com fim antes do início
         Array.prototype.forEach.call(el("ed-linhas").children, function (tr) {
             var l = ED.linhas[+tr.dataset.i];
@@ -3669,7 +3784,7 @@
         if (!n) { av.style.display = "none"; if (el("modal-cham").classList.contains("aberto")) chamadosDesenhar(); return; }
         var g = chamadosPorLoja(), aqui = (g.mapa[el("sel-loja").value] || []).length;
         av.style.display = "";
-        av.innerHTML = "🔔 <span>" +
+        av.innerHTML = ib("sino") + " <span>" +
             (nObs ? "<b>" + nObs + " observaç" + (nObs === 1 ? "ão" : "ões") + "</b> de loja aguardando resposta" + (aqui ? " — <b>" + aqui + " nesta unidade</b>" : "") : "") +
             (nObs && nFer ? " · " : "") +
             (nFer ? "<b>" + nFer + " férias</b> aguardando aprovação" : "") +
@@ -3692,7 +3807,7 @@
                     '<div class="txt"><b>' + esc(x.p.nome) + '</b> — ' + x.tipo + ': <b>' + fmtData(x.data) + '</b> (<span class="' + (x.dias <= 1 ? "velho" : "") + '">' + quando + '</span>)</div></div>' +
                     (SESSAO.podeEditar ? '<div class="cham-bot"><button class="btn-sec" onclick="expEfetivar(' + i + ')" title="Efetivar agora, antes dos 90 dias">✓ Efetivação antecipada</button></div>' : '') + '</div>';
             }).join("") + '</div>';
-        if (!g.lojas.length && !fer.length && !exp.length) { el("cham-corpo").innerHTML = '<div class="empty-state">Nada aguardando resposta ou aprovação. 👏</div>'; return; }
+        if (!g.lojas.length && !fer.length && !exp.length) { el("cham-corpo").innerHTML = '<div class="empty-state">Nada aguardando resposta ou aprovação.</div>'; return; }
         var hFer = !fer.length ? "" : '<div class="cham-loja ferias"><div class="cham-topo"><h3>Férias aguardando aprovação</h3><span class="qtd">' + fer.length + ' pendente' + (fer.length === 1 ? "" : "s") + '</span></div>' +
             fer.map(function (f, i) {
                 return '<div class="cham-item cham-fer"><div><div class="meta"><b>' + esc(f.loja) + '</b> · ' + esc(f.cargo) + '</div><div class="txt"><b>' + esc(f.nome) + '</b> — ' + esc(f.ini) + ' a ' + esc(f.fim) + (f.motivo ? ' · ' + esc(f.motivo) : '') + '</div></div>' +
@@ -3810,7 +3925,7 @@
         efetivarPessoa(p, function () { fecharModal("modal-pos"); });
     }
 
-    // ---------- Aniversariantes do período (menu 🎂) ----------
+    // ---------- Aniversariantes do período (menu Aniversariantes) ----------
     function abrirAniversariantes() {
         fecharMenu();
         var sel = el("an-loja"), atual = el("sel-loja").value;
@@ -3864,12 +3979,12 @@
         });
         ANIV_LISTA = { lista: lista, de: de, ate: ate, loja: loja };
         var logo = el("logo") ? el("logo").src : "";
-        el("an-cab").innerHTML = '<div class="an-cab-txt"><div class="an-cab-tit">🎂 ANIVERSARIANTES</div>' +
+        el("an-cab").innerHTML = '<div class="an-cab-txt"><div class="an-cab-tit">' + ib('bolo') + ' ANIVERSARIANTES</div>' +
             '<div>Período: <b>' + fmtData(de) + '</b> a <b>' + fmtData(ate) + '</b> · ' + esc(loja || "Todas as unidades") + ' · <b>' + lista.length + '</b> aniversariante' + (lista.length === 1 ? "" : "s") + '</div>' +
             '<div class="an-cab-ger">Gerado em ' + esc(new Date().toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })) + '</div></div>' +
             (logo ? '<div class="an-cab-logo"><img src="' + esc(logo) + '" alt="Grupo Meu Prata"><div>RECURSOS HUMANOS</div></div>' : '');
         if (!lista.length) {
-            el("an-lista").innerHTML = '<div class="empty-state">Nenhum aniversariante neste período' + (BASE.some(function (p) { return p.nasc; }) ? "." : ". A data de nascimento ainda não foi preenchida — use a coluna Nascimento no ✎ Editar quadro.") + '</div>';
+            el("an-lista").innerHTML = '<div class="empty-state">Nenhum aniversariante neste período' + (BASE.some(function (p) { return p.nasc; }) ? "." : ". A data de nascimento ainda não foi preenchida — use a coluna Nascimento no Editar quadro.") + '</div>';
             return;
         }
         // agrupa: unidade → setor → pessoas (por data)
@@ -3884,7 +3999,7 @@
         var cartao = function (x, comSetor) {
             var eHoje = x.d.getDate() === hoje.getDate() && x.d.getMonth() === hoje.getMonth();
             return '<div class="an-card' + (eHoje ? " hoje" : "") + '"><div class="an-dia">' + ("0" + x.d.getDate()).slice(-2) + '<small>' + MES3[x.d.getMonth()] + '</small></div>' +
-                '<div class="an-pes"><b>' + esc(x.p.nome) + (eHoje ? ' 🎉' : '') + '</b><small>' + esc(x.p.cargo) + '</small>' + (comSetor ? '<span class="an-set">' + esc(x.setor) + '</span>' : '') + '</div></div>';
+                '<div class="an-pes"><b>' + esc(x.p.nome) + '' + '</b><small>' + esc(x.p.cargo) + '</small>' + (comSetor ? '<span class="an-set">' + esc(x.setor) + '</span>' : '') + '</div></div>';
         };
         if (el("an-modo").value === "data") {
             // por loja, todos juntos em ordem de data (o setor aparece pequeno em cada cartão)
@@ -3907,7 +4022,7 @@
                         pessoas.map(function (x) {
                             var eHoje = x.d.getDate() === hoje.getDate() && x.d.getMonth() === hoje.getMonth();
                             return '<div class="an-card' + (eHoje ? " hoje" : "") + '"><div class="an-dia">' + ("0" + x.d.getDate()).slice(-2) + '<small>' + MES3[x.d.getMonth()] + '</small></div>' +
-                                '<div class="an-pes"><b>' + esc(x.p.nome) + (eHoje ? ' 🎉' : '') + '</b><small>' + esc(x.p.cargo) + '</small></div></div>';
+                                '<div class="an-pes"><b>' + esc(x.p.nome) + '' + '</b><small>' + esc(x.p.cargo) + '</small></div></div>';
                         }).join("") + '</div></div>';
                 }).join("") + '</div></section>';
         }).join("");
@@ -3985,7 +4100,7 @@
         }).filter(function (x) { return x.d <= limite; }).sort(function (a, b) { return a.d - b.d || a.p.nome.localeCompare(b.p.nome, "pt-BR"); });
         var coord = !!(SESSAO && SESSAO.podeEditar);   // pendências e lembretes: só coordenação para cima
         var ferias = pessoas.filter(function (p) { return p.sit === "FERIAS" && p.sitIni && p.sitFim && (loja || chave(p.loja) !== "ESCRITORIO"); });
-        var PEND = '<br><span class="rs-pend-tag" title="Aguardando aprovação">⏳ pendente</span>';
+        var PEND = '<br><span class="rs-pend-tag" title="Aguardando aprovação">' + ib('relogio') + ' pendente</span>';
         var agora = ferias.filter(function (p) { return p.sitIni <= hoje && hoje <= p.sitFim; }).sort(function (a, b) { return a.sitFim - b.sitFim; });
         var proximas = ferias.filter(function (p) { return p.sitIni > hoje && p.sitIni <= limite; }).sort(function (a, b) { return a.sitIni - b.sitIni; });
         var vazio = function (t) { return '<p class="rs-nada">' + t + '</p>'; };
@@ -3993,16 +4108,16 @@
             '<div class="rs-topo"><span>' + esc(loja || "Todas as unidades") + '</span><small>atualizado às ' + ("0" + h.getHours()).slice(-2) + ':' + ("0" + h.getMinutes()).slice(-2) + '</small></div>' +
             (coord ? pendenciasResumo(loja, hoje, dm) : '') +
             '<div class="rs-grade">' +
-                '<section class="rs-caixa rs-aniv"><h3>🎂 Aniversariantes · hoje e próximos <em>' + aniv.length + '</em></h3><div class="rs-rola">' +
+                '<section class="rs-caixa rs-aniv"><h3>' + ib('bolo') + ' Aniversariantes · hoje e próximos <em>' + aniv.length + '</em></h3><div class="rs-rola">' +
                     (aniv.length ? aniv.map(function (x) {
                         var eHoje = x.d.getTime() === hoje.getTime();
-                        return linha('<b>' + ("0" + x.d.getDate()).slice(-2) + '</b>' + MES3[x.d.getMonth()], x.p, eHoje ? 'hoje! 🎉' : '', eHoje ? "hoje" : "");
+                        return linha('<b>' + ("0" + x.d.getDate()).slice(-2) + '</b>' + MES3[x.d.getMonth()], x.p, eHoje ? 'hoje!' : '', eHoje ? "hoje" : "");
                     }).join("") : vazio(BASE.some(function (p) { return p.nasc; }) ? "Nenhum aniversário nos próximos 30 dias." : "Datas de nascimento ainda não preenchidas.")) +
                 '</div></section>' +
                 '<div class="rs-col">' +
-                '<section class="rs-caixa rs-fer"><h3>🏖 De férias agora <em>' + agora.length + '</em></h3>' +
+                '<section class="rs-caixa rs-fer"><h3>' + ib('sol') + ' De férias agora <em>' + agora.length + '</em></h3>' +
                     (agora.length ? agora.map(function (p) { return linha('volta<b>' + dm(somaDias(p.sitFim, 1)) + '</b>', p, 'até ' + dm(p.sitFim) + (p.pendente ? PEND : '')); }).join("") : vazio("Ninguém de férias hoje.")) +
-                    '<h3 class="rs-sub">📅 Próximos 30 dias <em>' + proximas.length + '</em></h3>' +
+                    '<h3 class="rs-sub">' + ib('calendario') + ' Próximos 30 dias <em>' + proximas.length + '</em></h3>' +
                     (proximas.length ? proximas.map(function (p) {
                         var dias = Math.round((p.sitIni - hoje) / 86400000);
                         return linha('<b>' + dm(p.sitIni) + '</b>', p, dm(p.sitIni) + ' a ' + dm(p.sitFim) + '<br><span>' + (dias === 1 ? "amanhã" : "em " + dias + " dias") + '</span>' + (p.pendente ? PEND : ''), "futuro");
@@ -4019,10 +4134,10 @@
             .filter(function (f) { return f.ini && f.fim; });
         var agora = lista.filter(function (f) { return f.ini <= hoje && hoje <= f.fim; }).sort(function (a, b) { return a.fim - b.fim; });
         var prox = lista.filter(function (f) { return f.ini > hoje; }).sort(function (a, b) { return a.ini - b.ini; });
-        var lin = function (f, txt) { return '<div class="rs-l rs-l2"><div class="rs-p"><b>' + esc(f.nome) + '</b><small>' + esc(f.setor || "—") + '</small></div><div class="rs-x">' + txt + (f.pend ? '<br><span class="rs-pend-tag" title="Aguardando aprovação">⏳ pendente</span>' : '') + '</div></div>'; };
-        return '<section class="rs-caixa rs-escr"><h3>🏢 Escritório de férias <em>' + agora.length + '</em></h3>' +
+        var lin = function (f, txt) { return '<div class="rs-l rs-l2"><div class="rs-p"><b>' + esc(f.nome) + '</b><small>' + esc(f.setor || "—") + '</small></div><div class="rs-x">' + txt + (f.pend ? '<br><span class="rs-pend-tag" title="Aguardando aprovação">' + ib('relogio') + ' pendente</span>' : '') + '</div></div>'; };
+        return '<section class="rs-caixa rs-escr"><h3>' + ib('predio') + ' Escritório de férias <em>' + agora.length + '</em></h3>' +
             (agora.length ? agora.map(function (f) { return lin(f, 'até ' + dm(f.fim)); }).join("") : '<p class="rs-nada">Ninguém do escritório de férias hoje.</p>') +
-            (prox.length ? '<h3 class="rs-sub">📅 Próximos 30 dias <em>' + prox.length + '</em></h3>' + prox.map(function (f) { return lin(f, dm(f.ini) + ' a ' + dm(f.fim)); }).join("") : '') +
+            (prox.length ? '<h3 class="rs-sub">' + ib('calendario') + ' Próximos 30 dias <em>' + prox.length + '</em></h3>' + prox.map(function (f) { return lin(f, dm(f.ini) + ' a ' + dm(f.fim)); }).join("") : '') +
             '</section>';
     }
 
@@ -4034,31 +4149,31 @@
         var obs = SESSAO && SESSAO.podeEditar ? PENDENTES.filter(function (p) { return daLoja(p.loja); }) : [];
         if (obs.length) {
             var velhas = obs.filter(function (p) { return p.dias >= 3; }).length;
-            pend.push({ ic: "💬", t: obs.length + " observaç" + (obs.length === 1 ? "ão" : "ões") + " de loja aguardando resposta", s: velhas ? velhas + " há 3 dias ou mais" : "", forte: velhas > 0 });
+            pend.push({ ic: ib("mensagem"), t: obs.length + " observaç" + (obs.length === 1 ? "ão" : "ões") + " de loja aguardando resposta", s: velhas ? velhas + " há 3 dias ou mais" : "", forte: velhas > 0 });
         }
         // férias aguardando aprovação (quem aprova)
         var fer = SESSAO && SESSAO.aprFerias ? FERIAS_PEND.filter(function (f) { return daLoja(f.loja); }) : [];
-        if (fer.length) pend.push({ ic: "🏖", t: fer.length + " férias aguardando aprovação", s: fer.slice(0, 3).map(function (f) { return f.nome; }).join(", ") + (fer.length > 3 ? "…" : "") });
+        if (fer.length) pend.push({ ic: ib("sol"), t: fer.length + " férias aguardando aprovação", s: fer.slice(0, 3).map(function (f) { return f.nome; }).join(", ") + (fer.length > 3 ? "…" : "") });
         // férias que a loja lançou e ainda não foram aprovadas
         var minhas = BASE.filter(function (p) { return daLoja(p.loja) && p.pendente; });
-        if (minhas.length && !(SESSAO && SESSAO.aprFerias)) pend.push({ ic: "⏳", t: minhas.length + " férias enviadas aguardando o RH aprovar", s: minhas.slice(0, 3).map(function (p) { return p.nome; }).join(", ") });
+        if (minhas.length && !(SESSAO && SESSAO.aprFerias)) pend.push({ ic: ib("relogio"), t: minhas.length + " férias enviadas aguardando o RH aprovar", s: minhas.slice(0, 3).map(function (p) { return p.nome; }).join(", ") });
         // cadastro incompleto
         var faltam = BASE.filter(function (p) { return daLoja(p.loja) && dadosFaltando(p).length; });
-        if (faltam.length) pend.push({ ic: "❗", t: faltam.length + " funcionário" + (faltam.length === 1 ? "" : "s") + " sem data de admissão ou nascimento", s: "preencha no Editar quadro" });
+        if (faltam.length) pend.push({ ic: ib("alerta"), t: faltam.length + " funcionário" + (faltam.length === 1 ? "" : "s") + " sem data de admissão ou nascimento", s: "preencha no Editar quadro" });
         // lembretes: prazos de experiência (45 e 90 dias)
         lembretesExperiencia().filter(function (x) { return daLoja(x.p.loja); }).forEach(function (x) {
-            lemb.push({ ic: "📋", t: x.p.nome + " — " + x.tipo.replace(/ de experiência| \(\d+ dias\)/g, ""), s: (x.dias === 0 ? "hoje" : x.dias === 1 ? "amanhã" : "em " + x.dias + " dias") + " · " + dm(x.data) + (loja ? "" : " · " + x.p.loja), forte: x.dias <= 1 });
+            lemb.push({ ic: ib("prancheta"), t: x.p.nome + " — " + x.tipo.replace(/ de experiência| \(\d+ dias\)/g, ""), s: (x.dias === 0 ? "hoje" : x.dias === 1 ? "amanhã" : "em " + x.dias + " dias") + " · " + dm(x.data) + (loja ? "" : " · " + x.p.loja), forte: x.dias <= 1 });
         });
         // lembretes: aviso prévio terminando em até 7 dias (a pessoa sai do quadro no dia seguinte)
         BASE.filter(function (p) { return daLoja(p.loja) && p.sit === "AVISO" && p.sitFim && chave(p.nome) !== "VAGO"; }).forEach(function (p) {
             var d = Math.round((p.sitFim - hoje) / 86400000);
-            if (d >= 0 && d <= 7) lemb.push({ ic: "🚪", t: p.nome + " — fim do aviso prévio", s: (d === 0 ? "hoje" : d === 1 ? "amanhã" : "em " + d + " dias") + " · " + dm(p.sitFim) + (loja ? "" : " · " + p.loja), forte: d <= 1 });
+            if (d >= 0 && d <= 7) lemb.push({ ic: ib("sair"), t: p.nome + " — fim do aviso prévio", s: (d === 0 ? "hoje" : d === 1 ? "amanhã" : "em " + d + " dias") + " · " + dm(p.sitFim) + (loja ? "" : " · " + p.loja), forte: d <= 1 });
         });
-        if (!pend.length && !lemb.length) return '<div class="rs-ok">✅ Nenhuma pendência ou lembrete para hoje.</div>';
+        if (!pend.length && !lemb.length) return '<div class="rs-ok">' + ib('certo') + ' Nenhuma pendência ou lembrete para hoje.</div>';
         var item = function (x) { return '<div class="rs-pi' + (x.forte ? " forte" : "") + '"><span class="ic">' + x.ic + '</span><div><b>' + esc(x.t) + '</b>' + (x.s ? '<small>' + esc(x.s) + '</small>' : '') + '</div></div>'; };
         return '<section class="rs-caixa rs-pend">' +
-            (pend.length ? '<h3>⚠ Pendências <em>' + pend.length + '</em></h3><div class="rs-plist">' + pend.map(item).join("") + '</div>' : '') +
-            (lemb.length ? '<h3' + (pend.length ? ' class="rs-sub"' : '') + '>🔔 Lembretes <em class="lb">' + lemb.length + '</em></h3><div class="rs-plist">' + lemb.map(item).join("") + '</div>' : '') +
+            (pend.length ? '<h3>Pendências <em>' + pend.length + '</em></h3><div class="rs-plist">' + pend.map(item).join("") + '</div>' : '') +
+            (lemb.length ? '<h3' + (pend.length ? ' class="rs-sub"' : '') + '>' + ib('sino') + ' Lembretes <em class="lb">' + lemb.length + '</em></h3><div class="rs-plist">' + lemb.map(item).join("") + '</div>' : '') +
             '</section>';
     }
 
