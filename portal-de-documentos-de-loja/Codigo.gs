@@ -194,6 +194,7 @@ function retomarSessao(tokenDia) {
 
     var linha = buscarUsuarioLogin_(dados.u);
     if (!linha || marcaDaSenha_(linha.senha) !== dados.s) return { sucesso: false }; // usuário removido ou senha trocada
+    if (permissoes_(linha).bloqueado) return { sucesso: false };                      // acesso retirado pelo ADM
 
     return montarSessao_(linha);
   } catch (erro) {
@@ -209,6 +210,7 @@ function entrarPorToken_(token) {
 
   var linha = buscarUsuarioLogin_(usuario);
   if (!linha) return null; // usuário não cadastrado (ou externo sem este projeto) → pede login normal
+  if (permissoes_(linha).bloqueado) return null; // acesso retirado pelo ADM
 
   registrarHistorico_(linha.nome);
   return montarSessao_(linha);
@@ -218,6 +220,8 @@ function motivoFalhaSSO_(token) {
   if (!temChaveSSO_()) return "a propriedade 'SSO_CHAVE' não está configurada neste projeto (precisa ser a mesma do Portal).";
   var usuario = validarTokenSSO_(token);
   if (!usuario) return 'o passe do Portal não confere (a SSO_CHAVE deste projeto é diferente da do Portal) ou já venceu.';
+  var linha = buscarUsuarioLogin_(usuario);
+  if (linha && permissoes_(linha).bloqueado) return 'o acesso de "' + usuario + '" a este site foi retirado (tela Usuários e acessos).';
   return 'o usuário "' + usuario + '" do Portal não está na aba LOGIN nem liberado para este projeto na aba USUARIOS EXTERNOS.';
 }
 
@@ -446,7 +450,7 @@ function lerNivel_(valor) {
 // monta a resposta de sessão enviada ao site
 // Pode alterar? Só pelo nível da planilha central; externo NUNCA altera.
 function podeEditarLinha_(linha) {
-  return !linha.externo && lerNivel_(linha.nivel) <= NIVEL_MAXIMO_PARA_EDITAR;
+  return permissoes_(linha).podeEditar;
 }
 
 // "Olá, ...": loja = "Loja 08"; demais = 1º nome da coluna NOME (ou do login)
@@ -472,6 +476,7 @@ function montarSessao_(linha) {
     foto: fotoDoUsuario_(linha.nomePessoa || linha.nome), // foto da pasta do Drive (vazio = o site mostra as iniciais)
     nivelAcesso: nivelAcesso,
     podeEditar: podeEditarLinha_(linha),
+    podeDocs: permissoes_(linha).podeDocs,
     token: gerarTokenSSO_(linha.nome), // passe da sessão: vai em toda consulta/alteração
     tokenDia: tokenDia,
     tokenErro: temChaveSSO_() ? "" : "Propriedade 'SSO_CHAVE' não configurada neste projeto."
@@ -487,6 +492,7 @@ function realizarLogin(usuario, senha) {
     // o aviso entre parênteses confirma que esta versão do código (que aceita a senha criptografada) está publicada
     return { sucesso: false, mensagem: "Senha incorreta." + (PERMITIR_ENTRAR_COM_HASH ? " (teste com senha criptografada: ligado)" : "") };
   }
+  if (permissoes_(linha).bloqueado) return { sucesso: false, mensagem: MSG_SEM_ACESSO };
 
   registrarHistorico_(linha.nome);
   return montarSessao_(linha);
@@ -530,13 +536,17 @@ function sessao_(token) {
   if (!usuario) return null;
   var linha = buscarUsuarioLogin_(usuario);
   if (!linha) return null;
-  var nivel = lerNivel_(linha.nivel);
+  var p = permissoes_(linha);
+  if (p.bloqueado) return null; // acesso retirado pelo ADM: perde o acesso mesmo já estando dentro
   return {
     usuario: linha.nome,
-    nivel: nivel,
+    nivel: p.nivel,
     externo: !!linha.externo,
-    podeEditar: podeEditarLinha_(linha),               // externo nunca altera
-    lojas: linha.externo ? null : lojasPermitidas_(linha) // externo só consulta, todas as lojas
+    adm: p.adm,
+    papel: p.papel,
+    podeEditar: p.podeEditar, // externo nunca altera
+    podeDocs: p.podeDocs,
+    lojas: p.lojas            // null = todas as lojas
   };
 }
 
@@ -631,10 +641,16 @@ function pacote_(sessao, base) {
     linhas = linhas.filter(function (r) { return lojaPermitida_(sessao.lojas, lojaETipo_(base.cabecalho, r.v)[0]); });
     historico = historico.filter(function (h) { return lojaPermitida_(sessao.lojas, h[3]); });
   }
+  // documentos anexados (links): só os das lojas que a pessoa vê
+  var documentos = lerDocumentos_(base.planilha).filter(function (d) { return lojaPermitida_(sessao.lojas, d.loja); })
+    .map(function (d) { return { id: d.id, k: chaveDoc_(d.loja, d.tipo), nome: d.nome, link: d.link, quando: d.quando, quem: d.quem }; });
   return {
     ok: true,
     token: gerarTokenSSO_(sessao.usuario), // passe renovado a cada consulta
     podeEditar: sessao.podeEditar,
+    podeDocs: !!sessao.podeDocs,
+    adm: !!sessao.adm,
+    documentos: documentos,
     usuarioDeLoja: !!sessao.lojas, // vê só a(s) própria(s) loja(s): o site abre direto em "Por loja"
     cabecalho: base.cabecalho,
     calc: base.calc,
@@ -968,6 +984,283 @@ function fotoDoUsuario_(nomeUsuario) {
     return '';
   }
 }
+
+// =====================================================================
+// 7b. QUEM VÊ E FAZ O QUÊ (tela "Usuários e acessos", só ADM)
+// O ADM escolhe, pessoa por pessoa, o acesso e as lojas que ela vê. Fica na aba "ACESSOS ALVARAS" da planilha
+// de alvarás (USUÁRIO · ACESSO · LOJAS · ALTERADO EM · ALTERADO POR). Quem não está na aba segue a regra padrão:
+// nível até NIVEL_MAXIMO_PARA_EDITAR altera; os demais consultam; usuário "LOJA…" vê só a própria loja.
+//   ADM (nível 0 na aba LOGIN da planilha central) = tudo, sempre. Externo nunca altera nem anexa documentos.
+// =====================================================================
+var ABA_ACESSOS = 'ACESSOS ALVARAS';
+var ABA_DOCUMENTOS = 'DOCUMENTOS LICENCAS';
+var MSG_SEM_ACESSO = 'Seu acesso a este site foi retirado. Fale com o responsável.';
+// acessos que o ADM pode dar (nome gravado na planilha → código)
+var ACESSOS_GRAVADOS = { PADRAO: 'PADRAO', CONSULTA: 'CONSULTA', DOCUMENTOS: 'DOCUMENTOS', EDICAO: 'EDICAO', SEMACESSO: 'SEM_ACESSO' };
+var ACESSO_NA_PLANILHA = { PADRAO: 'PADRÃO', CONSULTA: 'CONSULTA', DOCUMENTOS: 'DOCUMENTOS', EDICAO: 'EDICAO', SEM_ACESSO: 'SEM ACESSO' };
+
+// Lê a aba ACESSOS ALVARAS (memória rápida de 5 min; esquecida na hora quando o ADM grava)
+function lerAcessos_() {
+  var cache = CacheService.getScriptCache();
+  var salvo = cache.get('acessos_alvaras');
+  if (salvo) { try { return JSON.parse(salvo); } catch (erro) {} }
+  var mapa = {};
+  try {
+    var aba = planilha_().getSheetByName(ABA_ACESSOS);
+    if (aba && aba.getLastRow() > 1) {
+      var dados = aba.getDataRange().getValues();
+      for (var i = 1; i < dados.length; i++) {
+        var login = textoCelula_(dados[i][0]);
+        var papel = ACESSOS_GRAVADOS[normalizar_(dados[i][1])];
+        if (!login || !papel) continue;
+        mapa[normalizarUsuario(login)] = { papel: papel, lojas: textoCelula_(dados[i][2]), linha: i + 1 };
+      }
+    }
+  } catch (erro) {
+    Logger.log('Aba ' + ABA_ACESSOS + ' não lida: ' + erro.message);
+  }
+  guardarNoCache_(cache, 'acessos_alvaras', mapa, 300);
+  return mapa;
+}
+
+function esquecerAcessos_() {
+  try { CacheService.getScriptCache().remove('acessos_alvaras'); } catch (erro) {}
+}
+
+// "TODAS" / vazio -> null (todas); "LOJA 01, LOJA 13 - CD" -> lista
+function lojasDoTexto_(texto) {
+  texto = (texto || '').toString().trim();
+  if (!texto || texto === '*' || /^(TODAS?|TODOS?|TUDO|ESCRITORIO)$/.test(normalizar_(texto))) return null;
+  var lista = [];
+  texto.split(/[,;\n]+/).forEach(function (item) {
+    var nome = normalizar_(item);
+    if (!nome) return;
+    var num = item.match(/\d+/);
+    lista.push({ nome: nome, num: num ? parseInt(num[0], 10) : null });
+  });
+  return lista.length ? lista : null;
+}
+
+// O que a pessoa pode fazer. Sempre calculado aqui no servidor (nunca vem do navegador).
+function permissoes_(linha) {
+  var nivel = lerNivel_(linha.nivel);
+  var adm = !linha.externo && nivel === 0;
+  var regra = adm ? null : (lerAcessos_()[normalizarUsuario(linha.nome)] || null);
+  var papel = adm ? 'ADM' : (regra ? regra.papel : 'PADRAO');
+  if (linha.externo && (papel === 'DOCUMENTOS' || papel === 'EDICAO')) papel = 'CONSULTA'; // externo só consulta
+  var podeEditar = adm || papel === 'EDICAO' || (papel === 'PADRAO' && !linha.externo && nivel <= NIVEL_MAXIMO_PARA_EDITAR);
+  var lojas = null;
+  if (!adm) {
+    if (regra && regra.lojas) lojas = lojasDoTexto_(regra.lojas);
+    else if (!linha.externo) lojas = lojasPermitidas_(linha);
+  }
+  return {
+    adm: adm,
+    papel: papel,
+    nivel: nivel,
+    bloqueado: papel === 'SEM_ACESSO',
+    podeEditar: podeEditar,
+    podeDocs: podeEditar || papel === 'DOCUMENTOS',
+    lojas: lojas
+  };
+}
+
+// ---------------- DOCUMENTOS DAS LICENÇAS (links de PDF e outros arquivos) ----------------
+// Aba "DOCUMENTOS LICENCAS": ID · LOJA · TIPO DE LICENÇA · DOCUMENTO · LINK · INCLUÍDO EM · INCLUÍDO POR
+// O documento fica ligado à licença pela loja + tipo (não pelo nº da linha, que muda quando a planilha é ordenada).
+function chaveDoc_(loja, tipo) {
+  return normalizar_(loja) + '|' + normalizar_(tipo);
+}
+
+function abaDocumentos_(criar) {
+  var planilha = planilha_();
+  var aba = planilha.getSheetByName(ABA_DOCUMENTOS);
+  if (!aba && criar) {
+    aba = planilha.insertSheet(ABA_DOCUMENTOS);
+    aba.getRange('A:G').setNumberFormat('@'); // tudo como texto: nada vira fórmula nem data
+    aba.getRange(1, 1, 1, 7).setValues([['ID', 'LOJA', 'TIPO DE LICENÇA', 'DOCUMENTO', 'LINK', 'INCLUÍDO EM', 'INCLUÍDO POR']]).setFontWeight('bold');
+    aba.setFrozenRows(1);
+  }
+  return aba;
+}
+
+function lerDocumentos_(planilha) {
+  var aba = (planilha || planilha_()).getSheetByName(ABA_DOCUMENTOS);
+  if (!aba || aba.getLastRow() < 2) return [];
+  var dados = aba.getDataRange().getDisplayValues(), lista = [];
+  for (var i = 1; i < dados.length; i++) {
+    var id = textoCelula_(dados[i][0]), link = textoCelula_(dados[i][4]);
+    if (!id || !linkSeguro_(link)) continue;
+    lista.push({ id: id, loja: textoCelula_(dados[i][1]), tipo: textoCelula_(dados[i][2]), nome: textoCelula_(dados[i][3]) || 'Documento',
+      link: link, quando: textoCelula_(dados[i][5]), quem: textoCelula_(dados[i][6]), linha: i + 1 });
+  }
+  return lista;
+}
+
+// só links https (Drive, Docs, site do órgão...): nada de "javascript:" ou outros esquemas
+function linkSeguro_(link) {
+  return /^https:\/\/[^\s"'<>]+$/i.test(link || '') && link.length <= 2000;
+}
+
+// texto que começa com = + - @ viraria fórmula na planilha
+function textoSeguro_(texto) {
+  texto = (texto === null || texto === undefined ? '' : texto).toString().trim();
+  return /^[=+\-@]/.test(texto) ? "'" + texto : texto;
+}
+
+// Incluir documento: d = { loja, tipo, nome, link }
+function salvarDocumento(token, d) {
+  var s = sessao_(token);
+  if (!s) return expirou_();
+  if (!s.podeDocs) return { ok: false, mensagem: 'Seu usuário não tem permissão para anexar documentos.' };
+  d = d || {};
+  var nome = (d.nome || '').toString().trim().substring(0, 120) || 'Documento';
+  var link = (d.link || '').toString().trim();
+  if (!linkSeguro_(link)) return { ok: false, mensagem: 'Cole um link que comece com https:// (ex.: o link do PDF no Google Drive).' };
+
+  var trava = LockService.getScriptLock();
+  trava.waitLock(20000);
+  try {
+    var base = lerBase_();
+    var chave = chaveDoc_(d.loja, d.tipo), reg = null;
+    for (var i = 0; i < base.linhas.length && !reg; i++) {
+      var qt = lojaETipo_(base.cabecalho, base.linhas[i].v);
+      if (chaveDoc_(qt[0], qt[1]) === chave) reg = qt;
+    }
+    if (!reg) return { ok: false, mensagem: 'Esta licença não está mais na planilha. Atualize a página.' };
+    if (!lojaPermitida_(s.lojas, reg[0])) return { ok: false, mensagem: MSG_OUTRA_LOJA };
+
+    var aba = abaDocumentos_(true);
+    var id = 'DOC-' + Utilities.getUuid().replace(/-/g, '').substring(0, 10).toUpperCase();
+    aba.getRange(aba.getLastRow() + 1, 1, 1, 7).setNumberFormat('@')
+      .setValues([[id, textoSeguro_(reg[0]), textoSeguro_(reg[1]), textoSeguro_(nome), link, agoraTexto_(), s.usuario]]);
+    registrarAlteracoes_(base.planilha, [[agoraTexto_(), s.usuario, 'ANEXOU DOCUMENTO', reg[0], reg[1], 'Documento', '', nome + ' — ' + link]]);
+    SpreadsheetApp.flush();
+  } finally {
+    trava.releaseLock();
+  }
+  return pacote_(s);
+}
+
+// Excluir documento (só o link; o arquivo no Drive continua lá)
+function excluirDocumento(token, id) {
+  var s = sessao_(token);
+  if (!s) return expirou_();
+  if (!s.podeDocs) return { ok: false, mensagem: 'Seu usuário não tem permissão para tirar documentos.' };
+
+  var trava = LockService.getScriptLock();
+  trava.waitLock(20000);
+  try {
+    var doc = null;
+    lerDocumentos_().forEach(function (x) { if (x.id === (id || '').toString()) doc = x; });
+    if (!doc) return { ok: false, mensagem: 'Este documento já não está mais na lista. Atualize a página.' };
+    if (!lojaPermitida_(s.lojas, doc.loja)) return { ok: false, mensagem: MSG_OUTRA_LOJA };
+    abaDocumentos_(false).deleteRow(doc.linha);
+    registrarAlteracoes_(planilha_(), [[agoraTexto_(), s.usuario, 'TIROU DOCUMENTO', doc.loja, doc.tipo, 'Documento', doc.nome + ' — ' + doc.link, '']]);
+    SpreadsheetApp.flush();
+  } finally {
+    trava.releaseLock();
+  }
+  return pacote_(s);
+}
+
+// ---------------- TELA "USUÁRIOS E ACESSOS" (só ADM) ----------------
+function textoDasLojas_(lista) {
+  return lista ? lista.map(function (l) { return l.num !== null ? 'Loja ' + (l.num < 10 ? '0' + l.num : l.num) : l.nome; }).join(', ') : 'Todas';
+}
+
+function listarAcessos(token) {
+  var s = sessao_(token);
+  if (!s) return expirou_();
+  if (!s.adm) return { ok: false, mensagem: 'Só o ADM gerencia os acessos.' };
+
+  var tabela = lerTabelaLogin_(), regras = lerAcessos_();
+  var lojas = {};
+  var base = lerBase_();
+  base.linhas.forEach(function (r) { lojas[lojaETipo_(base.cabecalho, r.v)[0]] = true; });
+
+  var pessoas = [];
+  [['padrao', false], ['externos', true]].forEach(function (grupo) {
+    Object.keys(tabela[grupo[0]]).forEach(function (chave) {
+      var r = tabela[grupo[0]][chave];
+      var linha = { nome: r[0], senha: '', nivel: grupo[1] ? NIVEL_EXTERNO : r[2], lojas: grupo[1] ? '' : r[3], nomePessoa: r[4], externo: grupo[1] };
+      var p = permissoes_(linha), regra = regras[chave] || null;
+      pessoas.push({
+        login: r[0],
+        nome: r[4] || '',
+        externo: grupo[1],
+        loja: !grupo[1] && numeroDaLojaNoUsuario_(r[0]) !== null,
+        nivel: grupo[1] ? null : lerNivel_(r[2]),
+        adm: p.adm,
+        papel: p.papel,
+        podeEditar: p.podeEditar,
+        podeDocs: p.podeDocs,
+        lojasVe: textoDasLojas_(p.lojas),
+        regraLojas: regra ? regra.lojas : ''
+      });
+    });
+  });
+  pessoas.sort(function (a, b) {
+    var ga = a.adm ? 0 : a.externo ? 3 : a.loja ? 2 : 1, gb = b.adm ? 0 : b.externo ? 3 : b.loja ? 2 : 1;
+    return ga - gb || (a.nome || a.login).localeCompare(b.nome || b.login, 'pt-BR', { numeric: true });
+  });
+  return { ok: true, token: gerarTokenSSO_(s.usuario), pessoas: pessoas, lojas: Object.keys(lojas).sort(function (a, b) { return a.localeCompare(b, 'pt-BR', { numeric: true }); }) };
+}
+
+// d = { usuario, papel: 'PADRAO'|'CONSULTA'|'DOCUMENTOS'|'EDICAO'|'SEM_ACESSO', lojas: '' (todas/padrão) ou 'LOJA 01, LOJA 02' }
+function salvarAcesso(token, d) {
+  var s = sessao_(token);
+  if (!s) return expirou_();
+  if (!s.adm) return { ok: false, mensagem: 'Só o ADM gerencia os acessos.' };
+  d = d || {};
+  var alvo = buscarUsuarioLogin_(d.usuario || '');
+  if (!alvo) return { ok: false, mensagem: 'Usuário não encontrado na planilha central.' };
+  if (!alvo.externo && lerNivel_(alvo.nivel) === 0) return { ok: false, mensagem: 'ADM tem acesso total e não muda por aqui.' };
+  var papel = (d.papel || 'PADRAO').toString();
+  if (['PADRAO', 'CONSULTA', 'DOCUMENTOS', 'EDICAO', 'SEM_ACESSO'].indexOf(papel) === -1) return { ok: false, mensagem: 'Acesso inválido.' };
+  if (alvo.externo && (papel === 'DOCUMENTOS' || papel === 'EDICAO')) return { ok: false, mensagem: 'Usuário externo só pode consultar.' };
+
+  // lojas: só nomes que existem na planilha
+  var base = lerBase_(), existentes = {};
+  base.linhas.forEach(function (r) { var l = lojaETipo_(base.cabecalho, r.v)[0]; existentes[normalizar_(l)] = l; });
+  var lojas = [];
+  (d.lojas || '').toString().split(/[,;\n]+/).forEach(function (x) { var n = normalizar_(x); if (n && existentes[n] && lojas.indexOf(existentes[n]) === -1) lojas.push(existentes[n]); });
+  var textoLojas = lojas.join(', ');
+
+  var trava = LockService.getScriptLock();
+  trava.waitLock(20000);
+  try {
+    var planilha = planilha_();
+    var aba = planilha.getSheetByName(ABA_ACESSOS);
+    if (!aba) {
+      aba = planilha.insertSheet(ABA_ACESSOS);
+      aba.getRange('A:E').setNumberFormat('@');
+      aba.getRange(1, 1, 1, 5).setValues([['USUÁRIO', 'ACESSO', 'LOJAS', 'ALTERADO EM', 'ALTERADO POR']]).setFontWeight('bold');
+      aba.setFrozenRows(1);
+    }
+    esquecerAcessos_();
+    var regra = lerAcessos_()[normalizarUsuario(alvo.nome)] || null;
+    var antes = regra ? (ACESSO_NA_PLANILHA[regra.papel] + (regra.lojas ? ' · ' + regra.lojas : '')) : 'PADRÃO';
+    var depois;
+    if (papel === 'PADRAO' && !textoLojas) {
+      if (regra) aba.deleteRow(regra.linha); // volta à regra padrão
+      depois = 'PADRÃO';
+    } else {
+      // "PADRÃO" com lojas escolhidas: continua seguindo o nível para alterar, só limita as lojas
+      var gravar = [[alvo.nome, ACESSO_NA_PLANILHA[papel], textoLojas, agoraTexto_(), s.usuario]];
+      if (regra) aba.getRange(regra.linha, 1, 1, 5).setNumberFormat('@').setValues(gravar);
+      else aba.getRange(aba.getLastRow() + 1, 1, 1, 5).setNumberFormat('@').setValues(gravar);
+      depois = gravar[0][1] + (textoLojas ? ' · ' + textoLojas : '');
+    }
+    esquecerAcessos_();
+    registrarAlteracoes_(planilha, [[agoraTexto_(), s.usuario, 'ALTEROU ACESSO', '', '', alvo.nome, antes, depois]]);
+    SpreadsheetApp.flush();
+  } finally {
+    trava.releaseLock();
+  }
+  return listarAcessos(token);
+}
+
 
 // =====================================================================
 // 8. FUNÇÕES PARA RODAR NO EDITOR (selecione no topo e clique em Executar)

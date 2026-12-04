@@ -459,6 +459,54 @@
         .menu-fundo { display: none; }
         .sidebar.aberta + .menu-fundo { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(7,26,51,.35); }
 
+        /* ---------- DOCUMENTOS DA LICENÇA (coluna da tabela e caixa da ficha) ---------- */
+        .docs-btn { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 14px; border: 1px solid var(--borda); background: #fff; color: var(--navy); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .docs-btn:hover { border-color: var(--navy); }
+        .docs-btn.vazio { color: var(--steel); border-style: dashed; font-weight: 600; }
+        .docs-btn .ico-b { width: 13px; height: 13px; }
+        .ficha-docs { border: 1px solid var(--borda); border-left: 4px solid #2563eb; border-radius: 8px; padding: 12px 16px; margin-bottom: 18px; background: #fff; scroll-margin-top: 10px; }
+        .docs-topo { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--navy); }
+        .docs-topo small { margin-left: auto; color: var(--texto-suave); font-size: 12px; }
+        .docs-lista { list-style: none; margin: 0 0 10px; padding: 0; }
+        .docs-lista li { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--borda); }
+        .docs-lista li:last-child { border-bottom: 0; }
+        .docs-lista a { display: inline-flex; align-items: center; gap: 6px; color: var(--navy); font-weight: 600; text-decoration: none; min-width: 0; }
+        .docs-lista a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .docs-lista a:hover span { text-decoration: underline; }
+        .docs-lista small { color: var(--texto-suave); font-size: 11.5px; margin-left: auto; white-space: nowrap; }
+        .docs-tirar { border: 0; background: none; color: var(--steel); cursor: pointer; padding: 5px; border-radius: 6px; line-height: 0; }
+        .docs-tirar:hover { color: var(--perigo); background: var(--perigo-bg); }
+        .docs-tirar.confirmar { color: #fff; background: var(--perigo); }
+        .docs-vazio { margin: 0; color: var(--texto-suave); font-size: 13px; }
+        .docs-novo { display: grid; grid-template-columns: 1fr 1.6fr auto; gap: 8px; }
+        .docs-novo input { min-height: 40px; }
+        .docs-novo .btn { min-height: 40px; }
+        .ficha-docs .dica { display: block; margin-top: 6px; font-size: 11.5px; color: var(--texto-suave); }
+
+        /* ---------- USUÁRIOS E ACESSOS ---------- */
+        .modal.acesso { max-width: 560px; max-height: calc(100vh - 40px); overflow-y: auto; border-top: 4px solid var(--navy); }
+        .modal.acesso .dica { display: block; margin-top: 6px; font-size: 12px; color: var(--texto-suave); }
+        label.opcao { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; cursor: pointer; text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 500; color: var(--texto); }
+        label.opcao input { width: 16px; height: 16px; accent-color: var(--navy); flex: none; }
+        .acesso-lojas { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 2px 12px; margin-top: 6px; padding: 10px 12px; border: 1px solid var(--borda); border-radius: 8px; max-height: 230px; overflow: auto; }
+        .acesso-lojas label.opcao { font-size: 13px; margin: 0; padding: 3px 0; }
+        .acesso-lojas.desligado { opacity: .45; pointer-events: none; }
+        .tb-acessos .pessoa b { display: block; color: var(--navy); }
+        .tb-acessos .pessoa small { display: block; color: var(--texto-suave); font-size: 12px; text-transform: lowercase; }
+        .tb-acessos .regra { display: block; margin-top: 3px; font-size: 11.5px; color: var(--texto-suave); }
+        .tb-acessos .trava { color: var(--ouro); line-height: 0; display: inline-flex; padding: 6px; }
+        .btn-mini { min-height: 32px; padding: 4px 10px; font-size: 12.5px; }
+        .selo.ac-adm { background: var(--ambar-bg); color: var(--ambar); }
+        .selo.ac-altera { background: var(--sucesso-bg); color: var(--sucesso); }
+        .selo.ac-docs { background: #E7EEFB; color: #1D4ED8; }
+        .selo.ac-consulta { background: var(--info-bg); color: var(--steel); }
+        .selo.ac-bloq { background: var(--perigo-bg); color: var(--perigo); }
+        @media (max-width: 760px) {
+            .docs-novo { grid-template-columns: 1fr; }
+            .docs-lista li { flex-wrap: wrap; }
+            .docs-lista small { margin-left: 0; }
+        }
+
         /* ---------- ÍCONES SVG (padrão: nenhum emoji na tela) ---------- */
         .ico { width: 1.15em; height: 1.15em; flex: none; display: inline-block; vertical-align: -0.2em; }
         .nav-curto { display: inline-flex; align-items: center; justify-content: center; }
@@ -599,7 +647,7 @@
                 <span class="slogan">É diferente, é todo seu!</span>
             </div>
             <nav class="nav" id="nav-setores" tabindex="-1"></nav>
-            <div class="versao-app">Versão 03/12 · dentro do Portal sem foto no menu</div>
+            <div class="versao-app">Versão 04/12 · acessos pelo portal · documentos das licenças</div>
         </aside>
         <div class="menu-fundo" onclick="fecharMenu()"></div>
 
@@ -654,6 +702,8 @@
             <div class="modal-sub" id="ficha-sub"></div>
             <div class="ficha-topo" id="ficha-topo"></div>
             <div class="ficha-calc" id="ficha-calc"></div>
+            <!-- documentos da licença (links de PDF e outros arquivos) -->
+            <div class="ficha-docs hidden" id="ficha-docs"></div>
             <div class="ficha-campos" id="ficha-campos"></div>
             <div class="modal-rodape">
                 <button class="btn btn-perigo" id="btnExcluir" onclick="excluirFicha()">Excluir</button>
@@ -661,6 +711,30 @@
                 <button class="btn btn-primario" id="btnSalvarFicha" onclick="salvarFicha()">Salvar na planilha</button>
             </div>
             <div id="msgFicha" class="mensagem"></div>
+        </div>
+    </div>
+
+    <!-- JANELA "O QUE A PESSOA FAZ" (tela Usuários e acessos, só ADM) -->
+    <div id="modalAcesso" class="modal-bg">
+        <div class="modal acesso" role="dialog" aria-modal="true">
+            <h2 id="acesso-nome">Acesso</h2>
+            <div class="modal-sub" id="acesso-login"></div>
+            <div class="campo">
+                <label for="acesso-papel">O que a pessoa faz neste site</label>
+                <select id="acesso-papel"></select>
+                <span class="dica" id="acesso-dica"></span>
+            </div>
+            <div class="campo">
+                <label>Lojas que ela vê</label>
+                <label class="opcao"><input type="radio" name="acesso-lojas" value="padrao" id="acesso-lojas-padrao"> <span id="acesso-lojas-padrao-txt">Padrão</span></label>
+                <label class="opcao"><input type="radio" name="acesso-lojas" value="escolher" id="acesso-lojas-escolher"> Só as lojas marcadas</label>
+                <div class="acesso-lojas" id="acesso-lojas"></div>
+            </div>
+            <div class="modal-rodape">
+                <button class="btn btn-secundario" onclick="fecharAcesso()">Cancelar</button>
+                <button class="btn btn-primario" id="btnSalvarAcesso" onclick="salvarAcessoTela()">Salvar</button>
+            </div>
+            <div id="msgAcesso" class="mensagem"></div>
         </div>
     </div>
 
@@ -767,7 +841,8 @@
         });
         document.addEventListener('keydown', function(e) {
             if (e.key !== 'Escape') return;
-            if (document.getElementById('modalFicha').style.display === 'flex') fecharFicha();
+            if (document.getElementById('modalAcesso').style.display === 'flex') fecharAcesso();
+            else if (document.getElementById('modalFicha').style.display === 'flex') fecharFicha();
             else fecharModal();
         });
 
@@ -804,6 +879,11 @@
             chave: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M13.500 9.500l2 2"/>',
             sair: '<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4M19 12H9"/>',
             mais: '<path d="M12 5v14M5 12h14"/>',
+            pessoas: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.3 3.1-6 7-6s7 2.7 7 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.3.8 4 2.9 4 5.7"/>',
+            lapis: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+            link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.5 1.5"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.5-1.5"/>',
+            cadeado: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+            xis: '<path d="M6 6l12 12M18 6L6 18"/>',
             menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
             certo: '<path d="M5 12.500l4.500 4.500L19 7.500"/>',
             fora: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>'
@@ -864,6 +944,7 @@
 
         // Digitar na busca: nas telas Licenças e Por loja filtra na hora; nas outras, leva para a lista de licenças
         function aoBuscar() {
+            if (estado.tela === 'acessos') { desenhar(true); return; }
             if (estado.tela !== 'licencas' && estado.tela !== 'lojas') {
                 estado.tela = 'licencas';
                 desenhar();
@@ -978,6 +1059,13 @@
                 r.statusTxt = textoLimpo(valor(r, 'status')) || situacao(r.st).nome;
                 r.busca = normalizarTexto(r.v.join(' '));
             });
+            // documentos anexados: agrupados pela licença (loja + tipo)
+            base.docs = {};
+            (base.documentos || []).forEach(function(d) { (base.docs[d.k] = base.docs[d.k] || []).push(d); });
+            base.linhas.forEach(function(r) {
+                const nomes = docsDa(r).map(d => d.nome).join(' ');
+                if (nomes) r.busca += normalizarTexto(nomes);
+            });
         }
 
         function textoDias(r) {
@@ -1026,6 +1114,14 @@
                 a.onclick = function() { irPara(t.id); };
                 nav.appendChild(a);
             });
+            if (base.adm) {
+                const a = document.createElement('a');
+                a.className = estado.tela === 'acessos' ? 'ativo' : '';
+                a.title = 'Usuários e acessos: quem vê e quem faz o quê (ADM)';
+                a.innerHTML = '<span class="nav-curto">' + svgIcone('pessoas', 'c-azul') + '</span><span class="nav-resto">Usuários e acessos</span>';
+                a.onclick = function() { acessos = null; irPara('acessos'); };
+                nav.appendChild(a);
+            }
             nav.insertAdjacentHTML('beforeend', '<div class="nav-group">Atalhos</div>');
             [['vencido', 'alerta', 'vermelho', 'Vencidos'], ['pendente', 'arquivo', 'vermelho', 'Pendentes'], ['pedir', 'calendario', 'laranja', 'Pedir renovação'], ['andamento', 'recarregar', 'ouro', 'Em andamento']].forEach(function(x) {
                 const a = document.createElement('a');
@@ -1075,6 +1171,7 @@
             if (estado.tela === 'licencas') desenharLicencas();
             else if (estado.tela === 'lojas') desenharLojas();
             else if (estado.tela === 'historico') desenharHistorico();
+            else if (estado.tela === 'acessos') desenharAcessos();
             else desenharPainel();
             if (!soBusca) atualizarNav();
         }
@@ -1169,6 +1266,7 @@
             { id: 'expedicao', titulo: 'Expedição',  chave: r => { const d = paraData(valor(r, 'expedicao')); return d ? d.getTime() : 9e15; } },
             { id: 'termino',   titulo: 'Término',    chave: r => r.fim ? r.fim.getTime() : 9e15 },
             { id: 'status',    titulo: 'Status',     chave: r => situacao(r.st).peso },
+            { id: 'docs',      titulo: 'Documentos', chave: r => -docsDa(r).length },
             { id: 'obs',       titulo: 'Observação', chave: r => valor(r, 'obs') }
         ];
 
@@ -1250,6 +1348,7 @@
                     celula('Expedição', valor(r, 'expedicao'), 'nowrap') +
                     (valor(r, 'termino') ? '<td class="nowrap prazo" data-l="Término"><span>' + esc(valor(r, 'termino')) + '<small class="' + classeDias(r) + '">' + esc(textoDias(r)) + '</small></span></td>' : '<td class="vazia"></td>') +
                     '<td data-l="Status">' + selo(r) + '</td>' +
+                    celulaDocs(r) +
                     (obs ? '<td class="obs" data-l="Obs."><span>' + esc(obs) + '</span></td>' : '<td class="vazia"></td>') +
                     '</tr>';
             });
@@ -1263,6 +1362,8 @@
                 desenhar();
             };
             cartao.querySelector('tbody').onclick = function(e) {
+                const botaoDocs = e.target.closest('.docs-btn');
+                if (botaoDocs) { abrirFicha(Number(botaoDocs.dataset.docs), true); return; }
                 const tr = e.target.closest('tr.lin');
                 if (tr) abrirFicha(Number(tr.dataset.n));
             };
@@ -1310,6 +1411,240 @@
         }
 
         // ---------- HISTÓRICO DE ALTERAÇÕES ----------
+        // =====================================================================
+        // DOCUMENTOS DAS LICENÇAS: links do PDF (e de outros arquivos) de cada licença.
+        // Quem anexa: ADM, quem altera licenças e quem o ADM liberar como "Consulta + documentos" (ex.: jurídico).
+        // O servidor confere tudo de novo; aqui só se mostra o que a pessoa pode fazer.
+        // =====================================================================
+        function chaveDoc(loja, tipo) { return normalizarTexto(loja) + '|' + normalizarTexto(tipo); }
+        function docsDa(r) { return (base.docs && base.docs[chaveDoc(valor(r, 'loja'), valor(r, 'tipo'))]) || []; }
+        function linkOk(link) { return /^https:\/\/[^\s"'<>]+$/i.test(link || ''); }
+
+        function celulaDocs(r) {
+            const n = docsDa(r).length;
+            if (n) return '<td data-l="Documentos"><button class="docs-btn" data-docs="' + r.n + '" title="Ver os documentos desta licença">' + ib('link') + n + (n === 1 ? ' documento' : ' documentos') + '</button></td>';
+            if (base.podeDocs) return '<td data-l="Documentos"><button class="docs-btn vazio" data-docs="' + r.n + '" title="Anexar o link do PDF desta licença">' + ib('mais') + 'Anexar</button></td>';
+            return '<td class="vazia"></td>';
+        }
+
+        function nomeCurto(login) {
+            return capitalizar(String(login || '').split('@')[0].replace(/[._]+/g, ' ').replace(/grupomeuprata|redegerais/ig, '').trim());
+        }
+
+        function desenharDocsFicha(reg, focar) {
+            const caixa = document.getElementById('ficha-docs');
+            if (!reg) { caixa.innerHTML = ''; caixa.classList.add('hidden'); return; }
+            const docs = docsDa(reg);
+            let html = '<div class="docs-topo">' + svgIcone('link', 'c-azul') + '<b>Documentos</b><small>' +
+                (docs.length ? docs.length + (docs.length === 1 ? ' arquivo' : ' arquivos') : 'nenhum anexado') + '</small></div>';
+            if (docs.length) {
+                html += '<ul class="docs-lista">' + docs.map(function(d) {
+                    const quem = [nomeCurto(d.quem), d.quando ? d.quando.split(' ')[0] : ''].filter(Boolean).join(' · ');
+                    return '<li><a href="' + (linkOk(d.link) ? esc(d.link) : '#') + '" target="_blank" rel="noopener" title="Abrir em nova aba">' + ib('arquivo') +
+                        '<span>' + esc(d.nome) + '</span> ↗</a><small>' + esc(quem) + '</small>' +
+                        (base.podeDocs ? '<button class="docs-tirar" data-id="' + esc(d.id) + '" title="Tirar este link da licença (o arquivo no Drive não é apagado)">' + ib('xis') + '</button>' : '') + '</li>';
+                }).join('') + '</ul>';
+            } else if (!base.podeDocs) {
+                html += '<p class="docs-vazio">Nenhum documento anexado a esta licença.</p>';
+            }
+            if (base.podeDocs) {
+                html += '<div class="docs-novo"><input type="text" id="doc-nome" maxlength="120" placeholder="Nome (ex.: Alvará 2026 — PDF)" aria-label="Nome do documento">' +
+                    '<input type="text" id="doc-link" maxlength="2000" placeholder="Link do arquivo (https://drive.google.com/...)" aria-label="Link do documento">' +
+                    '<button class="btn btn-secundario" id="doc-add">' + ib('mais') + '<span class="lbl">Anexar</span></button></div>' +
+                    '<small class="dica">Cole o link do PDF (ou de outro arquivo) no Google Drive. Quem abrir precisa ter acesso ao arquivo no Drive.</small>';
+            }
+            caixa.innerHTML = html;
+            caixa.classList.remove('hidden');
+
+            const botao = document.getElementById('doc-add');
+            if (botao) {
+                botao.onclick = function() { adicionarDocumento(reg); };
+                document.getElementById('doc-link').onkeydown = function(e) { if (e.key === 'Enter') { e.preventDefault(); adicionarDocumento(reg); } };
+            }
+            caixa.querySelectorAll('.docs-tirar').forEach(function(b) {
+                b.onclick = function() {
+                    if (!b.classList.contains('confirmar')) { // segundo clique confirma
+                        b.classList.add('confirmar'); b.title = 'Clique de novo para tirar';
+                        setTimeout(function() { b.classList.remove('confirmar'); }, 4000);
+                        return;
+                    }
+                    tirarDocumento(reg, b.dataset.id, b);
+                };
+            });
+            if (focar) {
+                caixa.scrollIntoView({ block: 'start' });
+                const campo = document.getElementById('doc-link');
+                if (campo && !docs.length) campo.focus();
+            }
+        }
+
+        // depois de gravar: atualiza os dados e redesenha só a caixa de documentos da ficha aberta
+        function depoisDoDocumento(reg, r, textoOk) {
+            if (r.linhas) { receberDados(r, true); if (fichaAtual) fichaAtual.pendente = true; }
+            if (r.ok) {
+                const atual = base.linhas.find(x => x.n === reg.n) || reg;
+                desenharDocsFicha(atual);
+                document.getElementById('msgFicha').innerText = '';
+                avisar(textoOk);
+            } else {
+                erroFicha(r.mensagem || 'Não foi possível gravar.');
+            }
+        }
+
+        function adicionarDocumento(reg) {
+            const nome = document.getElementById('doc-nome').value.trim();
+            const link = document.getElementById('doc-link').value.trim();
+            if (!linkOk(link)) { erroFicha('Cole um link que comece com https:// (ex.: o link do PDF no Google Drive).'); return; }
+            const botao = document.getElementById('doc-add');
+            botao.disabled = true;
+            servidor('salvarDocumento', [{ loja: valor(reg, 'loja'), tipo: valor(reg, 'tipo'), nome: nome, link: link }],
+                function(r) { botao.disabled = false; depoisDoDocumento(reg, r, 'Documento anexado ✓'); },
+                function(msg) { botao.disabled = false; erroFicha('Não foi possível anexar: ' + msg); });
+        }
+
+        function tirarDocumento(reg, id, botao) {
+            botao.disabled = true;
+            servidor('excluirDocumento', [id],
+                function(r) { depoisDoDocumento(reg, r, 'Documento tirado da licença.'); },
+                function(msg) { botao.disabled = false; erroFicha('Não foi possível tirar: ' + msg); });
+        }
+
+        // =====================================================================
+        // USUÁRIOS E ACESSOS (só ADM): quem vê e quem faz o quê neste site
+        // =====================================================================
+        let acessos = null;     // { pessoas, lojas } vindos do servidor
+        let acessoAberto = null;
+        const PAPEL_NOME = {
+            ADM: 'ADM — tudo',
+            PADRAO: 'Padrão (pelo nível da planilha central)',
+            CONSULTA: 'Só consulta',
+            DOCUMENTOS: 'Consulta + anexa documentos',
+            EDICAO: 'Altera licenças e anexa documentos',
+            SEM_ACESSO: 'Sem acesso'
+        };
+
+        function faz(p) {
+            if (p.papel === 'SEM_ACESSO') return ['ac-bloq', 'Sem acesso'];
+            if (p.adm) return ['ac-adm', 'ADM — tudo'];
+            if (p.podeEditar) return ['ac-altera', 'Altera e anexa'];
+            if (p.podeDocs) return ['ac-docs', 'Consulta e anexa'];
+            return ['ac-consulta', 'Só consulta'];
+        }
+
+        function carregarAcessos() {
+            servidor('listarAcessos', [], function(r) {
+                if (!r.ok) { menuContainer.innerHTML = "<p class='vazio'>" + esc(r.mensagem || 'Não foi possível abrir os acessos.') + "</p>"; return; }
+                acessos = { pessoas: r.pessoas || [], lojas: r.lojas || [] };
+                if (estado.tela === 'acessos') desenhar(true);
+            }, function(msg) {
+                menuContainer.innerHTML = "<div class='vazio'><p>Não foi possível abrir os acessos: " + esc(msg) + "</p><button class='btn btn-primario' onclick='acessos = null; desenhar(true)'>↻ Tentar de novo</button></div>";
+            });
+        }
+
+        function desenharAcessos() {
+            pageTitle.innerText = 'Usuários e acessos';
+            pageSubtitle.innerText = 'Quem vê e quem faz o quê neste site. Clique numa pessoa para mudar.';
+            setBreadcrumb([INICIO, { label: 'Usuários e acessos' }]);
+            setVoltar(null);
+            if (!base.adm) { menuContainer.innerHTML = "<p class='vazio'>Só o ADM gerencia os acessos.</p>"; return; }
+            if (!acessos) { menuContainer.innerHTML = "<p class='vazio'>Carregando…</p>"; carregarAcessos(); return; }
+
+            const termo = normalizarTexto(document.getElementById('searchInput').value);
+            const lista = acessos.pessoas.filter(function(p) {
+                return !termo || normalizarTexto([p.nome, p.login, faz(p)[1], p.lojasVe].join(' ')).indexOf(termo) !== -1;
+            });
+            const contagem = {};
+            acessos.pessoas.forEach(function(p) { const k = faz(p)[1]; contagem[k] = (contagem[k] || 0) + 1; });
+
+            menuContainer.innerHTML = '';
+            const resumo = document.createElement('div');
+            resumo.className = 'filtros';
+            resumo.innerHTML = Object.keys(contagem).map(k => '<span class="chip">' + esc(k) + ' <b>' + contagem[k] + '</b></span>').join('') +
+                '<span class="espaco"></span><span class="total">' + acessos.pessoas.length + ' pessoas</span>';
+            menuContainer.appendChild(resumo);
+
+            const cartao = document.createElement('section');
+            cartao.className = 'cartao';
+            if (!lista.length) { cartao.innerHTML = '<p class="vazio">Ninguém encontrado.</p>'; menuContainer.appendChild(cartao); return; }
+            cartao.innerHTML = '<div class="tabela-wrap"><table class="tb tb-acessos"><thead><tr>' +
+                ['Pessoa', 'Tipo', 'O que faz', 'Lojas que vê', ''].map(t => '<th class="sem-ordem">' + t + '</th>').join('') + '</tr></thead><tbody>' +
+                lista.map(function(p, i) {
+                    const f = faz(p);
+                    const tipo = p.adm ? 'ADM' : p.externo ? 'Externo' : p.loja ? 'Loja' : 'Escritório';
+                    const regra = p.adm ? '' : (p.papel === 'PADRAO' ? 'pelo nível' : 'definido aqui');
+                    return '<tr class="' + (p.adm ? '' : 'lin') + '" data-i="' + acessos.pessoas.indexOf(p) + '">' +
+                        '<td class="pessoa" data-l="Pessoa"><b>' + esc(capitalizar(p.nome) || nomeCurto(p.login)) + '</b><small>' + esc(p.login) + '</small></td>' +
+                        '<td data-l="Tipo" class="nowrap">' + esc(tipo) + '</td>' +
+                        '<td data-l="O que faz"><span class="selo ' + f[0] + '">' + esc(f[1]) + '</span>' + (regra ? '<small class="regra">' + regra + '</small>' : '') + '</td>' +
+                        '<td data-l="Lojas que vê">' + esc(p.lojasVe) + '</td>' +
+                        '<td class="nowrap">' + (p.adm ? '<span class="trava" title="ADM tem acesso total">' + ib('cadeado') + '</span>' : '<button class="btn btn-secundario btn-mini">' + ib('lapis') + '<span class="lbl">Alterar</span></button>') + '</td>' +
+                        '</tr>';
+                }).join('') + '</tbody></table></div>';
+            cartao.querySelector('tbody').onclick = function(e) {
+                const tr = e.target.closest('tr.lin');
+                if (tr) abrirAcesso(acessos.pessoas[Number(tr.dataset.i)]);
+            };
+            menuContainer.appendChild(cartao);
+        }
+
+        function abrirAcesso(p) {
+            acessoAberto = p;
+            document.getElementById('acesso-nome').innerText = capitalizar(p.nome) || nomeCurto(p.login);
+            document.getElementById('acesso-login').innerText = p.login + (p.externo ? ' · usuário externo (só pode consultar)' : '');
+            const sel = document.getElementById('acesso-papel');
+            sel.innerHTML = ['PADRAO', 'CONSULTA', 'DOCUMENTOS', 'EDICAO', 'SEM_ACESSO'].map(function(k) {
+                const proibido = p.externo && (k === 'DOCUMENTOS' || k === 'EDICAO');
+                return '<option value="' + k + '"' + (proibido ? ' disabled' : '') + (k === p.papel ? ' selected' : '') + '>' + esc(PAPEL_NOME[k]) + '</option>';
+            }).join('');
+            const dica = function() {
+                const k = sel.value;
+                document.getElementById('acesso-dica').innerText =
+                    k === 'PADRAO' ? 'Segue a regra de sempre: nível 0 e 1 alteram; os demais só consultam.' :
+                    k === 'DOCUMENTOS' ? 'Vê as licenças e pode anexar/tirar links de documentos (ex.: responsável do jurídico).' :
+                    k === 'EDICAO' ? 'Pode incluir, alterar e excluir licenças e anexar documentos.' :
+                    k === 'SEM_ACESSO' ? 'Não entra mais neste site (nem pelo Portal).' : 'Só vê; não altera nada.';
+            };
+            sel.onchange = dica; dica();
+
+            // lojas: "padrão" (todas, ou a loja do login) ou só as marcadas
+            const marcadas = (p.regraLojas || '').split(/\s*,\s*/).filter(Boolean).map(normalizarTexto);
+            document.getElementById('acesso-lojas-padrao-txt').innerText = p.loja ? 'Padrão: só a loja do login' : 'Todas as lojas';
+            document.getElementById('acesso-lojas').innerHTML = acessos.lojas.map(function(l) {
+                return '<label class="opcao"><input type="checkbox" value="' + esc(l) + '"' + (marcadas.indexOf(normalizarTexto(l)) !== -1 ? ' checked' : '') + '> ' + esc(l) + '</label>';
+            }).join('');
+            const escolher = document.getElementById('acesso-lojas-escolher'), padrao = document.getElementById('acesso-lojas-padrao');
+            (marcadas.length ? escolher : padrao).checked = true;
+            const atualizarLojas = function() { document.getElementById('acesso-lojas').classList.toggle('desligado', !escolher.checked); };
+            escolher.onchange = padrao.onchange = atualizarLojas; atualizarLojas();
+
+            document.getElementById('msgAcesso').innerText = '';
+            document.getElementById('btnSalvarAcesso').disabled = false;
+            document.getElementById('modalAcesso').style.display = 'flex';
+        }
+
+        function fecharAcesso() { document.getElementById('modalAcesso').style.display = 'none'; acessoAberto = null; }
+
+        function salvarAcessoTela() {
+            if (!acessoAberto) return;
+            const msg = document.getElementById('msgAcesso');
+            const escolher = document.getElementById('acesso-lojas-escolher').checked;
+            const lojas = escolher ? [...document.querySelectorAll('#acesso-lojas input:checked')].map(c => c.value) : [];
+            if (escolher && !lojas.length) { msg.className = 'mensagem msg-erro'; msg.innerText = 'Marque pelo menos uma loja (ou escolha a opção padrão).'; return; }
+            const botao = document.getElementById('btnSalvarAcesso');
+            botao.disabled = true;
+            servidor('salvarAcesso', [{ usuario: acessoAberto.login, papel: document.getElementById('acesso-papel').value, lojas: lojas.join(', ') }], function(r) {
+                botao.disabled = false;
+                if (!r.ok) { msg.className = 'mensagem msg-erro'; msg.innerText = r.mensagem || 'Não foi possível salvar.'; return; }
+                acessos = { pessoas: r.pessoas || [], lojas: r.lojas || [] };
+                fecharAcesso();
+                desenhar(true);
+                avisar('Acesso salvo ✓ — já vale, inclusive para quem está dentro.');
+            }, function(erro) {
+                botao.disabled = false;
+                msg.className = 'mensagem msg-erro'; msg.innerText = 'Não foi possível salvar: ' + erro;
+            });
+        }
+
         function desenharHistorico() {
             pageTitle.innerText = 'Histórico de alterações';
             pageSubtitle.innerText = 'Tudo o que foi alterado pelo site, do mais recente para o mais antigo.';
@@ -1341,7 +1676,7 @@
         // célula com fórmula na planilha: o site só mostra (nunca escreve por cima)
         function soLeitura(c, reg) { return !!base.calc[c] || !!(reg && reg.f.charAt(c) === '1'); }
 
-        function abrirFicha(n) {
+        function abrirFicha(n, focoDocs) {
             const reg = n ? base.linhas.find(r => r.n === n) : null;
             if (n && !reg) { avisar('Esta licença não está mais na planilha. Atualize a página.', true); return; }
             fichaAtual = { n: reg ? reg.n : null, antes: reg ? reg.v.slice() : null, pendente: false };
@@ -1364,6 +1699,7 @@
             });
             calc.innerHTML = '<div class="legenda">Calculado pela planilha (fórmulas) — atualiza sozinho ao salvar</div><dl>' + itens + '</dl>';
             calc.classList.toggle('hidden', !itens);
+            desenharDocsFicha(reg);
 
             // campos digitados
             const campos = document.getElementById('ficha-campos');
@@ -1418,6 +1754,12 @@
             travarFicha(false);
             document.getElementById('modalFicha').style.display = 'flex';
             document.querySelector('#modalFicha .modal').scrollTop = 0;
+            // veio do botão "Documentos"/"Anexar" da tabela: abre já na parte dos documentos
+            if (focoDocs && reg) {
+                document.getElementById('ficha-docs').scrollIntoView({ block: 'start' });
+                const campo = document.getElementById('doc-link');
+                if (campo && !docsDa(reg).length) campo.focus();
+            }
         }
 
         // Licença nova: escolhendo uma loja que já existe, endereço e CNPJ vêm preenchidos; o órgão vem pelo tipo
@@ -1546,7 +1888,7 @@
 
         // guarda os dados recebidos; devolve true se algo mudou
         function receberDados(r, semDesenhar) {
-            const dados = { cabecalho: r.cabecalho || [], linhas: r.linhas || [], calc: r.calc || [], historico: r.historico || [], podeEditar: !!r.podeEditar, usuarioDeLoja: !!r.usuarioDeLoja, urlPlanilha: r.urlPlanilha || '' };
+            const dados = { cabecalho: r.cabecalho || [], linhas: r.linhas || [], calc: r.calc || [], historico: r.historico || [], podeEditar: !!r.podeEditar, podeDocs: !!r.podeDocs, adm: !!r.adm, documentos: r.documentos || [], usuarioDeLoja: !!r.usuarioDeLoja, urlPlanilha: r.urlPlanilha || '' };
             const novaAssinatura = JSON.stringify(dados);
             const mudou = novaAssinatura !== assinaturaDados;
             if (mudou) {
@@ -1677,6 +2019,8 @@
             fecharModal();
             document.getElementById('modalFicha').style.display = 'none';
             fichaAtual = null;
+            fecharAcesso();
+            acessos = null;
             fecharMenu();
             document.getElementById('sync-status').innerText = '';
             document.getElementById('searchInput').value = '';

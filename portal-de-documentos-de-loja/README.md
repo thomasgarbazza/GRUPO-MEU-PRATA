@@ -13,12 +13,17 @@ de legalização das lojas: alvarás de funcionamento, alvarás sanitários e AV
 - **Modo painel** (`?painel=1`): só o resumo, para uma caixa da tela inicial do Portal de Links.
 - **Dentro do Portal** (numa aba do Portal de Links): a barra de cima e o rodapé deste site somem e a busca desce
   para o cabeçalho. Liga sozinho (o site percebe as molduras do Portal) ou com `?portal=1` no link.
+- **Documentos das licenças**: coluna "Documentos" ao lado do Status. Quem tem permissão anexa o link do PDF
+  (e de outros arquivos) em cada licença; todos os que veem a licença abrem os links. Fica na aba `DOCUMENTOS LICENCAS`.
+- **Usuários e acessos** (só ADM): para cada pessoa, o que ela faz (Só consulta / Consulta + anexa documentos /
+  Altera licenças e anexa documentos / Sem acesso / Padrão pelo nível) e quais lojas vê. Fica na aba `ACESSOS ALVARAS`.
 - Visual no padrão: barra de cima azul-marinho, menu recolhido com ícones, **ícones SVG e nenhum emoji na tela**.
 
 ## Acesso
 - Login lido (só leitura) da aba `LOGIN` da planilha central do Portal, com login único (SSO) entre os portais.
 - Usuários externos lidos da aba `USUARIOS EXTERNOS` (entram só consultando, quando o projeto está liberado para eles).
-- Altera quem tem nível até `NIVEL_MAXIMO_PARA_EDITAR` (hoje: 0 e 1). Usuário de loja (`LOJA1…`) vê só a própria loja.
+- Regra padrão: altera quem tem nível até `NIVEL_MAXIMO_PARA_EDITAR` (hoje: 0 e 1); usuário de loja (`LOJA1…`) vê só a própria loja.
+- ADM (nível 0) faz tudo e muda o acesso de cada pessoa na tela **Usuários e acessos**; o que estiver lá vale por cima da regra padrão.
 
 ## Onde colar os IDs (o repositório é público: os IDs reais não ficam aqui)
 No topo do `Codigo.gs`, troque cada `COLE_AQUI_...`:
