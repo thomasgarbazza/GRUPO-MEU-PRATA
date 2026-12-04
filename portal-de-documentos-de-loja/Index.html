@@ -493,6 +493,12 @@
         .doc-chip.t-apres { background: #FDF1DE; border-color: #F2D3A3; color: #B25A00; }
         .doc-chip.t-img { background: #F1ECFB; border-color: #D6C8F2; color: #6D28D9; }
         .doc-chip.t-arq, .doc-chip.t-mais { background: var(--info-bg); border-color: var(--borda); color: var(--steel); }
+        /* ícone de arquivo (folha colorida com o tipo escrito) */
+        .doc-chip.doc-ico { padding: 0; border: 0; background: none; border-radius: 4px; line-height: 0; transition: transform .12s, filter .12s; }
+        .doc-chip.doc-ico:hover { transform: translateY(-2px); filter: drop-shadow(0 3px 4px rgba(11,37,69,.25)); }
+        .arq-ico { width: 24px; height: 30px; display: block; }
+        .arq-ico-p { width: 18px; height: 23px; flex: none; }
+        .docs-celula { gap: 6px; }
         .doc-mais { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; border: 1px dashed var(--steel-light); background: #fff; color: var(--steel); cursor: pointer; padding: 0; line-height: 0; }
         .doc-mais:hover { border-style: solid; border-color: var(--navy); color: var(--navy); }
         .doc-mais .ico-b { width: 13px; height: 13px; }
@@ -672,7 +678,7 @@
                 <span class="slogan">É diferente, é todo seu!</span>
             </div>
             <nav class="nav" id="nav-setores" tabindex="-1"></nav>
-            <div class="versao-app">Versão 04/12 · documento abre na tela · + para incluir outro</div>
+            <div class="versao-app">Versão 04/12 · ícone de arquivo (PDF) · abre na tela</div>
         </aside>
         <div class="menu-fundo" onclick="fecharMenu()"></div>
 
@@ -1473,11 +1479,22 @@
             const MAX = 3;
             let html = docs.slice(0, MAX).map(function(d) {
                 const tp = tipoDoc(d);
-                return '<button class="doc-chip t-' + tp.classe + '" data-doc="' + esc(d.id) + '" title="Abrir: ' + esc(d.nome) + '">' + ib('arquivo') + tp.rotulo + '</button>';
+                return '<button class="doc-chip doc-ico" data-doc="' + esc(d.id) + '" title="Abrir: ' + esc(d.nome) + '" aria-label="Abrir ' + esc(d.nome) + '">' + iconeArquivo(tp) + '</button>';
             }).join('');
             if (docs.length > MAX) html += '<button class="doc-chip t-mais" data-docs="' + r.n + '" title="Ver todos os documentos">+' + (docs.length - MAX) + '</button>';
             if (base.podeDocs) html += '<button class="doc-mais" data-docs="' + r.n + '" title="Incluir outro documento" aria-label="Incluir outro documento">' + ib('mais') + '</button>';
             return '<td data-l="Documentos"><span class="docs-celula">' + html + '</span></td>';
+        }
+
+        // ÍCONE DE ARQUIVO: folha colorida com a ponta dobrada e o tipo escrito (PDF vermelho, DOC azul, PLAN verde...)
+        const COR_ARQUIVO = { pdf: '#E5252A', doc: '#2B66D9', plan: '#16A34A', apres: '#EA7A0C', img: '#7C3AED', arq: '#64748B' };
+        function iconeArquivo(tp, classe) {
+            const cor = COR_ARQUIVO[tp.classe] || COR_ARQUIVO.arq;
+            const tam = tp.rotulo.length <= 3 ? 12.5 : 9.5;
+            return '<svg class="arq-ico' + (classe ? ' ' + classe : '') + '" viewBox="0 0 40 50" aria-hidden="true" focusable="false">' +
+                '<path d="M5 0h23l12 12v33a5 5 0 0 1-5 5H5a5 5 0 0 1-5-5V5a5 5 0 0 1 5-5z" fill="' + cor + '"/>' +
+                '<path d="M28 0l12 12h-7a5 5 0 0 1-5-5z" fill="#fff" fill-opacity=".5"/>' +
+                '<text x="20" y="35" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="' + tam + '" fill="#fff">' + tp.rotulo + '</text></svg>';
         }
 
         // tipo do arquivo pelo link/nome: PDF, DOC, PLAN, APRES, IMG ou ARQ
@@ -1532,7 +1549,7 @@
             if (docs.length) {
                 html += '<ul class="docs-lista">' + docs.map(function(d) {
                     const quem = [nomeCurto(d.quem), d.quando ? d.quando.split(' ')[0] : ''].filter(Boolean).join(' · ');
-                    return '<li><a class="doc-abrir" data-doc="' + esc(d.id) + '" href="' + (linkOk(d.link) ? esc(d.link) : '#') + '" target="_blank" rel="noopener" title="Abrir na tela">' + ib('arquivo') +
+                    return '<li><a class="doc-abrir" data-doc="' + esc(d.id) + '" href="' + (linkOk(d.link) ? esc(d.link) : '#') + '" target="_blank" rel="noopener" title="Abrir na tela">' + iconeArquivo(tipoDoc(d), 'arq-ico-p') +
                         '<span>' + esc(d.nome) + '</span> ↗</a><small>' + esc(quem) + '</small>' +
                         (base.podeDocs ? '<button class="docs-tirar" data-id="' + esc(d.id) + '" title="Tirar este link da licença (o arquivo no Drive não é apagado)">' + ib('xis') + '</button>' : '') + '</li>';
                 }).join('') + '</ul>';
