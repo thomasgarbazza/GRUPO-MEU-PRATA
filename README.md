@@ -20,6 +20,7 @@ Cada projeto fica em sua própria pasta e é uma página HTML autônoma: basta a
 | [`portal-de-documentos-de-loja`](portal-de-documentos-de-loja/README.md) | Portal de Documentos de Loja (Google Apps Script): alvarás de funcionamento, sanitários e AVCB de cada loja, com painel de vencimentos, consulta por loja (a loja vê só a dela), inclusão e alteração na planilha com histórico, e acesso de usuários externos só para consulta. |
 | [`portal-pedido-de-suprimentos`](portal-pedido-de-suprimentos/README.md) | Portal Pedido de Suprimentos (Google Apps Script): pedido semanal de limpeza e embalagens das lojas, com sugestão pelo consumo, painel da semana, chamados de pedidos atrasados, consolidado e envio em PDF ao fornecedor, rotinas automáticas e acesso de usuários externos só para consulta. |
 | [`portal-controle-de-promotores`](portal-controle-de-promotores/README.md) | Portal Controle de Promotores (Google Apps Script): registro de entrada e saída de promotores nas lojas com cadastro e termo de aceite, código de presença, painel e resumo da loja e do administrador, gestão de visitas e promotores e acesso de usuários externos só para consulta. |
+| [`portal-plano-de-acao-5w2h`](portal-plano-de-acao-5w2h/README.md) | Portal Plano de Ação 5W2H (Google Apps Script): acompanhamento do plano de ação das lojas, com resumo e gráficos de evolução, edição pelo site para quem a Diretoria liberar, relatórios, histórico e acesso de usuários externos só para consulta. |
 
 ## Como usar
 
@@ -36,5 +37,6 @@ Cada projeto fica em sua própria pasta e é uma página HTML autônoma: basta a
 ├── autonotas/
 │   ├── antes-e-agora/index.html
 │   └── fila-automatica/index.html
-└── portal-pesquisa-e-curvas-abc/   (Apps Script)
+├── portal-pesquisa-e-curvas-abc/   (Apps Script)
+└── portal-plano-de-acao-5w2h/   (Apps Script)
 ```
