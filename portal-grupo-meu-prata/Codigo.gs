@@ -4,6 +4,12 @@
 // Configurações do projeto (engrenagem) → Propriedades do script → SSO_CHAVE
 // Funções terminadas em "_" não podem ser chamadas pelo navegador (protege a chave).
 // =====================================================================
+// HORÁRIO DO PORTAL: todas as horas gravadas e mostradas (histórico de acesso, chamados, quem está online) usam este
+// fuso, e não o do projeto do Apps Script (que pode estar em outro país e adiantar ou atrasar as horas).
+// Horário de Brasília = 'America/Sao_Paulo'. Outros: 'America/Manaus', 'America/Cuiaba', 'America/Rio_Branco'.
+var FUSO_PORTAL = 'America/Sao_Paulo';
+function fuso_() { return FUSO_PORTAL; }
+
 var SSO_VALIDADE_HORAS = 8; // tempo que o "passe" entre portais continua válido
 
 function doGet(e) {
@@ -206,7 +212,7 @@ function marcaDaSenha_(senha) {
 function gerarTokenDia_(linha) {
   // validade: até 23:59:59 de hoje, no fuso horário do script
   var agora = new Date();
-  var hms = Utilities.formatDate(agora, Session.getScriptTimeZone(), "HH:mm:ss").split(':');
+  var hms = Utilities.formatDate(agora, fuso_(), "HH:mm:ss").split(':');
   var passados = Number(hms[0]) * 3600 + Number(hms[1]) * 60 + Number(hms[2]);
   var dados = JSON.stringify({ u: linha.nome, s: marcaDaSenha_(linha.senha), exp: agora.getTime() + (86400 - passados) * 1000 });
   var dadosB64 = Utilities.base64EncodeWebSafe(dados, Utilities.Charset.UTF_8);
@@ -591,8 +597,8 @@ function registrarHistorico_(usuario) {
     }
 
     var agora = new Date();
-    var data = Utilities.formatDate(agora, Session.getScriptTimeZone(), "dd/MM/yyyy");
-    var hora = Utilities.formatDate(agora, Session.getScriptTimeZone(), "HH:mm:ss");
+    var data = Utilities.formatDate(agora, fuso_(), "dd/MM/yyyy");
+    var hora = Utilities.formatDate(agora, fuso_(), "HH:mm:ss");
 
     abaHist.appendRow([usuario, data, hora]);
   } catch (erro) {
@@ -639,7 +645,7 @@ function abaSolicitacoesSenha_(criar) {
 }
 
 function agoraTexto_() {
-  return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "dd/MM/yyyy HH:mm:ss");
+  return Utilities.formatDate(new Date(), fuso_(), "dd/MM/yyyy HH:mm:ss");
 }
 
 // Chamada pelo portal (botão "Trocar senha"): registra o pedido; não altera a senha.
@@ -1045,7 +1051,7 @@ function abaRespostasChamados_(criar) {
 
 // datas voltam da planilha como Date, que o google.script.run não consegue entregar ao navegador: vira texto
 function textoData_(valor) {
-  if (valor instanceof Date) return Utilities.formatDate(valor, Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm');
+  if (valor instanceof Date) return Utilities.formatDate(valor, fuso_(), 'dd/MM/yyyy HH:mm');
   return (valor === null || valor === undefined) ? '' : valor.toString();
 }
 
@@ -1619,8 +1625,17 @@ var MSG_OCUPADO = "O portal está ocupado. Tente de novo em instantes.";
 
 // ÚLTIMO ACESSO DE CADA PESSOA, pela aba "HISTORICO DE ACESSO" (A usuário · B data · C hora).
 // Para não ficar lento, lê só as últimas 6000 linhas da aba (cada login grava uma linha).
-// Devolve { usuarioNormalizado: { ts, texto: 'dd/MM/yyyy HH:mm', n30: acessos nos últimos 30 dias } }.
+// Devolve { usuarioNormalizado: { dia: nº do dia do último acesso, texto: 'dd/MM/yyyy HH:mm', n30: acessos nos últimos 30 dias } }.
+// A HORA é lida como aparece escrita na planilha (texto), sem converter fuso: a planilha guarda "10:28:00" como hora
+// e a conversão entre o fuso da planilha e o do projeto adiantava o horário mostrado na tela.
+// O último acesso é a ÚLTIMA LINHA da pessoa (a aba é gravada em ordem), não a maior hora.
 var HISTORICO_LINHAS_LIDAS = 6000;
+
+// número do dia de hoje no horário do portal (dias desde 01/01/1970), para contar "hoje / ontem / há N dias" pelo calendário
+function diaDeHoje_() {
+  var p = Utilities.formatDate(new Date(), fuso_(), 'yyyy-MM-dd').split('-');
+  return Math.floor(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000);
+}
 
 function resumoHistorico_() {
   var mapa = {};
@@ -1629,24 +1644,31 @@ function resumoHistorico_() {
   var ultima = aba.getLastRow();
   if (ultima < 2) return mapa;
   var quantas = Math.min(ultima - 1, HISTORICO_LINHAS_LIDAS);
-  var dados = aba.getRange(ultima - quantas + 1, 1, quantas, 3).getValues();
-  var fuso = Session.getScriptTimeZone(), agora = Date.now(), limite30 = agora - 30 * 86400000;
+  var faixa = aba.getRange(ultima - quantas + 1, 1, quantas, 3);
+  var dados = faixa.getValues(), escrito = faixa.getDisplayValues();
+  // data guardada como data de verdade: é lida no fuso DA PLANILHA (é nele que a planilha guarda o dia)
+  var fusoPlanilha = fuso_();
+  try { fusoPlanilha = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone() || fusoPlanilha; } catch (erro) {}
+  var limite30 = diaDeHoje_() - 30;
   var dois = function (n) { return (n < 10 ? '0' : '') + n; };
   var ehData = function (x) { return Object.prototype.toString.call(x) === '[object Date]'; };
   for (var i = 0; i < dados.length; i++) {
     var quem = dados[i][0] ? normalizarUsuario(dados[i][0]) : '';
     if (!quem) continue;
-    // data: a planilha pode ter guardado como data de verdade ou como texto "dd/MM/yyyy"
-    var d = dados[i][1], h = dados[i][2], dia, mes, ano, hh = 0, mm = 0;
-    if (ehData(d)) { var p = Utilities.formatDate(d, fuso, 'dd/MM/yyyy').split('/'); dia = +p[0]; mes = +p[1]; ano = +p[2]; }
+    var d = dados[i][1], dia, mes, ano, hh = 0, mm = 0;
+    if (ehData(d)) { var p = Utilities.formatDate(d, fusoPlanilha, 'dd/MM/yyyy').split('/'); dia = +p[0]; mes = +p[1]; ano = +p[2]; }
     else { var m = (d || '').toString().match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (!m) continue; dia = +m[1]; mes = +m[2]; ano = +m[3]; }
-    if (ehData(h)) { var ph = Utilities.formatDate(h, fuso, 'HH:mm').split(':'); hh = +ph[0]; mm = +ph[1]; }
-    else { var mh = (h || '').toString().match(/(\d{1,2}):(\d{2})/); if (mh) { hh = +mh[1]; mm = +mh[2]; } }
-    var ts = new Date(ano, mes - 1, dia, hh, mm, 0).getTime();
-    if (isNaN(ts)) continue;
-    var r = mapa[quem] || (mapa[quem] = { ts: 0, texto: '', n30: 0 });
-    if (ts >= limite30) r.n30++;
-    if (ts >= r.ts) { r.ts = ts; r.texto = dois(dia) + '/' + dois(mes) + '/' + ano + ' ' + dois(hh) + ':' + dois(mm); }
+    var mh = (escrito[i][2] || '').toString().match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*([AaPp])?/);
+    if (mh) {
+      hh = +mh[1]; mm = +mh[2];
+      if (mh[3]) { var tarde = /p/i.test(mh[3]); if (tarde && hh < 12) hh += 12; if (!tarde && hh === 12) hh = 0; } // planilha em formato AM/PM
+    }
+    var numDia = Math.floor(Date.UTC(ano, mes - 1, dia) / 86400000);
+    if (isNaN(numDia) || hh > 23) continue;
+    var r = mapa[quem] || (mapa[quem] = { dia: 0, texto: '', n30: 0 });
+    if (numDia >= limite30) r.n30++;
+    r.dia = numDia;
+    r.texto = dois(dia) + '/' + dois(mes) + '/' + ano + ' ' + dois(hh) + ':' + dois(mm);
   }
   return mapa;
 }
@@ -1654,7 +1676,7 @@ function resumoHistorico_() {
 // APOIO DA TELA DE USUÁRIOS (o que é pesado e muda pouco): nome e setor pelo ORGANOGRAMA, foto e último acesso.
 // Fica 5 minutos na memória rápida — assim reabrir a tela ou recarregar depois de salvar não relê tudo de novo.
 function apoioListaAcessos_(usuarios) {
-  var chave = 'apoioAc_v1_' + usuarios.length;
+  var chave = 'apoioAc_v2_' + usuarios.length;
   try { var guardado = CacheService.getScriptCache().get(chave); if (guardado) return JSON.parse(guardado); } catch (erro) {}
   var dadosOrga = null;
   try {
@@ -1683,7 +1705,7 @@ function listarAcessos(token) {
   var usuarios = listarUsuariosLogin_();
   if (!regras) return { sucesso: true, ativo: false, usuarios: usuarios.length };
   var simples = function (x) { var o = { setor: x.setor, depto: x.depto, titulo: x.titulo }; if (typeof x.libera === 'boolean') o.libera = x.libera; return o; };
-  var apoio = apoioListaAcessos_(usuarios), historico = apoio.historico, agoraMs = Date.now();
+  var apoio = apoioListaAcessos_(usuarios), historico = apoio.historico, hojeDia = diaDeHoje_();
   return {
     sucesso: true, ativo: true,
     perfis: regras.nomes.map(function (n) { var p = regras.perfis[normChave_(n)]; return { nome: p.nome, regras: p.regras.map(simples) }; }),
@@ -1694,7 +1716,7 @@ function listarAcessos(token) {
       var hist = historico ? historico[quem] : null;
       return {
         // acesso: quando entrou pela última vez, há quantos dias e quantas vezes nos últimos 30 dias (null = histórico não lido)
-        acesso: !historico ? null : hist ? { ultimo: hist.texto, dias: Math.max(0, Math.floor((agoraMs - hist.ts) / 86400000)), n30: hist.n30 } : { ultimo: '', dias: -1, n30: 0 },
+        acesso: !historico ? null : hist ? { ultimo: hist.texto, dias: Math.max(0, hojeDia - hist.dia), n30: hist.n30 } : { ultimo: '', dias: -1, n30: 0 },
         usuario: u.usuario, adm: u.nivel === NIVEL_ADM, perfil: p ? p.nome : '', excecoes: (regras.excecoes[quem] || []).map(simples),
         nome: pessoa.nome || u.nomeReal || '',
         portal: !!u.portal,          // acesso criado direto no portal (aba USUARIOS PORTAL)
@@ -2481,7 +2503,7 @@ function usuariosOnline(token) {
       nome: pessoa.nome || u.nomeReal || '',
       setor: (regras && regras.setores && regras.setores[quem]) || pessoa.setor || '',
       foto: pessoa.foto || '',
-      desde: Utilities.formatDate(new Date(desde), Session.getScriptTimeZone(), "HH:mm"),
+      desde: Utilities.formatDate(new Date(desde), fuso_(), "HH:mm"),
       minutos: Math.max(0, Math.floor((agora - desde) / 60000)),
       voce: quem === eu
     });
