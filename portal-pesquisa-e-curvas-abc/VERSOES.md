@@ -6,6 +6,7 @@ Voltar para uma versão anterior cria uma versão **nova** com aqueles arquivos 
 
 | Versão (marca) | Data | Rótulo do rodapé | O que mudou |
 |---|---|---|---|
+| `portal-pesquisa-e-curvas-abc/v2026.12.04-1` | 04/12/2026 | Versão 04/12 · ícones SVG, sem emoji | Novo padrão dos portais: nenhum emoji na tela. Menu com ícones SVG coloridos por assunto, botões com ícones SVG (salvar, imprimir, Excel, link, lançar preços…), lupa desenhada nas buscas, "Somente consulta" com ícone de olho, página do pesquisador sem emoji e mensagens do editor com OK:/NAO:/ATENCAO:/ERRO:. |
 | `portal-pesquisa-e-curvas-abc/v2026.12.03-1` | 03/12/2026 | Versão 26/11 · layout padrão + logos | Primeira versão guardada com marca: código do Apps Script no repositório (pasta com o nome do projeto, IDs como `COLE_AQUI_...`), README e este histórico. Inclui tudo o que está publicado: logo maior no PRICING e sem foto no menu quando aberto pelo Portal. |
 
 ## Antes do controle de versões (só registro, sem marca)

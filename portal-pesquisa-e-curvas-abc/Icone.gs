@@ -28,5 +28,5 @@ function definirIcone_(pagina) {
 function conferirIcone() {
   var aceito = definirIcone_(HtmlService.createHtmlOutput('teste'));
   Logger.log(aceito ? 'Ícone aceito: ' + aceito : 'Nenhum endereço de ícone foi aceito.');
-  if (aceito === ICONE_RESERVA) Logger.log('⚠ O Google recusou a imagem do Drive e ficou o ícone antigo.');
+  if (aceito === ICONE_RESERVA) Logger.log('ATENCAO: O Google recusou a imagem do Drive e ficou o ícone antigo.');
 }

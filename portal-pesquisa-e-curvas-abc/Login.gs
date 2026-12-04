@@ -464,25 +464,25 @@ function fotoDoUsuario_(nomeUsuario) {
 // Lista os usuários externos e diz, para cada um, se entra ou não neste projeto e por quê (Executar › conferirExternos › Ver registro)
 function conferirExternos() {
   limparCacheLogin_(); // lê a planilha agora, não a memória
-  Logger.log('ID deste projeto: ' + (idEsteProjeto_() || '⚠ não encontrado') + (ID_IMPLANTACAO ? ' (constante ID_IMPLANTACAO)' : ' (reserva: endereço do próprio projeto; preencha ID_IMPLANTACAO)'));
+  Logger.log('ID deste projeto: ' + (idEsteProjeto_() || 'ATENCAO: não encontrado') + (ID_IMPLANTACAO ? ' (constante ID_IMPLANTACAO)' : ' (reserva: endereço do próprio projeto; preencha ID_IMPLANTACAO)'));
   var tab;
-  try { tab = tabelaExternos_(); } catch (e) { Logger.log('⚠ Não consegui ler a planilha central: ' + e.message); return; }
+  try { tab = tabelaExternos_(); } catch (e) { Logger.log('ERRO: Não consegui ler a planilha central: ' + e.message); return; }
   var logins = Object.keys(tab);
   if (!logins.length) { Logger.log("Nenhum usuário externo (ou a aba '" + ABA_EXTERNOS + "' não existe)."); return; }
   logins.forEach(function (k) {
     var s = situacaoExterno_(k), e = tab[k];
-    Logger.log((s.entra ? '✓ ENTRA     ' : '✗ NÃO ENTRA ') + e.n + (e.nome ? ' (' + e.nome + ')' : '') + ' — ' + s.motivo + (s.entra ? ' · acesso: só consulta e exporta' : ''));
+    Logger.log((s.entra ? 'OK:  ENTRA     ' : 'NAO: NÃO ENTRA ') + e.n + (e.nome ? ' (' + e.nome + ')' : '') + ' — ' + s.motivo + (s.entra ? ' · acesso: só consulta e exporta' : ''));
   });
 }
 
 function conferirLogin() {
   var props = PropertiesService.getScriptProperties();
-  Logger.log('SSO_CHAVE: ' + (props.getProperty('SSO_CHAVE') ? 'configurada' : '⚠ NÃO configurada (copie a do Portal)'));
+  Logger.log('SSO_CHAVE: ' + (props.getProperty('SSO_CHAVE') ? 'configurada' : 'ATENCAO: NÃO configurada (copie a do Portal)'));
   try {
     var p = planilhaLogin_();
     var aba = p.getSheetByName('LOGIN');
-    Logger.log('Planilha de login: ' + p.getName() + (aba ? ' · aba LOGIN com ' + (aba.getLastRow() - 1) + ' usuário(s)' : " · ⚠ sem aba 'LOGIN'"));
+    Logger.log('Planilha de login: ' + p.getName() + (aba ? ' · aba LOGIN com ' + (aba.getLastRow() - 1) + ' usuário(s)' : " · ATENCAO: sem aba 'LOGIN'"));
   } catch (erro) {
-    Logger.log('⚠ ' + erro.message);
+    Logger.log('ERRO: ' + erro.message);
   }
 }

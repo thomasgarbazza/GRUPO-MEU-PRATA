@@ -57,7 +57,22 @@ button.ghost:disabled{background:transparent;color:var(--steel-light);opacity:.5
 .nav a{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:8px;color:#C7D0DE;text-decoration:none;margin-bottom:2px;cursor:pointer;font-weight:500;min-height:44px}
 .nav a:hover{background:rgba(255,255,255,.07);color:#fff}
 .nav a.ativo{background:#fff;color:var(--navy);font-weight:700}
-.nav a .ic{flex:0 0 22px;text-align:center}
+.nav a .ic{flex:0 0 22px;text-align:center;display:inline-flex;justify-content:center}
+/* ÍCONES SVG (padrão: sem emoji) */
+.ico{width:1.15em;height:1.15em;flex:none;display:inline-block;vertical-align:-.2em}
+.nav a .ic .ico{width:19px;height:19px}
+.ico.c-azul{--ic:#2563eb}.ico.c-verde{--ic:#059669}.ico.c-laranja{--ic:#ea580c}.ico.c-roxo{--ic:#7c3aed}
+.ico.c-vermelho{--ic:#dc2626}.ico.c-ouro{--ic:#b7791f}.ico.c-petroleo{--ic:#0d9488}.ico.c-cinza{--ic:#475569}
+svg.ico[class*="c-"]{color:var(--ic)}
+/* no menu azul-marinho a cor fica mais clara; no item selecionado (fundo branco) volta a cor cheia */
+.sidebar svg.ico[class*="c-"]{color:#cbd5e1;color:color-mix(in srgb,var(--ic) 45%,white)}
+.sidebar .nav a.ativo svg.ico[class*="c-"]{color:var(--ic)}
+.ico-b{width:16px;height:16px;vertical-align:-3px}
+[data-ico]{display:inline-flex;align-items:center}
+.so-consulta [data-ico]{vertical-align:-3px;margin-right:4px}
+.so-consulta .ico-b{width:14px;height:14px}
+/* busca com lupa desenhada (sem emoji no texto de ajuda) */
+input.com-lupa{background-image:url("data:image/svg+xml,%3Csvg xmlns='http:%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='%238B96A5' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.5-4.5'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:12px center!important;background-size:16px 16px!important;padding-left:36px!important}
 .nav a .nome{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nav a .cnt{font-size:11.5px;font-weight:600;opacity:.75;font-variant-numeric:tabular-nums}
 .nav a.desligado{opacity:.45;pointer-events:none}
@@ -101,7 +116,7 @@ html{scrollbar-gutter:stable}                        /* a barra de rolagem não 
   .sidebar:not(:hover):not(:focus-within) .nav-group::after{content:'';position:absolute;left:12px;right:12px;bottom:12px;height:1px;background:rgba(255,255,255,.18)}
   .sidebar:not(:hover):not(:focus-within) .versao-app{color:transparent}
   .sidebar:not(:hover):not(:focus-within) .so-consulta{margin:0 8px 8px;padding:6px 0;font-size:0}
-  .sidebar:not(:hover):not(:focus-within) .so-consulta::before{content:'👁';font-size:14px}
+  .sidebar:not(:hover):not(:focus-within) .so-consulta [data-ico]{margin:0}
 }
 
 /* ---------- Busca na barra de cima (escreve na busca da tela aberta) ---------- */

@@ -17,6 +17,68 @@
 <script>
 // Lógica da página (roda no navegador)
 (() => {
+  // ÍCONES SVG (padrão dos portais: nenhum emoji na tela). Desenhos de traço, viewBox 24, cor = currentColor.
+  const ICONES = {
+    grafico: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    tendencia: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+    pessoas: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.3 3.1-6 7-6s7 2.7 7 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.3.8 4 2.9 4 5.7"/>',
+    caixa: '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+    dinheiro: '<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.4-1-1.5-1.5-3-1.5-1.7 0-3 .8-3 2s1 1.8 3 2 3 .8 3 2-1.3 2-3 2c-1.5 0-2.6-.5-3-1.5M12 6v2M12 16v2"/>',
+    loja: '<path d="M3 9l1.5-5h15L21 9M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 12v8h14v-8M10 20v-5h4v5"/>',
+    pasta: '<path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.5 1.5"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.5-1.5"/>',
+    arquivo: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+    planilha: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/>',
+    prancheta: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6"/>',
+    calendario: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    etiqueta: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
+    portal: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    engrenagem: '<circle cx="12" cy="12" r="2.8"/><circle cx="12" cy="12" r="6.8"/><path d="M12 2.5v2.7M12 18.8v2.7M2.5 12h2.7M18.8 12h2.7M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M5.3 18.7l1.9-1.9M16.8 7.2l1.9-1.9"/>',
+    // ícones dos BOTÕES
+    lapis: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+    chave: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M13.5 9.5l2 2"/>',
+    lupa: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/>',
+    mais: '<path d="M12 5v14M5 12h14"/>',
+    certo: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    alerta: '<path d="M12 3L2 20h20z"/><path d="M12 10v4M12 17v.5"/>',
+    salvar: '<path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/>',
+    imprimir: '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>',
+    baixar: '<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',
+    subir: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+    teclado: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+    limpar: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-14M10 11v6M14 11v6"/>',
+    olho: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'
+  };
+  // COR de cada ícone (por assunto). Quem não estiver na lista fica cinza-azulado.
+  const COR_DO_ICONE = {};
+  [
+    ['azul', 'grafico planilha portal calendario tendencia link'],
+    ['verde', 'dinheiro'],
+    ['laranja', 'caixa etiqueta loja'],
+    ['roxo', 'pessoas'],
+    ['ouro', 'pasta'],
+    ['petroleo', 'prancheta arquivo'],
+    ['cinza', 'engrenagem']
+  ].forEach(function (g) { g[1].split(' ').forEach(function (n) { COR_DO_ICONE[n] = g[0]; }); });
+  // ícone de BOTÃO: mesmo desenho, na cor do texto do botão
+  function ib(nome, classe) {
+    return '<svg class="ico ico-b' + (classe ? ' ' + classe : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+      + (ICONES[nome] || '') + '</svg>';
+  }
+  // ícone de TÍTULO/MENU: com a cor do assunto
+  function svgIcone(nome, classe) {
+    if (!ICONES[nome]) nome = 'pasta';
+    classe = (classe ? classe + ' ' : '') + 'c-' + (COR_DO_ICONE[nome] || 'cinza');
+    return '<svg class="ico ' + classe + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+      + ICONES[nome] + '</svg>';
+  }
+  // botões escritos direto na página: <span data-ico="salvar"></span> vira o desenho
+  function aplicarIconesFixos(raiz) {
+    (raiz || document).querySelectorAll('[data-ico]').forEach(function (el) {
+      if (!el.firstChild) el.innerHTML = ib(el.getAttribute('data-ico'));
+    });
+  }
+  aplicarIconesFixos();
   const $ = (s) => document.querySelector(s);
   const fmtMoney = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
   const fmtNum = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 3 });
@@ -259,23 +321,23 @@
   function renderNav() {
     const item = (id, ic, nome, cnt, ativo, desligado) => `<a data-nav="${esc(id)}" class="${ativo ? 'ativo' : ''} ${desligado ? 'desligado' : ''}"><span class="ic">${ic}</span><span class="nome">${esc(nome)}</span>${cnt !== null ? `<span class="cnt">${fmtInt.format(cnt)}</span>` : ''}</a>`;
     let h = '<div class="nav-group">Preparar</div>'
-      + item('arquivos', '📂', 'Arquivos', null, tela === 'arquivos')
-      + item('parametros', '⚙️', 'Parâmetros', null, tela === 'parametros')
+      + item('arquivos', svgIcone('pasta'), 'Arquivos', null, tela === 'arquivos')
+      + item('parametros', svgIcone('engrenagem'), 'Parâmetros', null, tela === 'parametros')
       + '<div class="nav-group">Resultado</div>';
     if (res) {
-      h += item('lista', '📋', 'Lista de pesquisa', res.lista.rows.length, tela === 'resultado' && tab === 'lista');
-      h += res.clusters.map(c => item('cl:' + c.name, '🏬', c.name, c.rows.length, tela === 'resultado' && tab === 'cl:' + c.name)).join('');
-      h += item('cat', '🗂️', 'ABC categoria', res.categoria.rows.length, tela === 'resultado' && tab === 'cat');
+      h += item('lista', svgIcone('prancheta'), 'Lista de pesquisa', res.lista.rows.length, tela === 'resultado' && tab === 'lista');
+      h += res.clusters.map(c => item('cl:' + c.name, svgIcone('loja'), c.name, c.rows.length, tela === 'resultado' && tab === 'cl:' + c.name)).join('');
+      h += item('cat', svgIcone('portal'), 'ABC categoria', res.categoria.rows.length, tela === 'resultado' && tab === 'cat');
     } else {
-      h += item('lista', '📋', 'Lista de pesquisa', null, false, true) + item('cl', '🏬', 'Produtos por cluster', null, false, true) + item('cat', '🗂️', 'ABC categoria', null, false, true);
+      h += item('lista', svgIcone('prancheta'), 'Lista de pesquisa', null, false, true) + item('cl', svgIcone('loja'), 'Produtos por cluster', null, false, true) + item('cat', svgIcone('portal'), 'ABC categoria', null, false, true);
     }
     h += '<div class="nav-group">Pesquisa de preços</div>'
-      + item('p-pricing', '💲', 'PRICING', null, tela === 'p-pricing')
-      + item('p-lista', '💾', 'Lista FICA salva', null, tela === 'p-lista')
-      + item('p-segundas', '📅', 'Segundas-feiras', null, tela === 'p-segundas')
-      + item('p-parceiro', '🤝', 'Pesquisa do parceiro', null, tela === 'p-parceiro')
-      + item('p-variacao', '📈', 'Variação semanal', null, tela === 'p-variacao')
-      + item('p-rede', '🏷️', 'Produtos da rede', null, tela === 'p-rede');
+      + item('p-pricing', svgIcone('dinheiro'), 'PRICING', null, tela === 'p-pricing')
+      + item('p-lista', svgIcone('arquivo'), 'Lista FICA salva', null, tela === 'p-lista')
+      + item('p-segundas', svgIcone('calendario'), 'Segundas-feiras', null, tela === 'p-segundas')
+      + item('p-parceiro', svgIcone('pessoas'), 'Pesquisa do parceiro', null, tela === 'p-parceiro')
+      + item('p-variacao', svgIcone('tendencia'), 'Variação semanal', null, tela === 'p-variacao')
+      + item('p-rede', svgIcone('etiqueta'), 'Produtos da rede', null, tela === 'p-rede');
     $('#nav').innerHTML = h;
   }
   function renderHead() {
@@ -299,7 +361,7 @@
   function sincronizarBuscaTopo() {
     const alvo = buscaDaTela(), b = $('#buscaTopo'); if (!b) return;
     b.disabled = !alvo; b.value = alvo && $(alvo) ? $(alvo).value : '';
-    b.placeholder = alvo ? '🔍 Buscar nesta tela' : 'Esta tela não tem busca';
+    b.placeholder = alvo ? 'Buscar nesta tela' : 'Esta tela não tem busca';
   }
   if ($('#buscaTopo')) $('#buscaTopo').addEventListener('input', () => {
     const alvo = buscaDaTela(); if (!alvo || !$(alvo)) return;
@@ -486,7 +548,7 @@
       if (!sessao.token) return;
       gsr.withSuccessHandler(t => { if (t) sessao.token = t; }).renovarPasse(sessao.token);
     }, 30 * 60 * 1000);
-    if (!sessao.token && s.tokenErro) setStatus('⚠ Login único desligado: ' + s.tokenErro, true);
+    if (!sessao.token && s.tokenErro) setStatus('Login único desligado: ' + s.tokenErro, true);
   }
   function limparTrabalho() {
     files.length = 0; renderFiles(); lastInput = null; res = null;
@@ -911,7 +973,7 @@
         <td><span class="pp-sit nao">SEM CÓDIGO</span> <small class="pp-sub">A loja não informou a marca: não dá para saber qual é o produto.</small></td>${precos}</tr>`;
       const opts = new Map(); if (r.cod && PP.cat.has(r.cod)) opts.set(r.cod, PP.cat.get(r.cod)); sugestoesDe(r).forEach(s => opts.set(s.p.cod, s.p));
       const sel = [...opts.values()].map(p => `<option value="${esc(p.cod)}" ${p.cod === r.cod ? 'selected' : ''}>${esc(p.desc)} · ${esc(p.cod)}</option>`).join('')
-        + `<option value="" ${!r.cod ? 'selected' : ''}>— não usar este produto —</option><option value="?">🔍 Buscar outro…</option>`;
+        + `<option value="" ${!r.cod ? 'selected' : ''}>— não usar este produto —</option><option value="?">Buscar outro…</option>`;
       const sit = r.ok ? (r.cod ? (r.sit === 'SALVO' ? ['JÁ CONHECIDO', 'ok'] : r.sit === 'SEGURO' ? ['ACHADO', 'ok'] : ['CONFIRMADO', 'ok']) : ['NÃO USAR', 'nao']) : (r.sit === 'SEM PAR' ? ['SEM PAR', 'falta'] : ['CONFERIR', 'conf']);
       return `<tr class="${r.ok ? '' : 'pp-pend'}">
         <td><b>${esc(descParceiro(pp))}</b>${marca}${jaVeio}<small class="pp-sub">${esc(sub)}</small></td>

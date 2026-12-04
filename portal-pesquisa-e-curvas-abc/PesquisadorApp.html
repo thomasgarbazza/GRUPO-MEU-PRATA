@@ -117,7 +117,7 @@
     const car = $('#pqCar');
     if (!lista.length) {
       car.innerHTML = aba === 'pend'
-        ? '<div class="pq-vazio"><b>Tudo coletado! 🎉</b><br>Confira em <b>Coletados</b> e toque em <b>Concluir pesquisa</b>.</div>'
+        ? '<div class="pq-vazio"><b>Tudo coletado!</b><br>Confira em <b>Coletados</b> e toque em <b>Concluir pesquisa</b>.</div>'
         : '<div class="pq-vazio">Nenhum preço coletado ainda.</div>';
       return;
     }
@@ -249,7 +249,7 @@
       const feitos = dados.total - faltam;
       main.innerHTML = `<section class="pq-obrigado"><b>Pesquisa concluída. Obrigado!</b>
         <p>${fmtInt.format(feitos)} de ${fmtInt.format(dados.total)} produtos preenchidos em ${esc(dataLonga(dados.seg))}.</p>
-        <button class="btn btn-primario" id="pqCorrigir">✏️ Corrigir algum preço</button>
+        <button class="btn btn-primario" id="pqCorrigir"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Corrigir algum preço</button>
         <p class="status">Errou algum preço? Toque acima ou abra o mesmo link de novo (vale até 14 dias depois da segunda).</p></section>`;
       $('#pqCorrigir').onclick = () => { aba = 'col'; idx = 0; telaLista(); aba = 'col'; montarLista(); mostrar(); };
       window.scrollTo(0, 0);

@@ -46,8 +46,8 @@
       <span class="slogan">É diferente, é todo seu!</span>
     </div>
     <nav class="nav" id="nav"></nav>
-    <div class="so-consulta" title="Você pode consultar e exportar. Alterações são feitas por um administrador (ADM).">👁 Somente consulta</div>
-    <div class="versao-app">Versão 26/11 · layout padrão + logos</div>
+    <div class="so-consulta" title="Você pode consultar e exportar. Alterações são feitas por um administrador (ADM)."><span data-ico="olho"></span> Somente consulta</div>
+    <div class="versao-app">Versão 04/12 · ícones SVG, sem emoji</div>
   </aside>
   <div class="menu-fundo" id="menuFundo"></div>
 
@@ -57,11 +57,11 @@
       <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
       <nav class="breadcrumb" id="breadcrumb"></nav>
       <!-- busca da tela aberta (escreve na busca da própria tela) -->
-      <input class="txt busca-topo" id="buscaTopo" type="search" placeholder="🔍 Buscar nesta tela" aria-label="Buscar nesta tela" autocomplete="off">
+      <input class="txt busca-topo com-lupa" id="buscaTopo" type="search" placeholder="Buscar nesta tela" aria-label="Buscar nesta tela" autocomplete="off">
       <div class="espaco"></div>
       <span class="ao-vivo" id="aoVivo" hidden><span class="pulso-dot"></span><span id="aoVivoTxt"></span></span>
       <button class="btn btn-refresh" id="btnRecalc" disabled title="Calcular de novo com os arquivos carregados"><span class="icon">↻</span><span class="lbl">Recalcular</span></button>
-      <button class="btn" id="btnTrocarSenha" hidden title="Trocar senha">🔑<span class="lbl">Trocar senha</span></button>
+      <button class="btn" id="btnTrocarSenha" hidden title="Trocar senha"><span data-ico="chave"></span><span class="lbl">Trocar senha</span></button>
       <button class="btn btn-sair" id="btnSair" hidden title="Sair">Sair</button>
     </header>
 
@@ -95,7 +95,7 @@
             <div class="need" id="need"><span id="needVenda">Planilha(s) de venda (.xlsx com Table1)</span><span id="needCadeia">482- cadeia de preço.txt</span></div>
           </div>
           <div class="apoio" id="apoioBox" hidden>
-            <button class="primary" id="btnApoio" type="button">📁 Buscar da pasta APOIO</button>
+            <button class="primary" id="btnApoio" type="button"><span data-ico="pasta"></span>Buscar da pasta APOIO</button>
             <span class="status" id="apoioInfo">Pega as exportações de venda e a cadeia de preço direto do Google Drive e já gera as curvas.</span>
           </div>
           <div class="ou" id="apoioOu" hidden><span>ou suba do computador</span></div>
@@ -186,7 +186,7 @@
           <div class="tablebox"><table class="data lg-tab" id="lgTab"><thead><tr><th>Logo</th><th>Concorrente</th><th>Link da imagem</th></tr></thead><tbody></tbody></table></div>
           <div class="actions so-adm">
             <button class="ghost" id="lgNovo" type="button">+ Outro concorrente</button>
-            <button class="primary" id="lgSalvar" type="button">💾 Salvar logos</button>
+            <button class="primary" id="lgSalvar" type="button"><span data-ico="salvar"></span>Salvar logos</button>
             <span class="status" id="lgStatus"></span>
           </div>
         </div>
@@ -201,7 +201,7 @@
             <div class="tabs" role="tablist" id="tabs"></div>
             <div id="tabSummary"></div>
             <div class="tools">
-              <input class="txt grow" id="q" type="search" placeholder="🔍 Buscar descrição ou código">
+              <input class="txt grow com-lupa" id="q" type="search" placeholder="Buscar descrição ou código">
               <select id="fCurva" aria-label="Filtrar curva"></select>
               <select id="fDiv" aria-label="Filtrar divisão"></select>
             </div>
@@ -220,13 +220,13 @@
             <label class="field"><span class="status">Curvas pesquisadas toda segunda</span><input class="txt" id="pFixas" placeholder="A1, A2, A3, B1"></label>
           </div>
           <div class="kpis" id="pPrevia"></div>
-          <div class="actions"><button class="primary" id="pSalvar" disabled>💾 Salvar lista para pesquisa</button><span class="status" id="pSalvarStatus"></span></div>
+          <div class="actions"><button class="primary" id="pSalvar" disabled><span data-ico="salvar"></span>Salvar lista para pesquisa</button><span class="status" id="pSalvarStatus"></span></div>
         </div>
         <div class="panel">
           <div class="panel-head"><h2><span class="step">02</span>Lista salva</h2><span class="status" id="pMeta"></span></div>
           <div class="kpis" id="pMetaKpis"></div>
           <div class="tools">
-            <input class="txt grow" id="pListaQ" type="search" placeholder="🔍 Buscar descrição, código ou EAN">
+            <input class="txt grow com-lupa" id="pListaQ" type="search" placeholder="Buscar descrição, código ou EAN">
             <select id="pListaTipo" aria-label="Filtrar tipo"><option value="">Todos</option><option value="TODA SEGUNDA">Toda segunda</option><option value="RODÍZIO">Rodízio</option></select>
           </div>
           <div class="tablebox"><table class="data" id="pListaTab"><thead></thead><tbody></tbody></table></div>
@@ -249,11 +249,11 @@
           <div class="panel-head"><h2 id="pDetTitulo"></h2><span class="status" id="pDetInfo"></span></div>
           <div class="p-acoes">
             <label class="field"><span class="status">Concorrente</span><input class="txt" id="pConc" list="pConcs" placeholder="Ex.: BH" autocomplete="off"></label><datalist id="pConcs"></datalist>
-            <button class="primary so-adm" id="pLink">🔗 Gerar link do pesquisador</button>
+            <button class="primary so-adm" id="pLink"><span data-ico="link"></span>Gerar link do pesquisador</button>
             <button class="btn-refresh" id="pAtualizar" title="Carregar agora o que o pesquisador já preencheu"><span class="icon">↻</span> Atualizar agora</button>
-            <button class="so-adm" id="pLancar">⌨ Lançar preços</button>
-            <button id="pImprimir">🖨 Imprimir</button>
-            <button id="pExcel">⬇ Excel</button>
+            <button class="so-adm" id="pLancar"><span data-ico="teclado"></span>Lançar preços</button>
+            <button id="pImprimir"><span data-ico="imprimir"></span>Imprimir</button>
+            <button id="pExcel"><span data-ico="baixar"></span>Excel</button>
           </div>
           <div class="p-link" id="pLinkBox" hidden>
             <input class="txt grow" id="pLinkTxt" readonly aria-label="Link do pesquisador">
@@ -263,14 +263,14 @@
             <summary>+ Adicionar produtos nesta segunda</summary>
             <div class="p-add-corpo">
               <label class="field"><span class="status">Busque por código, EAN (pode bipar) ou parte da descrição. <b>Enter</b> põe o 1º da lista.</span>
-                <input class="txt" id="pAddBusca" type="search" autocomplete="off" placeholder="🔍 Ex.: 7891000100103 · 102714 · NESCAU 400"></label>
+                <input class="txt com-lupa" id="pAddBusca" type="search" autocomplete="off" placeholder="Ex.: 7891000100103 · 102714 · NESCAU 400"></label>
               <div class="p-add-res" id="pAddRes"></div>
               <div class="p-add-lote">
                 <label class="field"><span class="status"><b>Vários de uma vez:</b> cole códigos internos ou EANs (um por linha; pode copiar a coluna da planilha) ou suba uma planilha.</span>
                   <textarea class="txt" id="pAddColar" rows="3" placeholder="102714&#10;7891000100103&#10;15880"></textarea></label>
                 <div class="p-add-lote-acoes">
-                  <button type="button" id="pAddColarBtn">＋ Pôr os colados na lista</button>
-                  <label class="btn p-add-arq">📄 Subir planilha (.xlsx, .csv, .txt)<input type="file" id="pAddArq" accept=".xlsx,.csv,.txt,.XLSX,.CSV,.TXT" hidden></label>
+                  <button type="button" id="pAddColarBtn"><span data-ico="mais"></span>Pôr os colados na lista</button>
+                  <label class="btn p-add-arq"><span data-ico="subir"></span>Subir planilha (.xlsx, .csv, .txt)<input type="file" id="pAddArq" accept=".xlsx,.csv,.txt,.XLSX,.CSV,.TXT" hidden></label>
                 </div>
                 <span class="status" id="pAddLoteStatus"></span>
               </div>
@@ -278,7 +278,7 @@
                 <span class="status">Não achei nas curvas nem nos produtos da rede. Colocar mesmo assim:</span>
                 <label class="field"><span class="status">Descrição</span><input class="txt" id="pAddDesc" required></label>
                 <label class="field"><span class="status">Grupo</span><input class="txt" id="pAddGrupo"></label>
-                <button type="submit">＋ Pôr na lista</button>
+                <button type="submit"><span data-ico="mais"></span>Pôr na lista</button>
               </form>
               <div class="p-add-cesta" id="pAddCesta" hidden>
                 <div class="p-add-cesta-topo"><b id="pAddCestaTit"></b><button class="ghost" id="pAddLimpar" type="button">Limpar</button></div>
@@ -299,7 +299,7 @@
             <div class="tablebox"><table class="data p-lanc-tab" id="pLancTab"><thead></thead><tbody></tbody></table></div>
           </div>
           <div class="tools p-normal">
-            <input class="txt grow" id="pDetQ" type="search" placeholder="🔍 Buscar descrição, grupo, código ou EAN">
+            <input class="txt grow com-lupa" id="pDetQ" type="search" placeholder="Buscar descrição, grupo, código ou EAN">
             <select id="pDetF" aria-label="Filtrar"><option value="">Todos</option><option value="faltam">Faltando</option><option value="feitos">Com preço</option><option value="nt">Não trabalha</option><option value="maz">Completados pelo Mazargão</option></select>
           </div>
           <div class="tablebox p-normal"><table class="data" id="pDetTab"><thead></thead><tbody></tbody></table></div>
@@ -329,7 +329,7 @@
           <div class="pp-chips pp-corpo" id="ppChips"></div>
           <span class="status pp-corpo pp-salvo" id="ppSalvoStatus">Cada confirmação é salva na hora no painel 03 (aba DE-PARA MAZARGAO).</span>
           <div class="tools pp-corpo">
-            <input class="txt grow" id="ppQ" type="search" placeholder="🔍 Buscar na descrição do parceiro, na marca ou na nossa">
+            <input class="txt grow com-lupa" id="ppQ" type="search" placeholder="Buscar na descrição do parceiro, na marca ou na nossa">
             <button class="ghost" id="ppConfirmarTodos">✓ Confirmar todas as sugestões deste filtro</button>
           </div>
           <div class="tablebox pp-corpo"><table class="data pp-tab" id="ppTab"><thead></thead><tbody></tbody></table></div>
@@ -338,15 +338,15 @@
         <div class="panel">
           <div class="panel-head"><h2><span class="step">03</span>Códigos confirmados · Mazargão × Meu Prata</h2><span class="status" id="dpInfo"></span></div>
           <div class="actions pp-importar so-adm">
-            <button id="dpImportar">⇪ Importar da planilha antiga (MARZAGAO - GRAVAR PREÇO CONCORRENTE)</button>
+            <button id="dpImportar"><span data-ico="subir"></span>Importar da planilha antiga (MARZAGAO - GRAVAR PREÇO CONCORRENTE)</button>
             <span class="status" id="dpImportStatus">Usa as abas BASE CODIGOS/PREÇOS e BASE PREÇOS. Só entra o par com código no cadastro e tamanho igual; o que você já confirmou aqui não muda.</span>
           </div>
           <div class="actions pp-importar so-adm">
-            <button id="ppTirarSegundas">🧹 Tirar das segundas os preços que o Mazargão lançou antes</button>
+            <button id="ppTirarSegundas"><span data-ico="limpar"></span>Tirar das segundas os preços que o Mazargão lançou antes</button>
             <span class="status" id="ppTirarStatus">A versão anterior lançava o Mazargão dentro das segundas. Isto tira só esses preços; o do pesquisador e o do portal ficam.</span>
           </div>
           <div class="pp-chips" id="dpChips"></div>
-          <div class="tools"><input class="txt grow" id="dpQ" type="search" placeholder="🔍 Buscar código ou descrição"></div>
+          <div class="tools"><input class="txt grow com-lupa" id="dpQ" type="search" placeholder="Buscar código ou descrição"></div>
           <div class="tablebox"><table class="data pp-tab" id="dpTab"><thead></thead><tbody></tbody></table></div>
           <div class="pager"><span id="dpPg"></span><button class="ghost" id="dpPrev">‹ Anterior</button><button class="ghost" id="dpNext">Próxima ›</button></div>
         </div>
@@ -358,12 +358,12 @@
           <div class="panel-head"><h2>PRICING</h2><span class="status" id="prInfo"></span></div>
           <div class="kpis" id="prKpis"></div>
           <div class="tools">
-            <input class="txt grow" id="prQ" type="search" placeholder="🔍 Buscar código, EAN, descrição ou preço (ex.: 24,99)">
+            <input class="txt grow com-lupa" id="prQ" type="search" placeholder="Buscar código, EAN, descrição ou preço (ex.: 24,99)">
             <select id="prSetor" aria-label="Setor"><option value="">Todos os setores</option></select>
             <select id="prCurva" aria-label="Curva"><option value="">Todas as curvas</option></select>
             <select id="prFonte" aria-label="Fonte"><option value="">Todas as fontes</option><option value="P">Com nossa pesquisa</option><option value="M">Com o parceiro (Mazargão)</option><option value="PM">Nas duas</option><option value="SM">Só no parceiro</option></select>
             <button id="prAtualizar" class="btn-refresh"><span class="icon">↻</span> Atualizar</button>
-            <button id="prExcel">⬇ Excel</button>
+            <button id="prExcel"><span data-ico="baixar"></span>Excel</button>
           </div>
           <p class="status" style="margin:0">Clique no produto para ver todas as pesquisas dele. <b>Nossa pesquisa</b> = preço mais atual das segundas (o menor do dia, com o concorrente);
             <b>Parceiro</b> = preço mais atual do Mazargão (só produtos com código confirmado no de-para).</p>
@@ -381,7 +381,7 @@
           <div class="pp-chips" id="vrChips"></div>
           <div class="kpis" id="vrKpis"></div>
           <div class="vr-grafico" id="vrGrafico"></div>
-          <div class="actions"><button id="vrExcel">⬇ Excel</button></div>
+          <div class="actions"><button id="vrExcel"><span data-ico="baixar"></span>Excel</button></div>
           <div class="tablebox"><table class="data" id="vrTab"><thead></thead><tbody></tbody></table></div>
         </div>
       </section>
@@ -395,12 +395,12 @@
           <div class="p-params">
             <label class="field"><span class="status">Arquivo de produtos (.xlsx ou .txt)</span><input class="txt" type="file" id="rdArquivo" accept=".xlsx,.txt,.TXT,.XLSX"></label>
           </div>
-          <div class="actions"><button class="primary" id="rdSalvar" disabled>💾 Salvar produtos da rede</button><span class="status" id="rdStatus"></span></div>
+          <div class="actions"><button class="primary" id="rdSalvar" disabled><span data-ico="salvar"></span>Salvar produtos da rede</button><span class="status" id="rdStatus"></span></div>
         </div>
         <div class="panel">
           <div class="panel-head"><h2><span class="step">02</span>Produtos salvos</h2><span class="status" id="rdInfo"></span></div>
           <div class="kpis" id="rdKpis"></div>
-          <div class="tools"><input class="txt grow" id="rdQ" type="search" placeholder="🔍 Buscar código, descrição, EAN ou divisão"></div>
+          <div class="tools"><input class="txt grow com-lupa" id="rdQ" type="search" placeholder="Buscar código, descrição, EAN ou divisão"></div>
           <div class="tablebox"><table class="data" id="rdTab"><thead></thead><tbody></tbody></table></div>
           <div class="pager"><span id="rdPg"></span><button class="ghost" id="rdPrev">‹ Anterior</button><button class="ghost" id="rdNext">Próxima ›</button></div>
         </div>
