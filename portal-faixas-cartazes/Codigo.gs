@@ -55,7 +55,7 @@ function definirIcone_(pagina) {
 function conferirIcone() {
   var aceito = definirIcone_(HtmlService.createHtmlOutput('teste'));
   Logger.log(aceito ? 'Ícone aceito: ' + aceito : 'Nenhum endereço de ícone foi aceito.');
-  if (aceito === ICONE_RESERVA) Logger.log('⚠ O Google recusou a imagem do Drive e ficou o ícone antigo.');
+  if (aceito === ICONE_RESERVA) Logger.log('ATENCAO: o Google recusou a imagem do Drive e ficou o ícone antigo.');
 }
 
 // =====================================================================
@@ -290,7 +290,7 @@ function conferirExternos() {
     var papel = '';
     if (noLogin[normalizarUsuario(l[0])]) s = { entra: true, motivo: 'o mesmo login existe na aba LOGIN: vale o da LOGIN' };
     else if (s.entra) { var p = perfilDe_({ nome: l[0], nivel: '', externo: true }, usuarios); papel = ' · papel: ' + (p ? p.perfil : 'SEM ACESSO'); }
-    Logger.log((s.entra ? '✔ ENTRA  ' : '✖ NÃO ENTRA  ') + l[0] + ' (' + (l[2] || 'sem nome') + ') — ' + s.motivo + papel);
+    Logger.log((s.entra ? 'OK: ENTRA  ' : 'NAO: NÃO ENTRA  ') + l[0] + ' (' + (l[2] || 'sem nome') + ') — ' + s.motivo + papel);
   });
 }
 
@@ -392,7 +392,7 @@ function lerFotosOrganograma_() {
       fotos.push({ chave: normalizarNomeFoto_(arq.getName().replace(/\.[a-z0-9]{2,5}$/i, '')), id: arq.getId() });
     }
   } catch (erro) {
-    Logger.log('❌ Não consegui abrir a pasta de fotos: ' + erro.message);
+    Logger.log('ERRO: não consegui abrir a pasta de fotos: ' + erro.message);
     return fotos; // não guarda lista vazia: corrigido o acesso, as fotos já aparecem
   }
   try { cache.put('fotos_organograma', JSON.stringify(fotos), 600); } catch (erro) {}
@@ -472,7 +472,7 @@ function testarFotosUsuarios() {
   for (var i = 1; i < v.length; i++) {
     if (!v[i][COL_LOGIN_USUARIO]) continue;
     var f = fotoDoUsuario_(v[i][COL_LOGIN_USUARIO].toString());
-    Logger.log((f ? '✔ ' : '— ') + v[i][COL_LOGIN_USUARIO] + (f ? '' : ' (sem foto: mostra as iniciais)'));
+    Logger.log((f ? 'OK: ' : 'NAO: ') + v[i][COL_LOGIN_USUARIO] + (f ? '' : ' (sem foto: mostra as iniciais)'));
   }
 }
 
@@ -1252,7 +1252,7 @@ function nomesNaPlaca_(fresco) {
       }
     });
   } catch (erro) {
-    Logger.log('❌ Não consegui ler a planilha das placas: ' + erro.message);
+    Logger.log('ERRO: não consegui ler a planilha das placas: ' + erro.message);
     return mapa; // não guarda: corrigido o acesso, os nomes já aparecem
   }
   cacheGravar_('placas:nomes', mapa, CACHE_PLACAS_SEG);

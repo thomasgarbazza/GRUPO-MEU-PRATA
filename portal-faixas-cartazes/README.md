@@ -32,7 +32,7 @@ A chave `SSO_CHAVE` fica só em **Configurações do projeto › Propriedades do
 - Executar como: **Eu**
 - Quem pode acessar: **Qualquer pessoa**
 
-Para atualizar depois: **Implantar › Gerenciar implantações › ✏️ › Nova versão** e, no navegador, **Ctrl+F5**. Confira o rodapé do menu: "Versão 04/12 · clube sem preço de venda".
+Para atualizar depois: **Implantar › Gerenciar implantações › ✏️ › Nova versão** e, no navegador, **Ctrl+F5**. Confira o rodapé do menu: "Versão 04/12 · ícones SVG".
 
 ## Usuários externos (Portal de Links)
 - O portal lê (só lê) a aba **USUARIOS EXTERNOS** da planilha central de login e, enquanto ela não existir, a aba **USUARIOS PORTAL** dessa mesma planilha (onde o Portal de Links guarda os externos hoje). O mesmo login nas duas: vale a USUARIOS EXTERNOS.
