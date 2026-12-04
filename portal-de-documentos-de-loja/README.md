@@ -13,8 +13,8 @@ de legalização das lojas: alvarás de funcionamento, alvarás sanitários e AV
 - **Modo painel** (`?painel=1`): só o resumo, para uma caixa da tela inicial do Portal de Links.
 - **Dentro do Portal** (numa aba do Portal de Links): a barra de cima e o rodapé deste site somem e a busca desce
   para o cabeçalho. Liga sozinho (o site percebe as molduras do Portal) ou com `?portal=1` no link.
-- **Documentos das licenças**: coluna "Documentos" ao lado do Status. Quem tem permissão anexa o link do PDF
-  (e de outros arquivos) em cada licença; todos os que veem a licença abrem os links. Fica na aba `DOCUMENTOS LICENCAS`.
+- **Documentos das licenças**: coluna "Documentos" ao lado do Status. Cada arquivo vira um ícone (PDF, DOC, PLAN…) que abre
+  o arquivo na tela, no leitor do Google Drive; o "+" ao lado inclui outro documento (para quem tem permissão). Fica na aba `DOCUMENTOS LICENCAS`.
 - **Usuários e acessos** (só ADM): para cada pessoa, o que ela faz (Só consulta / Consulta + anexa documentos /
   Altera licenças e anexa documentos / Sem acesso / Padrão pelo nível) e quais lojas vê. Fica na aba `ACESSOS ALVARAS`.
 - Visual no padrão: barra de cima azul-marinho, menu recolhido com ícones, **ícones SVG e nenhum emoji na tela**.

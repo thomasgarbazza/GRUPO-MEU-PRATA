@@ -483,6 +483,31 @@
         .docs-novo .btn { min-height: 40px; }
         .ficha-docs .dica { display: block; margin-top: 6px; font-size: 11.5px; color: var(--texto-suave); }
 
+        .docs-celula { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+        .doc-chip { display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px 3px 5px; border-radius: 6px; border: 1px solid; font: inherit; font-size: 10.5px; font-weight: 800; letter-spacing: .03em; cursor: pointer; line-height: 1.2; }
+        .doc-chip .ico-b { width: 13px; height: 13px; }
+        .doc-chip:hover { filter: brightness(.95); transform: translateY(-1px); }
+        .doc-chip.t-pdf { background: #FDECEA; border-color: #F3C2BD; color: #B42318; }
+        .doc-chip.t-doc { background: #E7EEFB; border-color: #BFD1F5; color: #1D4ED8; }
+        .doc-chip.t-plan { background: #E8F4EC; border-color: #BFE0CB; color: #1E7145; }
+        .doc-chip.t-apres { background: #FDF1DE; border-color: #F2D3A3; color: #B25A00; }
+        .doc-chip.t-img { background: #F1ECFB; border-color: #D6C8F2; color: #6D28D9; }
+        .doc-chip.t-arq, .doc-chip.t-mais { background: var(--info-bg); border-color: var(--borda); color: var(--steel); }
+        .doc-mais { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; border: 1px dashed var(--steel-light); background: #fff; color: var(--steel); cursor: pointer; padding: 0; line-height: 0; }
+        .doc-mais:hover { border-style: solid; border-color: var(--navy); color: var(--navy); }
+        .doc-mais .ico-b { width: 13px; height: 13px; }
+        /* visor do documento (acima da ficha) */
+        .modal-doc { z-index: 55; padding: 16px; }
+        .visor-doc { width: min(1100px, 100%); height: min(92vh, 100%); display: flex; flex-direction: column; background: #fff; border-radius: var(--raio); overflow: hidden; box-shadow: 0 20px 50px -20px rgba(0,0,0,.5); border-top: 4px solid var(--navy); }
+        .visor-doc-topo { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 16px; border-bottom: 1px solid var(--borda); }
+        .visor-doc-titulo { flex: 1; min-width: 0; font-family: var(--fonte-titulo); font-weight: 600; color: var(--navy); font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .visor-doc-topo .btn { text-decoration: none; }
+        .visor-doc-corpo { position: relative; flex: 1; min-height: 0; background: #F2F4F7; }
+        .visor-doc-corpo::before { content: 'Carregando o arquivo…'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--texto-suave); font-size: 13px; }
+        .visor-doc-corpo iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; }
+        .visor-doc-dica { margin: 0; padding: 6px 16px; font-size: 12px; color: var(--texto-suave); border-top: 1px solid var(--borda); }
+        @media (max-width: 760px) { .modal-doc { padding: 0; } .visor-doc { height: 100%; border-radius: 0; } }
+
         /* ---------- USUÁRIOS E ACESSOS ---------- */
         .modal.acesso { max-width: 560px; max-height: calc(100vh - 40px); overflow-y: auto; border-top: 4px solid var(--navy); }
         .modal.acesso .dica { display: block; margin-top: 6px; font-size: 12px; color: var(--texto-suave); }
@@ -647,7 +672,7 @@
                 <span class="slogan">É diferente, é todo seu!</span>
             </div>
             <nav class="nav" id="nav-setores" tabindex="-1"></nav>
-            <div class="versao-app">Versão 04/12 · acessos pelo portal · documentos das licenças</div>
+            <div class="versao-app">Versão 04/12 · documento abre na tela · + para incluir outro</div>
         </aside>
         <div class="menu-fundo" onclick="fecharMenu()"></div>
 
@@ -711,6 +736,21 @@
                 <button class="btn btn-primario" id="btnSalvarFicha" onclick="salvarFicha()">Salvar na planilha</button>
             </div>
             <div id="msgFicha" class="mensagem"></div>
+        </div>
+    </div>
+
+    <!-- VISOR DE DOCUMENTO: o PDF (ou outro arquivo) abre na tela, sem sair do site -->
+    <div id="modalDoc" class="modal-bg modal-doc" onclick="if (event.target === this) fecharDoc()">
+        <div class="visor-doc" role="dialog" aria-modal="true" aria-labelledby="doc-titulo">
+            <div class="visor-doc-topo">
+                <span class="visor-doc-titulo" id="doc-titulo">Documento</span>
+                <a class="btn btn-secundario btn-mini" id="doc-fora" href="#" target="_blank" rel="noopener" title="Abrir numa nova aba do navegador">Abrir fora ↗</a>
+                <button class="btn btn-secundario btn-mini" onclick="fecharDoc()" aria-label="Fechar">×</button>
+            </div>
+            <div class="visor-doc-corpo">
+                <iframe id="doc-frame" title="Documento" src="about:blank" allow="fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            </div>
+            <p class="visor-doc-dica">Não apareceu? Use <b>Abrir fora ↗</b> — e confira se você tem acesso ao arquivo no Google Drive.</p>
         </div>
     </div>
 
@@ -841,7 +881,8 @@
         });
         document.addEventListener('keydown', function(e) {
             if (e.key !== 'Escape') return;
-            if (document.getElementById('modalAcesso').style.display === 'flex') fecharAcesso();
+            if (document.getElementById('modalDoc').style.display === 'flex') fecharDoc();
+            else if (document.getElementById('modalAcesso').style.display === 'flex') fecharAcesso();
             else if (document.getElementById('modalFicha').style.display === 'flex') fecharFicha();
             else fecharModal();
         });
@@ -1362,7 +1403,9 @@
                 desenhar();
             };
             cartao.querySelector('tbody').onclick = function(e) {
-                const botaoDocs = e.target.closest('.docs-btn');
+                const chip = e.target.closest('.doc-chip[data-doc]');
+                if (chip) { abrirDoc(chip.dataset.doc); return; }
+                const botaoDocs = e.target.closest('.docs-btn, .doc-mais, .doc-chip[data-docs]');
                 if (botaoDocs) { abrirFicha(Number(botaoDocs.dataset.docs), true); return; }
                 const tr = e.target.closest('tr.lin');
                 if (tr) abrirFicha(Number(tr.dataset.n));
@@ -1420,11 +1463,60 @@
         function docsDa(r) { return (base.docs && base.docs[chaveDoc(valor(r, 'loja'), valor(r, 'tipo'))]) || []; }
         function linkOk(link) { return /^https:\/\/[^\s"'<>]+$/i.test(link || ''); }
 
+        // Na tabela: um ícone pequeno por documento (PDF, DOC...) que abre o arquivo NA TELA;
+        // "+" ao lado para incluir outro (só para quem pode anexar). Mais de 3: "+N" abre a lista na ficha.
         function celulaDocs(r) {
-            const n = docsDa(r).length;
-            if (n) return '<td data-l="Documentos"><button class="docs-btn" data-docs="' + r.n + '" title="Ver os documentos desta licença">' + ib('link') + n + (n === 1 ? ' documento' : ' documentos') + '</button></td>';
-            if (base.podeDocs) return '<td data-l="Documentos"><button class="docs-btn vazio" data-docs="' + r.n + '" title="Anexar o link do PDF desta licença">' + ib('mais') + 'Anexar</button></td>';
-            return '<td class="vazia"></td>';
+            const docs = docsDa(r);
+            if (!docs.length) {
+                return base.podeDocs ? '<td data-l="Documentos"><button class="docs-btn vazio" data-docs="' + r.n + '" title="Anexar o link do PDF desta licença">' + ib('mais') + 'Anexar</button></td>' : '<td class="vazia"></td>';
+            }
+            const MAX = 3;
+            let html = docs.slice(0, MAX).map(function(d) {
+                const tp = tipoDoc(d);
+                return '<button class="doc-chip t-' + tp.classe + '" data-doc="' + esc(d.id) + '" title="Abrir: ' + esc(d.nome) + '">' + ib('arquivo') + tp.rotulo + '</button>';
+            }).join('');
+            if (docs.length > MAX) html += '<button class="doc-chip t-mais" data-docs="' + r.n + '" title="Ver todos os documentos">+' + (docs.length - MAX) + '</button>';
+            if (base.podeDocs) html += '<button class="doc-mais" data-docs="' + r.n + '" title="Incluir outro documento" aria-label="Incluir outro documento">' + ib('mais') + '</button>';
+            return '<td data-l="Documentos"><span class="docs-celula">' + html + '</span></td>';
+        }
+
+        // tipo do arquivo pelo link/nome: PDF, DOC, PLAN, APRES, IMG ou ARQ
+        function tipoDoc(d) {
+            const l = String(d.link || ''), n = String(d.nome || '');
+            if (/docs\.google\.com\/document|\.docx?(\?|$)/i.test(l) || /\bDOCX?\b/i.test(n)) return { classe: 'doc', rotulo: 'DOC' };
+            if (/docs\.google\.com\/spreadsheets|\.xlsx?(\?|$)/i.test(l)) return { classe: 'plan', rotulo: 'PLAN' };
+            if (/docs\.google\.com\/presentation/i.test(l)) return { classe: 'apres', rotulo: 'APRES' };
+            if (/\.(png|jpe?g|webp)(\?|$)/i.test(l) || /\b(FOTO|IMAGEM)\b/i.test(semAcento(n))) return { classe: 'img', rotulo: 'IMG' };
+            if (/\.pdf(\?|$)/i.test(l) || /\bPDF\b/i.test(n) || /drive\.google\.com\/(file|open)/i.test(l)) return { classe: 'pdf', rotulo: 'PDF' };
+            return { classe: 'arq', rotulo: 'ARQ' };
+        }
+
+        // =====================================================================
+        // VISOR: o documento abre NA TELA (leitor do Google Drive), sem sair do site
+        // =====================================================================
+        // link do Drive/Docs -> endereço do leitor embutido (/preview); outros links ficam como estão
+        function enderecoVisualizar(link) {
+            const drive = String(link).match(/drive\.google\.com\/(?:file\/d\/|open\?(?:[^#]*&)?id=|uc\?(?:[^#]*&)?id=)([-\w]{20,})/);
+            if (drive) return 'https://drive.google.com/file/d/' + drive[1] + '/preview';
+            const docs = String(link).match(/docs\.google\.com\/(document|spreadsheets|presentation)\/d\/([-\w]{20,})/);
+            if (docs) return 'https://docs.google.com/' + docs[1] + '/d/' + docs[2] + '/preview';
+            return link;
+        }
+
+        function abrirDoc(id) {
+            const d = (base.documentos || []).find(x => x.id === id);
+            if (!d || !linkOk(d.link)) { avisar('Este documento não está mais na lista. Atualize a página.', true); return; }
+            document.getElementById('doc-titulo').innerText = d.nome;
+            const fora = document.getElementById('doc-fora');
+            fora.href = d.link;
+            const quadro = document.getElementById('doc-frame');
+            quadro.src = enderecoVisualizar(d.link);
+            document.getElementById('modalDoc').style.display = 'flex';
+        }
+
+        function fecharDoc() {
+            document.getElementById('modalDoc').style.display = 'none';
+            document.getElementById('doc-frame').src = 'about:blank'; // para de carregar o arquivo
         }
 
         function nomeCurto(login) {
@@ -1440,7 +1532,7 @@
             if (docs.length) {
                 html += '<ul class="docs-lista">' + docs.map(function(d) {
                     const quem = [nomeCurto(d.quem), d.quando ? d.quando.split(' ')[0] : ''].filter(Boolean).join(' · ');
-                    return '<li><a href="' + (linkOk(d.link) ? esc(d.link) : '#') + '" target="_blank" rel="noopener" title="Abrir em nova aba">' + ib('arquivo') +
+                    return '<li><a class="doc-abrir" data-doc="' + esc(d.id) + '" href="' + (linkOk(d.link) ? esc(d.link) : '#') + '" target="_blank" rel="noopener" title="Abrir na tela">' + ib('arquivo') +
                         '<span>' + esc(d.nome) + '</span> ↗</a><small>' + esc(quem) + '</small>' +
                         (base.podeDocs ? '<button class="docs-tirar" data-id="' + esc(d.id) + '" title="Tirar este link da licença (o arquivo no Drive não é apagado)">' + ib('xis') + '</button>' : '') + '</li>';
                 }).join('') + '</ul>';
@@ -1456,6 +1548,9 @@
             caixa.innerHTML = html;
             caixa.classList.remove('hidden');
 
+            caixa.querySelectorAll('.doc-abrir').forEach(function(a) {
+                a.onclick = function(e) { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); abrirDoc(a.dataset.doc); };
+            });
             const botao = document.getElementById('doc-add');
             if (botao) {
                 botao.onclick = function() { adicionarDocumento(reg); };
@@ -1758,7 +1853,7 @@
             if (focoDocs && reg) {
                 document.getElementById('ficha-docs').scrollIntoView({ block: 'start' });
                 const campo = document.getElementById('doc-link');
-                if (campo && !docsDa(reg).length) campo.focus();
+                if (campo) campo.focus(); // "+" ou "Anexar": já pronto para colar o link
             }
         }
 
