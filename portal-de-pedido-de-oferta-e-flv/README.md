@@ -45,4 +45,4 @@ Os IDs reais do Drive foram trocados por `COLE_AQUI_...`. Ao copiar daqui para o
 
 Versões guardadas: veja [VERSOES.md](VERSOES.md).
 
-Versão atual: **04/12 · 1**
+Versão atual: **04/12 · 2**

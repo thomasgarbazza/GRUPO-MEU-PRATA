@@ -1337,7 +1337,7 @@
   const FN_DA_LOJA = ['atualizar', 'salvarPedidos', 'dadosImpressao', 'historico', 'carregarComprador', 'fotosCompradores'];
   // gravações do comprador: depois de cada uma, o site pede ao servidor para entregar a mudança às lojas (por trás)
   const FN_PUBLICA = ['compradorSalvarLinhas', 'compradorSalvarLinha', 'compradorExcluirLinha', 'compradorExcluirLinhas', 'compradorSalvarCabecalho', 'compradorBloquear',
-    'compradorBloquearLoja', 'compradorSalvarDias', 'compradorSalvarMatriz', 'compradorFinalizar', 'compradorEnviarCd'];
+    'compradorBloquearLoja', 'compradorBloquearLojas', 'compradorSalvarDias', 'compradorSalvarMatriz', 'compradorFinalizar', 'compradorEnviarCd'];
   const publicarAbas = new Set();
   let publicarTimer = null;
   function agendarPublicar(abas) {
@@ -2475,7 +2475,7 @@
     compradorEspelho: 'Comprador · pedido ao fornecedor', compradorFornecedores: 'Comprador · lista de fornecedores', compradorFinalizar: 'Comprador · finalizar pedido',
     compradorEnviarCd: 'Comprador · enviar para PEDIDO EXTRA CD', compradorExportar: 'Comprador · exportar Excel', compradorPublicar: 'Comprador · entregar mudança às lojas',
     compradorListaProdutos: 'Comprador · lista de produtos (cadastro)', compradorBuscarProduto: 'Comprador · procurar código', compradorProdutosGrade: 'Comprador · grade (códigos e família)', compradorPedidoLoja: 'Comprador · ver pedido de uma loja',
-    compradorBloquear: 'Comprador · bloquear/liberar', compradorBloquearLoja: 'Comprador · bloquear uma loja', compradorSalvarCabecalho: 'Comprador · oferta e período',
+    compradorBloquear: 'Comprador · bloquear/liberar', compradorBloquearLoja: 'Comprador · bloquear uma loja', compradorBloquearLojas: 'Comprador · bloquear/liberar todas as lojas', compradorSalvarCabecalho: 'Comprador · oferta e período',
     compradorHistorico: 'Comprador · histórico', compradorHistoricoLojas: 'Comprador · histórico por loja', compradorOnline: 'Comprador · quem está online',
     compradorDesempenho: 'Comprador · esta tela', estouOnline: 'Aviso de online', renovarSSO: 'Renovar acesso do Portal', compradorSalvarDias: 'Comprador · dias da semana'
   };
@@ -4193,7 +4193,10 @@
     el.innerHTML = '<div class="comp-resumo"><div><b style="color:var(--btn-red)">' + nada.length + '</b><span>Não digitaram</span></div>'
       + '<div class="parcial"><b style="color:#8A6A1F">' + parcial.length + '</b><span>Em andamento</span></div>'
       + '<div class="ok"><b style="color:var(--btn-green)">' + ok.length + '</b><span>Concluíram</span></div></div>'
-      + '<div class="comp-dica">Clique na loja para ver o pedido. <b>🔒 Bloquear</b> impede só aquela loja de digitar. Quando todas as lojas concluírem (as bloqueadas contam como concluídas), o pedido é bloqueado sozinho.</div>'
+      + '<div class="comp-acoes" style="margin:10px 0 4px"><button class="btn-perigo" onclick="travarTodasLojas(true)"' + (lojas.every(function (l) { return l.travada; }) ? ' disabled' : '') + ' title="Bloqueia todas as lojas deste pedido. Depois libere só as que vão pedir.">🔒 Bloquear todas</button>'
+      + '<button class="btn-entry" onclick="travarTodasLojas(false)"' + (lojas.some(function (l) { return l.travada; }) ? '' : ' disabled') + ' title="Libera todas as lojas deste pedido">🔓 Liberar todas</button>'
+      + '<span class="n">' + lojas.filter(function (l) { return l.travada; }).length + ' de ' + lojas.length + ' bloqueadas</span></div>'
+      + '<div class="comp-dica">Clique na loja para ver o pedido. <b>🔒 Bloquear</b> impede só aquela loja de digitar. Pedido só para algumas lojas: clique em <b>Bloquear todas</b> e libere as que vão pedir. Quando todas as lojas concluírem (as bloqueadas contam como concluídas), o pedido é bloqueado sozinho.</div>'
       + (nada.length ? '<div class="comp-grupo" style="color:var(--btn-red)">❌ Ainda não digitaram (' + nada.length + ')</div>' + cartoes(nada) : '')
       + (parcial.length ? '<div class="comp-grupo" style="color:#8A6A1F">⏳ Em andamento (' + parcial.length + ')</div>' + cartoes(parcial) : '')
       + (ok.length ? '<div class="comp-grupo" style="color:var(--btn-green)">✅ Concluíram (' + ok.length + ')</div>' + cartoes(ok) : '')
@@ -4316,6 +4319,21 @@
       toast((bloquear ? '🔒 Bloqueada: ' : '🔓 Liberada: ') + nomeLoja(l.nome), 'ok');
     }, function (e) {
       l.travada = !bloquear; toast('Não foi possível ' + (bloquear ? 'bloquear' : 'liberar') + ': ' + e.message, 'erro');
+    }).then(function () { compSalvando--; compVersao++; if (compDados === d && compVista === 'lojas') renderCompLojas(); });
+  }
+
+  /** Bloquear todas / Liberar todas as lojas deste pedido de uma vez (uma gravação só). */
+  function travarTodasLojas(bloquear) {
+    const d = compDados; if (!d || !(d.lojas || []).length) return;
+    const antes = d.lojas.map(function (l) { return !!l.travada; });
+    d.lojas.forEach(function (l) { l.travada = bloquear; });
+    compVersao++; compSalvando++;
+    renderCompLojas();
+    chamar('compradorBloquearLojas', sessao.login, sessao.senha, d.aba, d.lojas.map(function (l) { return l.loja; }), bloquear).then(function () {
+      toast(bloquear ? '🔒 Todas as lojas bloqueadas. Libere as que vão pedir.' : '🔓 Todas as lojas liberadas.', 'ok');
+    }, function (e) {
+      d.lojas.forEach(function (l, i) { l.travada = antes[i]; });
+      toast('Não foi possível ' + (bloquear ? 'bloquear' : 'liberar') + ' todas: ' + e.message, 'erro');
     }).then(function () { compSalvando--; compVersao++; if (compDados === d && compVista === 'lojas') renderCompLojas(); });
   }
 
@@ -4687,6 +4705,10 @@
         const A = abasD[aba]; A.travadas = (A.travadas || []).filter(function (x) { return x !== String(loja); }); if (bloquear) A.travadas.push(String(loja));
         return esperaD({ loja: String(loja), travada: !!bloquear, travadas: A.travadas }, 400);
       },
+      compradorBloquearLojas: function (l, s, aba, lojas, bloquear) {
+        abasD[aba].travadas = bloquear ? lojas.map(String) : [];
+        return esperaD({ travadas: abasD[aba].travadas }, 400);
+      },
       compradorHistorico: function () {
         return esperaD([
           { data: '28/09/2026', comprador: 'BRENO', oferta: 'ENCARTE SEMANAL - 21/09 A 27/09', itens: [
@@ -4756,6 +4778,6 @@
     else telaFormulario(avisoSso, 'aviso');
   })();
 </script>
-<div id="versao-site" style="position:fixed;right:8px;bottom:6px;z-index:130;font:600 11px Inter,sans-serif;color:#8B96A5;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:10px;pointer-events:none">Versão 04/12 · 1</div>
+<div id="versao-site" style="position:fixed;right:8px;bottom:6px;z-index:130;font:600 11px Inter,sans-serif;color:#8B96A5;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:10px;pointer-events:none">Versão 04/12 · 2</div>
 </body>
 </html>

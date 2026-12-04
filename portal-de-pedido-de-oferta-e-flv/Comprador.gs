@@ -1139,6 +1139,26 @@ function compradorBloquearLoja(login, senha, aba, loja, bloquear) {
   return { loja: loja, travada: !!bloquear, travadas: t[aba] || [] };
 }
 
+/**
+ * Bloqueia ou libera TODAS as lojas desta aba de uma vez (pedido só para algumas lojas: bloqueia todas e libera as que vão pedir).
+ * lojas = números das lojas da aba (a tela manda); liberar apaga todos os bloqueios da aba.
+ */
+function compradorBloquearLojas(login, senha, aba, lojas, bloquear) {
+  validarComprador_(login, senha, aba);
+  const lista = [];
+  (lojas || []).forEach(function (x) { const n = Number(x); if (n > 0 && lista.indexOf(String(n)) < 0) lista.push(String(n)); });
+  if (bloquear && !lista.length) throw new Error('Nenhuma loja para bloquear.');
+  const t = vcMudarTravas_(function (m) {
+    if (bloquear) m[aba] = lista; else delete m[aba];
+  });
+  try {
+    const r = cacheGet_('retrato');
+    if (r && r.abas && r.abas[aba]) { r.abas[aba].travadas = t[aba] || []; cachePut_('retrato', r, 300); }
+  } catch (e) {}
+  vcEsquecerRetrato_(aba);
+  return { travadas: t[aba] || [] };
+}
+
 // ---------------- HISTÓRICO DE PEDIDOS (visão do comprador) ----------------
 /**
  * Pedidos já finalizados (aba HISTORICO PEDIDOS), agrupados por data + comprador + oferta, do mais novo para o mais antigo.
