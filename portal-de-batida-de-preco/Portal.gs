@@ -839,7 +839,8 @@ var CAMPOS_LINHA = ['linha', 'chave', 'depto', 'secao', 'categoria', 'grupo', 's
   'precoBH', 'valid', 'pesquisa', 'aj', 'promo', 'periodo', 'an', 'anTexto', 'decisao',
   'mgSimul', 'divisao', 'vendaAtual', 'lucroAtual', 'vendaSimul', 'lucroSimul',
   'trava', // trava: preenchida em aplicarTravasNaAba_ (produto que não pode ter o preço alterado)
-  'plataforma']; // plataforma da promoção (aba das promoções, coluna PLATAFORMA): preenchida em aplicarPlataformas_
+  'plataforma', // plataforma da promoção (aba das promoções, coluna PLATAFORMA): preenchida em aplicarPlataformas_
+  'custoGer']; // CUSTO GERENCIAL da loja ref. (aba BASE LOJA, coluna CUSTOGERENCIAL): preenchido em aplicarCustoGerencial_
 
 // ---------------- PLATAFORMA DA PROMOÇÃO ----------------
 // A aba das promoções (a que tem CODIGO e PLATAFORMA no cabeçalho, ex.: FOLHETO IMP) é achada sozinha pelo cabeçalho.
@@ -927,6 +928,57 @@ function promosDoCluster_(ss, dados) {
     if (!arr.some(function (x) { return x.join('|') === k; })) arr.push(p.slice(1));
   });
   return saida;
+}
+
+// ---------------- CUSTO GERENCIAL (o custo final que o comercial considera) ----------------
+// Vem da aba BASE LOJA (coluna CUSTOGERENCIAL, do arquivo de preço do sistema), da MESMA linha de onde sai o custo da
+// loja ref.: Chave + loja ref.; se não achar a loja, a 1ª linha da Chave (a BASE LOJA vem ordenada pelo maior custo da
+// última compra, a mesma que a busca da planilha pega). Guardado por cluster (30 min); a BASE LOJA nova troca a versão.
+function novaVersaoCustoGer_() { try { CacheService.getScriptCache().put('cger_ver', Date.now().toString(36), 21600); } catch (e) {} }
+function custosGerenciais_(ss, prefixo) {
+  var cache = CacheService.getScriptCache(), ver = cache.get('cger_ver') || '0', k = 'cger_' + ver + '_' + prefixo;
+  try {
+    var idx = cache.get(k);
+    if (idx) {
+      var n = Number(idx), nomes = []; for (var i = 0; i < n; i++) nomes.push(k + '_' + i);
+      var partes = cache.getAll(nomes), txt = '', ok = true;
+      nomes.forEach(function (nm) { if (partes[nm] === undefined) ok = false; else txt += partes[nm]; });
+      if (ok) return JSON.parse(txt);
+    }
+  } catch (e) {}
+  var mapa = {}, aba = ss.getSheetByName('BASE LOJA');
+  if (aba && aba.getLastRow() > 1) {
+    var cab = aba.getRange(1, 1, 1, aba.getLastColumn()).getValues()[0].map(normTitulo_);
+    var iCh = cab.indexOf('CHAVE'), iEmp = cab.indexOf('IDEMPRESA'), iGer = cab.indexOf('CUSTOGERENCIAL');
+    if (iCh >= 0 && iGer >= 0) {
+      var n2 = aba.getLastRow() - 1;
+      var ch = aba.getRange(2, iCh + 1, n2, 1).getValues(), ger = aba.getRange(2, iGer + 1, n2, 1).getValues();
+      var emp = iEmp >= 0 ? aba.getRange(2, iEmp + 1, n2, 1).getValues() : null;
+      var pre = prefixo + '_';
+      for (var r = 0; r < n2; r++) {
+        var c = String(ch[r][0] || '').trim();
+        if (c.indexOf(pre) !== 0) continue;
+        var g = numero_(ger[r][0]); if (g === null || g <= 0) continue;
+        if (!(c in mapa)) mapa[c] = g;                                   // 1ª linha da Chave
+        if (emp) { var kl = c + '|' + normId_(emp[r][0]); if (!(kl in mapa)) mapa[kl] = g; } // Chave + loja
+      }
+    }
+  }
+  try {
+    var s = JSON.stringify(mapa), TAM = 90000, itens = {}, q = 0;
+    if (s.length < TAM * 30) { for (var j = 0; j < s.length; j += TAM) itens[k + '_' + (q++)] = s.slice(j, j + TAM); cache.putAll(itens, 1830); cache.put(k, String(q), 1800); }
+  } catch (e) {}
+  return mapa;
+}
+function aplicarCustoGerencial_(ss, dados) {
+  if (!dados.linhas.length) return;
+  var iG = CAMPOS_LINHA.indexOf('custoGer'), iL = CAMPOS_LINHA.indexOf('lojaRef');
+  var mapa = custosGerenciais_(ss, String(dados.linhas[0][1]).split('_')[0]);
+  dados.linhas.forEach(function (l) {
+    var c = l[1], loja = normId_(l[iL]);
+    var g = loja && (c + '|' + loja) in mapa ? mapa[c + '|' + loja] : mapa[c];
+    l[iG] = g === undefined ? null : Math.round(g * 10000) / 10000;
+  });
 }
 
 /** Cada produto EM PROMOÇÃO ganha a plataforma (pelo código do produto). */
@@ -1081,11 +1133,15 @@ function dadosAba_(ss, aba, forcar) {
     if (c) {
       var atualizado = renovarDecisoes_(ss, aba, c);
       if (atualizado) {
-        // cache de antes da plataforma existir: completa sem reler a planilha
-        var iP = CAMPOS_LINHA.indexOf('plataforma');
+        // cache de antes da plataforma / do custo gerencial existirem: completa sem reler a planilha
+        var iP = CAMPOS_LINHA.indexOf('plataforma'), iG = CAMPOS_LINHA.indexOf('custoGer');
         if (atualizado.linhas.length && atualizado.linhas[0].length <= iP) {
           atualizado.linhas.forEach(function (l) { while (l.length < iP) l.push(null); });
           try { aplicarPlataformas_(ss, atualizado); } catch (e) {}
+        }
+        if (atualizado.linhas.length && atualizado.linhas[0].length <= iG) {
+          atualizado.linhas.forEach(function (l) { while (l.length < iG) l.push(null); });
+          try { aplicarCustoGerencial_(ss, atualizado); } catch (e) {}
         }
         return atualizado;
       }
@@ -1139,6 +1195,7 @@ function dadosAba_(ss, aba, forcar) {
   // promoção e produtos travados: preço atual já gravado na AJ (e a trava de cada produto vai junto para o site)
   try { aplicarTravasNaAba_(ss, aba, dados); } catch (e) { Logger.log('Travas em ' + aba.getName() + ': ' + e.message); }
   try { aplicarPlataformas_(ss, dados); } catch (e) { Logger.log('Plataformas em ' + aba.getName() + ': ' + e.message); }
+  try { aplicarCustoGerencial_(ss, dados); } catch (e) { Logger.log('Custo gerencial em ' + aba.getName() + ': ' + e.message); }
   gravarCacheAba_(aba, dados);
   return dados;
 }

@@ -732,6 +732,7 @@ function atualizarBaseLoja_() {
   naoEsvaziar_(shBaseLoja, output.length, arqPreco, 0); // só barra arquivo vazio (o tamanho da BASE LOJA varia de propósito)
   gravarAba_(shBaseLoja, cabecalho, output, true);
 
+  if (typeof novaVersaoCustoGer_ === "function") novaVersaoCustoGer_(); // o site relê o custo gerencial
   let msg = `BASE LOJA: ${output.length} linhas gravadas de ${lidas} lidas (arquivo "${arqPreco.getName()}"; ${comCadeia} com cadeia de preço, ${fonteCadeia.nome}).` + msg482;
   if (modo !== "todas" && !UMA_LINHA_POR_CHAVE) {
     const top = abasGrandes.sort((a, b) => b[1] - a[1]).slice(0, 4)
