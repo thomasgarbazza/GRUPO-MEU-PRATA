@@ -602,6 +602,8 @@
         }
 
         .fab .ico-b { width: 28px; height: 28px; }
+        .btn-concluir { background: var(--sucesso); color: #fff; border: 1.5px solid rgba(255,255,255,.35); }
+        .btn-concluir:hover { background: #17603A; }
         .ac-pe .ico-b { width: 14px; height: 14px; margin-right: 4px; opacity: .75; }
         .ac-loja .ico-b { margin-right: 6px; }
         .btn-refresh .icon { font-size: 16px; line-height: 1; }
@@ -777,7 +779,7 @@
                 <a data-tela="permissoes" id="nav-permissoes" class="hidden" onclick="irPara('permissoes')" title="Permissões de edição"><span class="nav-curto"></span><span class="nav-resto">Permissões</span></a>
             </nav>
             <div class="perfil-menu"><b id="perfil-nome"></b><span id="perfil-texto"></span></div>
-            <div class="versao-app">Versão 04/12 · ícones e barra no padrão novo</div>
+            <div class="versao-app">Versão 04/12 · concluir várias de uma vez</div>
         </aside>
         <div class="menu-fundo" onclick="fecharMenu()"></div>
 
@@ -892,6 +894,7 @@
             arquivo: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
             chave: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M13.5 9.5l2 2"/>',
             mais: '<path d="M12 5v14M5 12h14"/>',
+            certo: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
             menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
             copiar: '<rect x="9" y="9" width="11" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',
             imprimir: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
@@ -1890,7 +1893,7 @@
             if (edita && (selecao.size || modoSelecao)) {
                 html += '<div class="lote"><span>' + (selecao.size ? plural(selecao.size, 'selecionada', 'selecionadas') : 'Toque nas ações para marcar') + '</span><span class="espaco"></span>' +
                     (cel && lista.length ? '<button class="btn btn-secundario btn-menor" onclick="marcarTodas(' + (selFiltradas !== lista.length) + ')">' + (selFiltradas === lista.length ? 'Desmarcar' : 'Marcar as ' + lista.length) + '</button>' : '') +
-                    (selecao.size ? '<button class="btn btn-secundario btn-menor" onclick="abrirLote()">' + ib('lapis') + 'Editar</button><button class="btn btn-perigo btn-menor" onclick="excluirSelecionadas()" aria-label="Excluir selecionadas">' + ib('lixeira') + '<span class="lbl">Excluir</span></button>' : '') +
+                    (selecao.size ? '<button class="btn btn-concluir btn-menor" onclick="concluirSelecionadas()" title="Marca as ações selecionadas como concluídas (100%)">' + ib('certo') + 'Concluir</button><button class="btn btn-secundario btn-menor" onclick="abrirLote()" aria-label="Editar selecionadas" title="Alterar outros campos das ações selecionadas">' + ib('lapis') + '<span class="lbl">Editar</span></button><button class="btn btn-perigo btn-menor" onclick="excluirSelecionadas()" aria-label="Excluir selecionadas">' + ib('lixeira') + '<span class="lbl">Excluir</span></button>' : '') +
                     '<button class="btn btn-secundario btn-menor" onclick="limparSelecao()" aria-label="Sair da seleção">✕</button></div>';
             }
 
@@ -2588,6 +2591,17 @@
             if (!r || !confirm('Excluir esta ação da planilha?\n\n' + r.v[C.LOJA] + '\n' + String(r.v[C.OQUE]).substring(0, 160) + '\n\nO conteúdo fica guardado na aba ALTERACOES 5W2H.')) return;
             travarJanela(true);
             chamar('excluirAcoes', [S.passe, [{ n: r.n, s: r.s }]], aoResponder, aoFalharSalvar);
+        }
+        // marca de uma vez as ações selecionadas como concluídas (o servidor já coloca 100% junto)
+        function concluirSelecionadas() {
+            const marcadas = D.linhas.filter(r => selecao.has(r.n));
+            const linhas = marcadas.filter(r => r.k !== 2);
+            if (!marcadas.length) return;
+            if (!linhas.length) { avisar('As ações selecionadas já estão concluídas.'); return; }
+            if (!confirm('Marcar ' + plural(linhas.length, 'ação', 'ações') + ' como CONCLUÍDA (100%)?' + (linhas.length < marcadas.length ? ' ' + (marcadas.length - linhas.length === 1 ? '1 já estava concluída e não muda.' : (marcadas.length - linhas.length) + ' já estavam concluídas e não mudam.') : ''))) return;
+            const campos = {}; campos[C.STATUS] = ST[2].valor;
+            avisar('Concluindo...');
+            chamar('salvarAcoes', [S.passe, linhas.map(r => ({ n: r.n, s: r.s })), campos], aoResponder, aoFalharSalvar);
         }
         function excluirSelecionadas() {
             const linhas = D.linhas.filter(r => selecao.has(r.n));
