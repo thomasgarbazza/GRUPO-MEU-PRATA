@@ -1031,7 +1031,7 @@
                 <span class="slogan">É diferente, é todo seu!</span>
             </div>
             <nav class="nav" id="nav"></nav>
-            <div class="versao-app">Versão 02/12 · impressão em 1 folha</div>
+            <div class="versao-app">Versão 04/12 · clube sem preço de venda</div>
         </aside>
         <div class="menu-fundo" onclick="fecharMenu()"></div>
         <button class="menu-flutuante" onclick="alternarMenu()" aria-label="Menu">☰</button>
@@ -4009,7 +4009,8 @@
                             loja, cabecalho: 'FAIXA ITENS FOLHETO',
                             cols: [{ t: 'ITENS', w: 96, c: 'bege', al: 'left' }, { t: 'ORDEM', w: 70, c: 'bege', al: 'right' }, { t: 'DESCRIÇÃO DOS PRODUTOS', w: 560, c: 'bege', al: 'left' },
                                    { t: 'PREÇO M.CLUBE', w: 160, c: 'azul', al: 'right' }, { t: 'PREÇO DIRETO', w: 160, c: 'vermelho', al: 'right' }, { t: 'TAMANHO  FAIXA', w: 150, c: 'bege', al: 'left' }],
-                            linhas: its.map((i, k) => [k === 0 ? its.length + ' Itens' : '', String(i.ordem), i.descricao, fmtR(i.clube), fmtR(i.venda), k === 0 ? i.tamanho : ''])
+                            // com preço Meu Clube, o fornecedor NÃO recebe o preço de venda (a peça sai só com o do clube)
+                            linhas: its.map((i, k) => [k === 0 ? its.length + ' Itens' : '', String(i.ordem), i.descricao, fmtR(i.clube), i.clube ? '' : fmtR(i.venda), k === 0 ? i.tamanho : ''])
                         }
                     });
                 });
@@ -4025,7 +4026,7 @@
                             loja, cabecalho: cab,
                             cols: [{ t: 'QTDE', w: 96, c: 'bege', al: 'center' }, { t: 'ORDEM', w: 70, c: 'bege', al: 'right' }, { t: 'DESCRIÇÃO PRODUTO', w: 560, c: 'bege', al: 'left' },
                                    { t: 'PREÇO MEU CLUBE', w: 170, c: 'azul', al: 'right' }, { t: 'PREÇO VENDA', w: 160, c: 'vermelho', al: 'right' }],
-                            linhas: its.map(i => [String(i[k]), String(i.ordem), i.descricao, fmtR(i.clube), fmtR(i.venda)])
+                            linhas: its.map(i => [String(i[k]), String(i.ordem), i.descricao, fmtR(i.clube), i.clube ? '' : fmtR(i.venda)])
                         }
                     });
                 });

@@ -7,11 +7,11 @@
 // Funções terminadas em "_" não podem ser chamadas pelo navegador.
 // =====================================================================
 
-var PLANILHA_LOGIN_ID = '13vEMWYvJKSSylhoUSYg7KLf_bi-DQMw8ruRq7cdbJ-Y';
+var PLANILHA_LOGIN_ID = 'COLE_AQUI_ID_PLANILHA_LOGIN';
 // ID da implantação deste projeto (o trecho do link entre /s/ e /exec, como está cadastrado no Portal de Links).
 // É ele que a coluna G (PROJETOS LIBERADOS) da aba USUARIOS EXTERNOS precisa ter para o externo entrar aqui.
 // Vazio = usa o link do próprio projeto (ScriptApp.getService().getUrl()) como reserva.
-var PROJETO_ID_IMPLANTACAO = 'AKfycby04HG1bFzp4OIRuh1Oj3vljOPxniO8k1dXHmqAlckXbjbggOYqTjSOTP2pClSISi9ONA'; // link do cartão "📢 FAIXAS & CARTAZES" na BASE DE ACESSOS
+var PROJETO_ID_IMPLANTACAO = 'COLE_AQUI_ID_DA_IMPLANTACAO'; 
 var SSO_VALIDADE_HORAS = 8;
 var MAX_CAMPANHAS_NA_TELA = 15; // folhetos mais recentes que aparecem no portal (os antigos continuam na planilha)
 
@@ -377,7 +377,7 @@ function montarSessao_(linha) {
 // quando existir UMA única foto com ele. Sem foto, o portal mostra as iniciais.
 // A pasta precisa estar compartilhada como "Qualquer pessoa com o link: Leitor".
 // =====================================================================
-var PASTA_FOTOS_ORGANOGRAMA = '1Mn7Ryv4Cf0w7BvFD4RluBbYDcFCpz2D6';
+var PASTA_FOTOS_ORGANOGRAMA = 'COLE_AQUI_ID_PASTA_FOTOS';
 
 function lerFotosOrganograma_() {
   var cache = CacheService.getScriptCache();
@@ -1219,8 +1219,8 @@ function lerProdutos_(idsCampanha) {
 // Só troca o que é MOSTRADO e o arquivo do fornecedor; a planilha do portal guarda a descrição original.
 // Produto sem nome na placa continua com a descrição que veio do folheto.
 // =====================================================================
-var PLANILHA_PLACAS_ID = '1YbTYHHgPwIYBjHwmUMxOHrYRFJDAfdaL9fc9S6vLJGc';
-var PLANILHA_NOVO_FOLHETO_ID = '1dJUeORwo29SnXBNqxzH6LSP9FzK1l1_lNEISFmYgAZw'; // 01. NOVO FOLHETO DE PROMOÇÕES (abas ACOES e PROMOCOES)
+var PLANILHA_PLACAS_ID = 'COLE_AQUI_ID_PLANILHA_PLACAS';
+var PLANILHA_NOVO_FOLHETO_ID = 'COLE_AQUI_ID_PLANILHA_NOVO_FOLHETO'; // 01. NOVO FOLHETO DE PROMOÇÕES (abas ACOES e PROMOCOES)
 var CACHE_PLACAS_SEG = 600; // 10 min (o botão "Atualizar nomes da placa" na Gestão busca na hora)
 
 function chaveCodigo_(v) { return limpar_(v, 30).replace(/\.0+$/, '').replace(/^0+(?=\d)/, '').toUpperCase(); }
@@ -2697,6 +2697,12 @@ function salvarEntrega(token, lista) {
 // Cria uma planilha nova com as abas Faixas, Cartazes e Resumo (mesmo formato usado hoje) e
 // marca os pedidos como ENVIADO AO FORNECEDOR.
 // =====================================================================
+// com preço Meu Clube, o fornecedor NÃO recebe o preço de venda (a faixa/cartaz sai só com o preço do clube)
+function vendaFornecedor_(i) {
+  if (i.clube !== null && i.clube !== '' && Number(i.clube) > 0) return '';
+  return i.venda === null || i.venda === undefined ? '' : i.venda;
+}
+
 function gerarArquivoFornecedor(token, idCampanha, incluirJaEnviados) {
   return responder_(function () {
     exigirEquipe_(token);
@@ -2732,7 +2738,7 @@ function gerarArquivoFornecedor(token, idCampanha, incluirJaEnviados) {
         abaF.getRange(linhaF + 1, 1, 1, 6).setValues([['ITENS', 'ORDEM', 'DESCRIÇÃO DOS PRODUTOS', 'PREÇO M.CLUBE', 'PREÇO DIRETO', 'TAMANHO  FAIXA']])
           .setFontWeight('bold').setBackground('#0B2545').setFontColor('#FFFFFF');
         abaF.getRange(linhaF + 2, 1, its.length, 6).setValues(its.map(function (i, k) {
-          return [k === 0 ? its.length + ' Itens' : '', i.ordem, i.descricao, i.clube === null ? '' : i.clube, i.venda === null ? '' : i.venda, k === 0 ? i.tamanho : ''];
+          return [k === 0 ? its.length + ' Itens' : '', i.ordem, i.descricao, i.clube === null ? '' : i.clube, vendaFornecedor_(i), k === 0 ? i.tamanho : ''];
         }));
         abaF.getRange(linhaF + 2, 4, its.length, 2).setNumberFormat(dinheiro);
         linhaF += its.length + 4;
@@ -2749,7 +2755,7 @@ function gerarArquivoFornecedor(token, idCampanha, incluirJaEnviados) {
     var linhasC = [];
     pedidos.forEach(function (p) {
       p.itens.filter(function (i) { return i.cartaz || i.c00 || i.c01; }).forEach(function (i) {
-        linhasC.push([nomeLoja(p.loja), i.ordem, i.descricao, i.clube === null ? '' : i.clube, i.venda === null ? '' : i.venda, i.cartaz || '', i.c00 || '', i.c01 || '']);
+        linhasC.push([nomeLoja(p.loja), i.ordem, i.descricao, i.clube === null ? '' : i.clube, vendaFornecedor_(i), i.cartaz || '', i.c00 || '', i.c01 || '']);
       });
     });
     if (linhasC.length) {

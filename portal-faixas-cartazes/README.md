@@ -1,4 +1,23 @@
-# Portal Faixas & Cartazes — como publicar
+# Portal Faixas & Cartazes (Apps Script)
+
+As lojas pedem faixas e cartazes dos produtos do folheto; o Marketing confere, gera o arquivo do fornecedor e controla envio, notas e pagamentos.
+
+Arquivos: `Codigo.gs` (servidor) e `Index.html` (tela). Histórico de versões: [VERSOES.md](VERSOES.md).
+
+## Antes de colar: troque os `COLE_AQUI_…`
+O repositório é público, então os IDs reais não ficam aqui. No topo e no meio do `Codigo.gs`, troque:
+
+| No código | O que colar |
+|---|---|
+| `COLE_AQUI_ID_PLANILHA_LOGIN` | ID da planilha central de login (aba LOGIN) |
+| `COLE_AQUI_ID_DA_IMPLANTACAO` | Trecho do link do app entre `/s/` e `/exec` (só informativo) |
+| `COLE_AQUI_ID_PASTA_FOTOS` | ID da pasta de fotos do organograma |
+| `COLE_AQUI_ID_PLANILHA_PLACAS` | ID da planilha do Gerador de Placas (BASE PLACAS PROMOCIONAIS) |
+| `COLE_AQUI_ID_PLANILHA_NOVO_FOLHETO` | ID da planilha 01. NOVO FOLHETO DE PROMOÇÕES |
+
+O ID é o trecho do link da planilha/pasta entre `/d/` (ou `/folders/`) e a próxima `/`.
+A chave `SSO_CHAVE` fica só em **Configurações do projeto › Propriedades do script** (nunca no código).
+
 
 ## 1. Criar
 1. Crie uma **planilha nova** no Google Drive (ex.: "Faixas e Cartazes - Portal"). Ela guarda os folhetos, os pedidos e as configurações.
@@ -13,7 +32,7 @@
 - Executar como: **Eu**
 - Quem pode acessar: **Qualquer pessoa**
 
-Para atualizar depois: **Implantar › Gerenciar implantações › ✏️ › Nova versão** e, no navegador, **Ctrl+F5**. Confira o rodapé do menu: "Versão 02/12 · impressão em 1 folha".
+Para atualizar depois: **Implantar › Gerenciar implantações › ✏️ › Nova versão** e, no navegador, **Ctrl+F5**. Confira o rodapé do menu: "Versão 04/12 · clube sem preço de venda".
 
 ## Usuários externos (Portal de Links)
 - O portal lê (só lê) a aba **USUARIOS EXTERNOS** da planilha central de login e, enquanto ela não existir, a aba **USUARIOS PORTAL** dessa mesma planilha (onde o Portal de Links guarda os externos hoje). O mesmo login nas duas: vale a USUARIOS EXTERNOS.
@@ -37,7 +56,7 @@ FOLHETOS · PRODUTOS DO FOLHETO · CADASTRO PRODUTOS · LOJAS · TAMANHOS FAIXA 
 Tudo isso pode ser mantido pelo portal (menu **Gestão** e **Usuários do portal**); não precisa editar a planilha à mão.
 
 ## Modelo para importar produtos
-`modelo-produtos-folheto.csv` (abre no Excel/Google Planilhas):
+Colunas da planilha para importar (o portal oferece o modelo para baixar):
 
 | COD INTERNO | DESCRICAO | PRECO MEU CLUBE | PRECO VENDA |
 |---|---|---|---|
