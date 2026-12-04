@@ -1114,7 +1114,7 @@
                 <span class="slogan">É diferente, é todo seu!</span>
             </div>
             <nav class="nav" id="nav"></nav>
-            <div class="versao-app">Versão 04/12 · custo gerencial</div>
+            <div class="versao-app">Versão 04/12 · custo c/ impostos + gerencial</div>
         </aside>
         <div class="menu-fundo" onclick="fecharMenu()"></div>
 
@@ -2131,10 +2131,19 @@ ${lista ? '' : thOrdem('unit', `${unid || 'R$/un'}<small>vs grupo</small>`)}
         // MG final = 1 − custo ÷ preço − despesas (impostos/despesas proporcionais ao preço). A MG atual revela essas despesas
         // e o mesmo percentual vale para o preço simulado ou digitado. (Simulado = atual → dá exatamente a MG atual.)
         const pct2 = v => (v === null || !isFinite(v)) ? '—' : (v * 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
-        // CUSTO GERENCIAL (o custo final do sistema): aba BASE LOJA, mesma loja ref. do custo
+        // CUSTO COM IMPOSTOS: custo + impostos da venda (ICMS, PIS, COFINS, imp. interno) no preço atual = preço atual × (1 − MG final)
+        function custoComImpostos(l) {
+            const mg = fracaoPct(l.mgFinal);
+            if (mg === null || !l.atual || !l.custo) return null;
+            const v = l.atual * (1 - mg);
+            return v > 0 && v < l.atual * 2 ? Math.round(v * 100) / 100 : null;
+        }
+        // Abaixo do custo: as duas linhas — custo com impostos e CUSTO GERENCIAL (o custo final do sistema, aba BASE LOJA, mesma loja ref.)
         function htmlCustoImp(l) {
-            const v = Number(l.custoGer);
-            return !l.custoGer || !isFinite(v) ? "" : `<span class="num-sub custo-imp" title="Custo gerencial (custo final do sistema), loja ref. — aba BASE LOJA">gerencial <b>${brl(v)}</b></span>`;
+            const ci = custoComImpostos(l);
+            const g = Number(l.custoGer);
+            return (ci === null ? "" : `<span class="num-sub custo-imp" title="Custo + impostos da venda (ICMS, PIS, COFINS e imposto interno) no preço atual">c/ impostos <b>${brl(ci)}</b></span>`)
+                + (!l.custoGer || !isFinite(g) ? "" : `<span class="num-sub custo-imp" title="Custo gerencial (custo final do sistema), loja ref. — aba BASE LOJA">gerencial <b>${brl(g)}</b></span>`);
         }
         function fracaoPct(v) { const n = lerPreco(String(v ?? '').replace('%', '')); return n === null ? null : n / 100; }
         function margemDoPreco(l, p) {
@@ -3615,7 +3624,7 @@ ${lista ? '' : thOrdem('unit', `${unid || 'R$/un'}<small>vs grupo</small>`)}
                         'Grupo de similares': estado.modo === 'lista' ? '' : grupoDe.get(l) || '',
                         'Departamento': l.depto, 'Divisão': l.divisao, 'Seção': l.secao, 'Grupo': l.grupo, 'Subgrupo': l.subgrupo, 'Comprador': l.comprador,
                         'Curva': l.curva, 'Venda média R$': lerPreco(l.vendaMedia) ?? (l.vendaMedia || ''), 'Venda média (un)': Math.round(lerPreco(l.qtdMedia) || 0),
-                        'Custo últ. compra': l.custo, 'Custo gerencial': l.custoGer ?? '', 'Loja ref.': numeroOuTexto(l.lojaRef),
+                        'Custo últ. compra': l.custo, 'Custo c/ impostos': custoComImpostos(l) ?? '', 'Custo gerencial': l.custoGer ?? '', 'Loja ref.': numeroOuTexto(l.lojaRef),
                         'Preço atual': l.atual, 'MG atual %': nPct(l.mgFinal),
                         'Concorrente': l.conc, 'Preço médio': l.precoMed, 'Preço BH': l.precoBH, 'Pesquisa': l.pesquisa,
                         'Preço simulado (AN)': l.an, 'MG simulada %': (m => m === null ? nPct(l.mgSimul) : r2(m * 100))(l.an != null ? margemDoPreco(l, l.an) : null),
