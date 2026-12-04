@@ -10,7 +10,7 @@
  *   (elas entram logo depois das antigas já copiadas). Nada é duplicado.
  */
 const HIST = {
-  ANTIGA: '1Blm_IMTuURBg2GotwPyY6oWUXexDBB-eeDaYgEKNvlk',
+  ANTIGA: 'COLE_AQUI_ID_PLANILHA_ANTIGA',
   ABA_ANTIGA: 'HISTORICO PEDIDOS',
   ABA_NOVA: 'HISTÓRICO',
   CAB: 4,            // linha dos títulos nas duas planilhas

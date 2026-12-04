@@ -8,7 +8,7 @@
  * com as colunas idsubproduto, descricao, valprecovarejo, idcadeiapreco e descrcadeiapreco).
  * Produtos com a mesma cadeia de preço são da mesma família. Para atualizar, basta salvar um 482 novo na pasta.
  */
-var RELATORIO_482 = { pasta: '1hXVNpv6U60hTN4VpRALzPtqICef__xy4', nomeComeca: '482' };
+var RELATORIO_482 = { pasta: 'COLE_AQUI_ID_PASTA_RELATORIO_482', nomeComeca: '482' };
 
 /**
  * Dados de vários códigos de uma vez (a grade manda todos juntos).

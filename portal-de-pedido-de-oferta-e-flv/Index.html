@@ -1385,7 +1385,7 @@
   // ============ MARCA: lojas da Redefruti veem a logo da Redefruti ============
   // Loja é Redefruti quando o número está na lista abaixo OU quando o nome dela tem a palavra FRUTI.
   const LOJAS_REDEFRUTI = ['101', '102'];
-  const LOGO_REDEFRUTI = 'https:' + '//lh3.googleusercontent.com/d/' + '1RHMrb4__hq1eaLMOllP5jRWIZSkLQnPm' + '=w500';
+  const LOGO_REDEFRUTI = 'https:' + '//lh3.googleusercontent.com/d/' + 'COLE_AQUI_ID_LOGO_REDEFRUTI' + '=w500';
   function ehRedefruti(loja, nome) {
     return LOJAS_REDEFRUTI.indexOf(String(loja)) >= 0 || String(nome || '').toUpperCase().replace(/\s+/g, '').indexOf('FRUTI') >= 0;
   }
@@ -3724,7 +3724,7 @@
     abrirModal('<h3>Adicionar produtos</h3><p class="gc-sub">' + esc(nomeExib(compDados.aba)) + (compDados.oferta ? ' · ' + esc(compDados.oferta) : '') + (compDados.periodo ? ' · ' + esc(compDados.periodo) : '') + '</p>'
       + '<div class="gc-ajuda">Digite o <b>código</b> e saia da célula (Tab ou Enter): o site traz a descrição, a quantidade na caixa e a <b>família do produto</b> (uma linha para cada sabor/variação). '
       + 'Preencha <b>fornecedor, custo e preço</b> na primeira linha da família e eles valem para todas. Use o <b>×</b> para tirar o que não entra.<br>'
-      + 'Não sabe o código? Digite parte do nome na coluna <b>Descrição</b> e escolha na lista. Produto novo: deixe o código em branco e escreva a descrição. Pode <b>colar várias linhas do Excel</b> (Ctrl+V).</div>'
+      + 'Não sabe o código? Digite parte do nome na coluna <b>Descrição</b> e escolha na lista. Produto novo: deixe o código em branco e escreva a descrição — ou, se ele já tem código mas ainda não está na base, digite o código e escreva a descrição. Pode <b>colar várias linhas do Excel</b> (Ctrl+V).</div>'
       + '<div class="gc-rolo"><table class="gc-t"><thead><tr><th>#</th>'
       + gcCols().map(function (c) { return '<th class="' + (c[4] || '') + '" style="min-width:' + c[2] + 'px">' + c[1] + '</th>'; }).join('')
       + '<th style="min-width:200px">Margem e família</th><th></th></tr></thead><tbody id="gc-corpo"></tbody></table></div>'
@@ -3775,8 +3775,9 @@
     const d = gcLer(tr), p = [];
     const aviso = tr.dataset.aviso || '';
     if (aviso === 'buscando…') p.push('<span class="gc-pill">buscando…</span>');
-    else if (aviso) p.push('<span class="gc-pill verm">' + esc(aviso) + '</span>');
+    else if (aviso && !(tr.dataset.fora && /escreva a descrição/.test(aviso))) p.push('<span class="gc-pill verm">' + esc(aviso) + '</span>');
     if (!d.cod && d.descricao) p.push(tr.dataset.semCod ? '<span class="gc-pill">sem código (lista FLV)</span>' : '<span class="gc-pill ouro">produto novo</span>');
+    if (d.cod && tr.dataset.fora) p.push(d.descricao ? '<span class="gc-pill ouro" title="Este código ainda não está na base de produtos. Vai entrar no pedido com a descrição que você escreveu.">produto novo · código fora da base</span>' : '<span class="gc-pill verm">código fora da base: escreva a descrição</span>');
     if (d.cod) {
       const rep = [...$('gc-corpo').rows].some(function (o) { return o !== tr && gcVal(o, 'cod') === d.cod; });
       if (rep) p.push('<span class="gc-pill verm">repetido na grade</span>');
@@ -3797,7 +3798,7 @@
     const d = gcEl(tr, 'descricao');
     if (d.classList.contains('gc-trava')) { d.value = ''; gcDestravar(d); }
     const cx = gcEl(tr, 'qtdCx'); if (cx.dataset.auto && cx.value === cx.dataset.auto) cx.value = ''; delete cx.dataset.auto;
-    ['ok', 'ean', 'precoAtual', 'semCod', 'famOrigem', 'famNome', 'famQtd'].forEach(function (k) { delete tr.dataset[k]; });
+    ['ok', 'fora', 'ean', 'precoAtual', 'semCod', 'famOrigem', 'famNome', 'famQtd'].forEach(function (k) { delete tr.dataset[k]; });
     tr.dataset.buscado = cod; tr.dataset.aviso = '';
     if (!cod) { gcAvaliar(tr); return; }
     if (!/^\d+$/.test(cod)) { tr.dataset.aviso = 'o código só tem números'; gcAvaliar(tr); return; }
@@ -3818,7 +3819,11 @@
 
   function gcAplicar(tr, cod, p, semFamilia) {
     tr.dataset.aviso = '';
-    if (!p || !p.achou) { tr.dataset.aviso = 'código não encontrado'; gcAvaliar(tr); gcNumerar(); return; }
+    if (!p || !p.achou) {   // código que ainda não está na base (produto novo já com código): entra com a descrição escrita pelo comprador
+      tr.dataset.fora = '1'; tr.classList.remove('gc-erro'); gcAvaliar(tr); gcNumerar();
+      const dn = gcEl(tr, 'descricao'); if (!dn.value && tr.contains(document.activeElement)) dn.focus();
+      return;
+    }
     tr.dataset.ok = '1';
     gcExtra(tr, p);
     if (!semFamilia && p.familia && p.familia.membros && p.familia.membros.length > 1) gcCarregarFamilia(tr, cod, p.familia);
@@ -4035,7 +4040,8 @@
       const d = gcLer(tr);
       let erro = '';
       if (d.cod && !/^\d+$/.test(d.cod)) erro = 'o código só tem números';
-      else if (d.cod && !tr.dataset.ok) erro = 'código não encontrado';
+      else if (d.cod && !tr.dataset.ok && !tr.dataset.fora) erro = 'código não encontrado';
+      else if (d.cod && tr.dataset.fora && !d.descricao) erro = 'código fora da base: escreva a descrição';
       else if (d.cod && noPedido.has(d.cod)) erro = 'já está no pedido';
       else if (d.cod && vistos[d.cod]) erro = 'repetido na grade';
       else if (!d.cod && !d.descricao) erro = 'falta o código ou a descrição';
@@ -4599,6 +4605,7 @@
       compradorSalvarLinha: function (l, s, aba, item) {
         const A = abasD[aba];
         let alvo = item.linha ? A.linhas.filter(function (x) { return x.linha === item.linha; })[0] : null;
+        if (item.tipo !== 'obs' && !item.novo && !baseD[item.cod] && item.descricao) baseD[item.cod] = [item.descricao, item.ean || ''];
         if (item.tipo !== 'obs' && !item.novo && !baseD[item.cod]) return Promise.reject(new Error('Código ' + item.cod + ' não encontrado na aba BASE ENTRADA. Confira o código.'));
         if (!alvo) { alvo = { linha: Math.max.apply(null, A.linhas.map(function (x) { return x.linha; }).concat([5])) + 1, ped: ['', '', '', '', ''] }; A.linhas.push(alvo); }
         if (item.tipo === 'obs') Object.assign(alvo, { tipo: 'obs', descricao: item.texto });
@@ -4749,6 +4756,6 @@
     else telaFormulario(avisoSso, 'aviso');
   })();
 </script>
-<div id="versao-site" style="position:fixed;right:8px;bottom:6px;z-index:130;font:600 11px Inter,sans-serif;color:#8B96A5;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:10px;pointer-events:none">Versão 03/12 · 1</div>
+<div id="versao-site" style="position:fixed;right:8px;bottom:6px;z-index:130;font:600 11px Inter,sans-serif;color:#8B96A5;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:10px;pointer-events:none">Versão 04/12 · 1</div>
 </body>
 </html>

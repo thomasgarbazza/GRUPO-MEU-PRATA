@@ -56,7 +56,7 @@ function doGet(e) {
 // ---------------- ÍCONE DA ABA DO NAVEGADOR (favicon) — o mesmo do Portal ----------------
 // Imagem do Drive (precisa estar compartilhada como "Qualquer pessoa com o link").
 // Para trocar o ícone, troque só o ID abaixo: é o trecho entre /d/ e /view no link do arquivo.
-const ICONE_ID_DRIVE = '1sIsfyFgjW1Q1LApiNDmdk9evgcnymkzj';
+const ICONE_ID_DRIVE = 'COLE_AQUI_ID_ICONE_DRIVE';
 const ICONE_RESERVA = 'https://assets.zyrosite.com/cdn-cgi/image/format=png,w=64,fit=crop/mP42MGnerVhR5vEx/logo-A85EM1gzk1tBE23L.png';
 
 /** Tenta o ícone do Drive; se o Google recusar o endereço, usa o ícone antigo. Nunca derruba o site por causa do ícone. */

@@ -500,11 +500,11 @@ function vtGravarLote_(sh, escritas) {
 // A planilha de base (aba "base": A = área, B = loja, C = código, F = quantidade) é copiada 1x por dia para a aba ESTOQUE BASE
 // desta planilha (código + uma coluna por loja, só "AREA DE VENDA"). Quando o comprador lança um produto, o site preenche
 // a coluna ESTOQUE de cada loja daquela linha com esse número — e não mexe mais (é o estoque do dia do lançamento).
-const EST = { ABA: 'ESTOQUE BASE', PASTA: '1WJxX8z6J0tNdfJiqju71d4W-42vdWOqd', HORA: 7,   // PASTA = pasta das planilhas de estoque das lojas
+const EST = { ABA: 'ESTOQUE BASE', PASTA: 'COLE_AQUI_ID_PASTA_ESTOQUE_LOJAS', HORA: 7,   // PASTA = pasta das planilhas de estoque das lojas
   NUMERO_NOVO: { '101': '27', '102': '26' },   // lojas que mudaram de número: relatório antigo -> número novo
   // venda por loja (a mesma planilha que a aba DIAS DE ESTOQUE antiga puxava): aba "CISS ..." —
   // IDEMPRESA (loja) | IDSUBPRODUTO | QTDVENDIDA (venda do período) | QTDPRODUTO (embalagem)
-  VENDAS: '1p79lPnz_rrinh7K35KHmD2e3eKJKi-UvzQJ0dJD2CGc',
+  VENDAS: 'COLE_AQUI_ID_PLANILHA_VENDAS',
   DIAS_VENDA: 60 };   // a QTDVENDIDA é a venda de quantos dias
 
 /** Texto do estoque como na planilha antiga: "6 CX (180 Un_Kg) 12 Dias"; sem QTD CX, sem o "CX"; sem venda, sem os dias. */

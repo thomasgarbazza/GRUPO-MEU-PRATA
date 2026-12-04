@@ -28,4 +28,21 @@ As lojas digitam os pedidos, os compradores cadastram produtos e acompanham, e o
 
 Propriedades do script: `FONTE=NOVA`, `SSO_CHAVE`, `PORTAL_URL`. Senhas ficam na aba LOGIN da planilha, nunca aqui.
 
-Versão atual: **03/12 · 1**
+## IDs (o repositório é público)
+
+Os IDs reais do Drive foram trocados por `COLE_AQUI_...`. Ao copiar daqui para o Apps Script, cole os IDs de verdade nestes lugares:
+
+| Marcador | Arquivo | O que é |
+| --- | --- | --- |
+| `COLE_AQUI_ID_PASTA_ESTOQUE_LOJAS` | `Virtual.gs` (EST.PASTA) | Pasta das planilhas de estoque das lojas |
+| `COLE_AQUI_ID_PLANILHA_VENDAS` | `Virtual.gs` (EST.VENDAS) | Planilha de vendas |
+| `COLE_AQUI_ID_PLANILHA_ANTIGA` | `Historico.gs` | Planilha antiga de pedidos (histórico) |
+| `COLE_AQUI_ID_PASTA_RELATORIO_482` | `Familia.gs` | Pasta do relatório 482 (família de produtos) |
+| `COLE_AQUI_ID_PASTA_FOTOS_COMPRADORES` | `Fotos.gs` | Pasta das fotos dos compradores |
+| `COLE_AQUI_ID_PASTA_LOGOS_FORNECEDORES` | `Fotos.gs` | Pasta dos logos dos fornecedores |
+| `COLE_AQUI_ID_ICONE_DRIVE` | `SSO.gs` | Ícone do site |
+| `COLE_AQUI_ID_LOGO_REDEFRUTI` | `Index.html` | Logo Rede Fruti |
+
+Versões guardadas: veja [VERSOES.md](VERSOES.md).
+
+Versão atual: **04/12 · 1**

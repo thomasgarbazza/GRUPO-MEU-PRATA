@@ -9,8 +9,8 @@
  * Depois de colar: selecione "testarFotosCompradores" e clique em Executar
  * para autorizar o acesso ao Drive e ver no registro quem ficou com foto/logo.
  */
-const PASTA_FOTOS_COMPRADORES = '1Mn7Ryv4Cf0w7BvFD4RluBbYDcFCpz2D6';
-const PASTA_FOTOS_FORNECEDORES = '119IFXuSUbwN4zVb4fZHmU73dXQuu54F8';   // 04. LOGO FORNECEDORES
+const PASTA_FOTOS_COMPRADORES = 'COLE_AQUI_ID_PASTA_FOTOS_COMPRADORES';
+const PASTA_FOTOS_FORNECEDORES = 'COLE_AQUI_ID_PASTA_LOGOS_FORNECEDORES';   // 04. LOGO FORNECEDORES
 
 // Abas FLV: palavra no nome da aba -> nome do arquivo do logo na pasta de fornecedores
 // (sem acento; maiúsculas e extensão .png/.jpg não importam)
