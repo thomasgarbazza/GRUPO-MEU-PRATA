@@ -1112,7 +1112,7 @@
                 <span class="slogan">É diferente, é todo seu!</span>
             </div>
             <nav class="nav" id="nav"></nav>
-            <div class="versao-app">Versão 03/12h · pricing: cabeçalho fixo</div>
+            <div class="versao-app">Versão 04/12 · promoção sem AN · auxiliar no bloqueio</div>
         </aside>
         <div class="menu-fundo" onclick="fecharMenu()"></div>
 
@@ -1220,7 +1220,7 @@
                 <li><b>Similares lado a lado.</b> Os produtos vêm agrupados por subgrupo e tamanho (ex.: manteiga 1 kg). A coluna <b>R$/kg vs grupo</b> mostra quanto o preço foge dos similares: <span class="txt-desce">vermelho</span> = mais caro, azul = mais barato.</li>
                 <li><b>Compare:</b> <span class="preco-atual">atual</span> · <span class="preco-conc">concorrente</span> · <span class="preco-simulado">simulado</span>. Embaixo do simulado aparece a diferença para o atual e o índice contra o concorrente (100 = mesmo preço).</li>
                 <li><b>Digite o preço</b> na caixa: ele é <b>salvo sozinho</b> ao sair da caixa (ou com Enter) como preço de ajuste (AJ) — o selo mostra a margem na hora. Apagar o valor desfaz o ajuste.</li>
-                <li><b>Caixa vazia = acatar o simulado (AN).</b> Ao clicar em Finalizar, os produtos sem preço são registrados como AN automaticamente. Os <b>em promoção</b> já vêm com o <b>preço atual</b> (não acatam a sugestão).</li>
+                <li><b>Caixa vazia = acatar o simulado (AN).</b> Ao clicar em Finalizar, os produtos sem preço são registrados como AN automaticamente. Os <b>em promoção</b> já vêm com o <b>preço atual</b> (não acatam a sugestão, nem quem acatou antes de a promoção começar). Para mudar o preço de um produto em promoção, digite o novo preço e confirme.</li>
                 <li><b>🔒 Travar:</b> produto que não pode mudar de preço (acordo, tabelado…). Fica no preço atual e ninguém altera até destravar. Acompanhe em <b>🔒 Preços travados</b>.</li>
                 <li><b>✔ OK</b> = simulado igual ao atual: não precisa decidir.</li>
                 <li><b>🔥 Promoção:</b> não altere. Se precisar, o site pede uma justificativa.</li>
@@ -1285,9 +1285,9 @@
             <label class="opcao-bloqueio"><input type="radio" name="modo-bloqueio" value="livre">
                 <span><b>🔓 Liberado</b><small>Compradores e auxiliares da aba ACESSO alteram normalmente.</small></span></label>
             <label class="opcao-bloqueio"><input type="radio" name="modo-bloqueio" value="leitura">
-                <span><b>👁 Somente leitura</b><small>Compradores e auxiliares entram e consultam, mas não alteram preços nem finalizam.</small></span></label>
+                <span><b>👁 Somente leitura</b><small>Compradores entram e consultam, mas não alteram preços nem finalizam. ADM e AUXILIAR continuam alterando.</small></span></label>
             <label class="opcao-bloqueio"><input type="radio" name="modo-bloqueio" value="total">
-                <span><b>🔒 Bloqueado</b><small>Ninguém entra no site, só usuários ADM.</small></span></label>
+                <span><b>🔒 Bloqueado</b><small>Ninguém entra no site, só ADM e AUXILIAR (que continuam alterando).</small></span></label>
             <div class="campo" style="margin-top:12px"><label for="mb-msg">Mensagem para os compradores (opcional)</label>
                 <textarea id="mb-msg" rows="2" placeholder="Ex.: Fechamento da batida — preços enviados para o sistema"></textarea></div>
             <div class="modal-rodape">
@@ -2113,7 +2113,8 @@ ${lista ? '' : thOrdem('unit', `${unid || 'R$/un'}<small>vs grupo</small>`)}
             // ✔ Acatar: grava AN na hora (fica no preço simulado). Sem clicar, caixa vazia também vira AN ao finalizar.
             const finL = finalizacaoDoProduto(l), finBloq = finL && !ehPricing();
             const selFin = finL ? `<span class="tag tag-fin" title="${finBloq ? 'Análise finalizada em ' + esc(finL.d) + ': para mudar, clique em Reabrir' : 'Análise de ' + esc(l.comprador) + ' finalizada em ' + esc(finL.d) + ': alterar pede observação'}">🏁 finalizada</span>` : '';
-            const acatar = (st === 'pendente' || st === 'AJ') && !naFila && !finBloq
+            // em promoção não há "acatar": o simulado não vale; só muda digitando o preço e confirmando
+            const acatar = (st === 'pendente' || st === 'AJ') && !naFila && !finBloq && !l.promoAtiva
                 ? `<button class="tag tag-acatar" type="button" onclick="acatar(${id})" title="${st === 'AJ' ? 'Desfazer o ajuste e ficar no preço simulado (AN)' : 'Concordo com a sugestão: fica no preço simulado (AN)'}">✔ Acatar${st === 'AJ' ? ' sugestão' : ''}</button>` : '';
             return `<div class="dec-wrap"><div class="dec-topo"><span class="status ${cls}">${rotulo}</span>${salvando}${selFin}${acatar}
                     <button class="tag tag-trava" type="button" onclick="novaTrava(${id})" title="Travar: este produto não pode ter o preço alterado">🔒 Travar</button>${htmlChamadoDoProduto(l)}</div>
@@ -2171,7 +2172,13 @@ ${lista ? '' : thOrdem('unit', `${unid || 'R$/un'}<small>vs grupo</small>`)}
             const l = estado.linhas[idx], inp = $('aj-' + idx); if (!l || !inp) return false;
             if (l.trava) { aviso('🔒 Produto travado: o preço não pode ser alterado.', true); return true; }
             const txt = inp.value.trim();
-            if (!txt) { if (l.status === 'AJ') return !!decidir(idx, 'AN'); return true; }
+            if (!txt) {
+                if (l.status === 'AJ' && l.promoAtiva) { // em promoção a caixa vazia não volta para o simulado
+                    aviso('🔥 Produto em promoção: o preço simulado não vale. Para mudar, digite o novo preço.', true);
+                    redesenharLinha(l, false, true); return true;
+                }
+                if (l.status === 'AJ') return !!decidir(idx, 'AN'); return true;
+            }
             const p = lerPreco(txt);
             if (!p || p <= 0) { aviso('Preço inválido — use números, ex.: 5,99', true); return false; }
             if (l.status === 'AJ' && Math.abs(l.aj - p) < 0.005) return true; // já está salvo com este valor
@@ -2909,7 +2916,9 @@ ${lista ? '' : thOrdem('unit', `${unid || 'R$/un'}<small>vs grupo</small>`)}
             if (!b || b.modo === 'livre') { el.classList.add('hidden'); return; }
             const quem = b.u ? ` · por ${esc(nomeBonito(b.u))} em ${esc(b.d)}` : '';
             el.innerHTML = sessao.adm
-                ? `🔒 Site em <b>${NOMES_BLOQUEIO[b.modo].replace(/^\S+\s/, '').toLowerCase()}</b> para compradores e auxiliares${b.msg ? ': ' + esc(b.msg) : ''}${quem}. Você é ADM e continua alterando. <button class="dec-btn" onclick="abrirBloqueio()">Mudar</button>`
+                ? `🔒 Site em <b>${NOMES_BLOQUEIO[b.modo].replace(/^\S+\s/, '').toLowerCase()}</b> para os compradores${b.msg ? ': ' + esc(b.msg) : ''}${quem}. Você é ADM e continua alterando (o AUXILIAR também). <button class="dec-btn" onclick="abrirBloqueio()">Mudar</button>`
+                : sessao.podeEditar
+                ? `🔒 Site em <b>${NOMES_BLOQUEIO[b.modo].replace(/^\S+\s/, '').toLowerCase()}</b> para os compradores${b.msg ? ': ' + esc(b.msg) : ''}${quem}. Você é do time de pricing (AUXILIAR) e continua alterando.`
                 : `🔒 <b>Alterações bloqueadas pelo administrador.</b> Você pode consultar, mas não alterar preços.${b.msg ? ' ' + esc(b.msg) : ''}${quem}`;
             el.classList.remove('hidden');
         }

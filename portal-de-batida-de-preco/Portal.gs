@@ -424,8 +424,8 @@ function ativarTravaAutomatica() {
 
 // ---------------- BLOQUEIO DO SITE (definido por um ADM) ----------------
 //   livre   = todos da aba ACESSO alteram
-//   leitura = compradores e auxiliares só VEEM (não alteram nem finalizam); ADM continua alterando
-//   total   = ninguém entra no site, só ADM
+//   leitura = compradores só VEEM (não alteram nem finalizam); ADM e AUXILIAR continuam alterando
+//   total   = ninguém entra no site, só ADM e AUXILIAR
 // Fica nas Propriedades do script (vale na hora para todos) e cada mudança é registrada na aba "BLOQUEIOS".
 var MODOS_BLOQUEIO = ['livre', 'leitura', 'total'];
 
@@ -439,11 +439,12 @@ function lerBloqueio_() {
 
 /** O que o usuário pode fazer agora (papel + bloqueio). */
 function infoAcesso_(usuario) {
-  var papel = papelCache_(usuario), adm = ehAdm_(papel), b = lerBloqueio_();
+  // o time de PRICING (ADM ou AUXILIAR) continua entrando e alterando com o site bloqueado; os demais seguem o bloqueio
+  var papel = papelCache_(usuario), adm = ehAdm_(papel), pricing = ehPricing_(papel), b = lerBloqueio_();
   return {
     papel: papel, adm: adm, bloqueio: b,
-    podeEditar: !!papel && (adm || b.modo === 'livre'),
-    barrado: b.modo === 'total' && !adm
+    podeEditar: !!papel && (pricing || b.modo === 'livre'),
+    barrado: b.modo === 'total' && !pricing
   };
 }
 
@@ -1297,7 +1298,13 @@ function salvarDecisao(token, nomeAba, chave, linhaInformada, tipo, preco, justi
     var ultima = colunasUsadas_(col).reduce(function (m, c) { return Math.max(m, c + 1); }, COL_AQ);
     var info = aba.getRange(linha, 1, 1, ultima).getValues()[0];
     var promo = textoDe_(info[COL_AK - 1]);
-    if (promo && !/^(N|NAO|NÃO|-|0|FALSE|FALSO)$/i.test(promo) && !confirmarPromo) {
+    var emPromoAqui = !!promo && !/^(N|NAO|NÃO|-|0|FALSE|FALSO)$/i.test(promo);
+    // em promoção o simulado (AN) nunca sai: só um preço DIGITADO (AJ) e confirmado muda o preço
+    if (emPromoAqui && tipo === 'AN') {
+      return { sucesso: false, definitivo: true, promoSemAN: true,
+        mensagem: '🔥 Produto em promoção: o preço simulado (AN) não vale durante a promoção. Para mudar, digite o novo preço e confirme.' };
+    }
+    if (emPromoAqui && !confirmarPromo) {
       return { sucesso: false, definitivo: true, precisaConfirmar: true, mensagem: 'Produto em promoção no período ' + textoDe_(info[COL_AL - 1]) + '.' };
     }
 
@@ -1753,7 +1760,10 @@ function aplicarTravasNaAba_(ss, aba, dados) {
     if (o.atual === null || o.atual === undefined || o.atual === '') return;
     var semAj = o.aj === null || o.aj === undefined || o.aj === '';
     if (t && (semAj || Math.abs(o.aj - o.atual) >= 0.005)) gravar.push({ n: n, o: o, motivo: 'Travado: ' + t.motivo });
-    else if (!t && emPromo_(o) && semAj && !o.decisao) gravar.push({ n: n, o: o, motivo: 'Promoção: preço atual mantido (automático)' });
+    // em promoção SEM preço digitado (nem decisão, ou "acatado" AN de antes da promoção): o simulado NÃO sai — fica o preço atual.
+    // Só muda se o comprador digitar o preço e confirmar a promoção (aí a AJ fica preenchida e isto não mexe).
+    else if (!t && emPromo_(o) && semAj) gravar.push({ n: n, o: o, motivo: (o.decisao && o.decisao.t === 'AN')
+      ? 'Promoção: o acatado (AN) não vale durante a promoção — preço atual mantido (automático)' : 'Promoção: preço atual mantido (automático)' });
   });
   if (!gravar.length) return 0;
   var executar = function () {
