@@ -349,6 +349,8 @@
             .dec-topo .status { white-space: normal; }
         }
         td .num-sub { margin-top: 2px; }
+        td .custo-imp { color: var(--texto); }
+        td .custo-imp b { font-weight: 700; }
         td.mg { color: var(--steel-light); font-weight: 600; }
 
         /* Resumo do cluster (AI1:AK5): ATUAL → NOVA SIMUL */
@@ -1112,7 +1114,7 @@
                 <span class="slogan">É diferente, é todo seu!</span>
             </div>
             <nav class="nav" id="nav"></nav>
-            <div class="versao-app">Versão 04/12 · promoção sem AN · auxiliar no bloqueio</div>
+            <div class="versao-app">Versão 04/12 · custo com impostos</div>
         </aside>
         <div class="menu-fundo" onclick="fecharMenu()"></div>
 
@@ -2075,7 +2077,7 @@ ${lista ? '' : thOrdem('unit', `${unid || 'R$/un'}<small>vs grupo</small>`)}
                     ${htmlPromosProduto(l)}
                 </td>
                 <td data-rot="Venda méd.">${esc(l.vendaMedia) || '—'}<span class="num-sub">${qtdInteira(l.qtdMedia)}</span></td>
-                <td data-rot="Custo (loja ref.)">${brl(l.custo)}${loja}</td>
+                <td data-rot="Custo (loja ref.)">${brl(l.custo)}${htmlCustoImp(l)}${loja}</td>
                 <td class="cel-preco" data-rot="Preço atual · MG (loja ref.)"><div class="pilha">
                     <div class="linha-preco"><span class="preco-atual">${brl(l.atual)}</span>
                     <span class="mg-linha" title="MG final">MG <b>${esc(mgTexto(l.mgFinal))}</b></span></div>
@@ -2129,6 +2131,17 @@ ${lista ? '' : thOrdem('unit', `${unid || 'R$/un'}<small>vs grupo</small>`)}
         // MG final = 1 − custo ÷ preço − despesas (impostos/despesas proporcionais ao preço). A MG atual revela essas despesas
         // e o mesmo percentual vale para o preço simulado ou digitado. (Simulado = atual → dá exatamente a MG atual.)
         const pct2 = v => (v === null || !isFinite(v)) ? '—' : (v * 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+        // CUSTO COM IMPOSTOS: custo + impostos da venda (ICMS, PIS, COFINS, imp. interno) no preço atual = preço atual × (1 − MG final)
+        function custoComImpostos(l) {
+            const mg = fracaoPct(l.mgFinal);
+            if (mg === null || !l.atual || !l.custo) return null;
+            const v = l.atual * (1 - mg);
+            return v > 0 && v < l.atual * 2 ? Math.round(v * 100) / 100 : null;
+        }
+        function htmlCustoImp(l) {
+            const v = custoComImpostos(l);
+            return v === null ? "" : `<span class="num-sub custo-imp" title="Custo + impostos da venda (ICMS, PIS, COFINS e imposto interno) no preço atual">c/ impostos <b>${brl(v)}</b></span>`;
+        }
         function fracaoPct(v) { const n = lerPreco(String(v ?? '').replace('%', '')); return n === null ? null : n / 100; }
         function margemDoPreco(l, p) {
             if (!p || !l.custo) return null;
